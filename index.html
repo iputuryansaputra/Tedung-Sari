@@ -1,3 +1,11 @@
+Maaf atas kendala tersebut. Saya sudah menemukan dua penyebab utamanya:
+
+1. Tombol Kalender Tidak Terbuka: Di beberapa browser HP (terutama Safari iOS atau Chrome Android), fungsi showPicker() pada input yang disembunyikan sering diblokir demi alasan keamanan. Solusinya, saya akan menumpuk (overlay) input kalender asli tepat di atas ikon kalender, sehingga saat Anda menekan ikon tersebut, Anda langsung menekan kalender aslinya.
+2. "5 hari lagi" Tidak Berubah: Fungsi penerjemah tanggal (parseNoteDate) sebelumnya belum dilatih untuk mengenali pola kata "hari lagi" atau "minggu lagi".
+
+Saya sudah memperbaiki keduanya. Berikut adalah kode lengkapnya, silakan copy-paste seluruhnya:
+
+```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -37,6 +45,8 @@
         input, textarea, select, input::placeholder, textarea::placeholder { font-size: 16px !important; line-height: 1.5 !important; touch-action: pan-y; }
         #zoomModal { backdrop-filter: blur(8px); }
         #zoomNotaContent { font-family: 'Space Mono', monospace; }
+        
+        /* Sembunyikan ikon kalender bawaan browser agar tidak dobel */
         input[type="date"]::-webkit-calendar-picker-indicator { display: none; -webkit-appearance: none; }
     </style>
 </head>
@@ -251,15 +261,17 @@
                         <div class="space-y-3">
                             <div><label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">Nama Lengkap</label><input type="text" id="custName" list="listCustName" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger"></div>
                             <div class="grid grid-cols-2 gap-3">
-                                <!-- KOLOM TANGGAL DENGAN AUTO-CONVERT & DATE PICKER -->
+                                <!-- KOLOM TANGGAL DENGAN OVERLAY DATE PICKER -->
                                 <div>
                                     <label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">📅 Tanggal Order</label>
                                     <div class="relative flex items-center">
                                         <input type="text" id="custDate" placeholder="besok / 5/12/2026" onblur="autoConvertDate(this)" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-3 pr-10 text-sm focus:border-indigo-500 transition-all calculation-trigger">
-                                        <button type="button" onclick="openDatePicker()" class="absolute right-1 text-gray-500 hover:text-white p-2">
-                                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                        </button>
-                                        <input type="date" id="nativeDatePicker" class="absolute w-0 h-0 opacity-0 pointer-events-none" onchange="applyNativeDate(this.value)">
+                                        
+                                        <!-- Area Tombol Kalender (Overlay native input) -->
+                                        <div class="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center cursor-pointer">
+                                            <svg class="w-5 h-5 text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                            <input type="date" id="nativeDatePicker" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="applyNativeDate(this.value)">
+                                        </div>
                                     </div>
                                 </div>
                                 <div><label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">📦 Muatan</label><input type="text" id="custCargo" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger"></div>
@@ -535,6 +547,21 @@
             var now = refDate ? new Date(refDate) : new Date();
             var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
+            // --- TANGKAP POLA RELATIF SEPERTI "5 HARI LAGI" ---
+            var relativeDays = s.match(/(\d+)\s*hari(?:\s+lagi|\s+kedepan|\s+ke\s+depan)?/);
+            if (relativeDays) {
+                var t = new Date(today);
+                t.setDate(t.getDate() + parseInt(relativeDays[1]));
+                return t;
+            }
+            var relativeWeeks = s.match(/(\d+)\s*minggu(?:\s+lagi|\s+kedepan|\s+ke\s+depan)?/);
+            if (relativeWeeks) {
+                var t = new Date(today);
+                t.setDate(t.getDate() + (parseInt(relativeWeeks[1]) * 7));
+                return t;
+            }
+            
+            // --- POLA DASAR (HARI INI, BESOK, LUSA) ---
             if (/^(hari ini|today|skrg|sekarang)$/.test(s)) return today;
             if (/^(besok|tomorrow|bsk)$/.test(s)) { var t = new Date(today); t.setDate(t.getDate() + 1); return t; }
             if (/^(lusa|besok lusa)$/.test(s)) { var t2 = new Date(today); t2.setDate(t2.getDate() + 2); return t2; }
@@ -595,17 +622,6 @@
                 if(nativePicker) nativePicker.value = y + '-' + m + '-' + d;
                 
                 calculatePrices(); // trigger update if needed
-            }
-        }
-
-        function openDatePicker() {
-            var picker = getEl('nativeDatePicker');
-            if (picker) {
-                if (picker.showPicker) {
-                    picker.showPicker();
-                } else {
-                    picker.click();
-                }
             }
         }
 
@@ -2134,3 +2150,4 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
     </script>
 </body>
 </html>
+```
