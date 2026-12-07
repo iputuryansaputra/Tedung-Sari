@@ -21,6 +21,8 @@
         .nota-font { font-family: 'Space Mono', monospace; }
         .loader { border: 3px solid #334155; border-top: 3px solid #3b82f6; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes pulse-mic { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+        .mic-active { animation: pulse-mic 1s cubic-bezier(0.4, 0, 0.6, 1) infinite; color: #ef4444 !important; }
         textarea::-webkit-scrollbar { width: 6px; }
         textarea::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
         textarea::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
@@ -34,7 +36,8 @@
         .bg-pattern { background-image: radial-gradient(#ffffff08 1px, transparent 1px); background-size: 24px 24px; }
         input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
         input[type="number"] { -moz-appearance: textfield; }
-        input, textarea, select, input::placeholder, textarea::placeholder { font-size: 16px !important; line-height: 1.5 !important; touch-action: pan-y; }
+        input, textarea, select { font-size: 16px !important; line-height: 1.5 !important; }
+        input:focus, textarea:focus { outline: none; box-shadow: none; }
         #zoomModal { backdrop-filter: blur(8px); }
         #zoomNotaContent { font-family: 'Space Mono', monospace; }
     </style>
@@ -226,14 +229,87 @@
                             <div class="bg-blue-500/10 text-blue-400 w-8 h-8 rounded-xl flex items-center justify-center text-sm font-bold border border-blue-500/20 shadow-inner">1</div>
                             <h2 class="text-base font-bold text-white font-heading tracking-wide">Input Data</h2>
                         </div>
-                        <button type="button" onclick="document.getElementById('chatInput').value = ''; document.getElementById('chatInput').focus();" class="text-[11px] bg-red-500/10 text-red-400 px-3 py-1.5 rounded-lg border border-red-500/20 hover:bg-red-500/20 transition font-medium">Hapus</button>
+                        <button type="button" onclick="resetInputStep()" class="text-[11px] bg-red-500/10 text-red-400 px-3 py-1.5 rounded-lg border border-red-500/20 hover:bg-red-500/20 transition font-medium">Hapus</button>
                     </div>
-                    <div class="bg-[#050505] p-1 rounded-2xl border border-gray-800 focus-within:border-blue-500/50 transition-all shadow-inner">
-                        <textarea id="chatInput" rows="8" class="w-full bg-transparent border-0 p-3 focus:ring-0 resize-none text-gray-300 placeholder-gray-600 text-xs sm:text-sm font-mono leading-relaxed overflow-y-auto" placeholder="Paste hasil balasan Meta AI (format JSON) di sini..."></textarea>
+
+                    <!-- TABS -->
+                    <div class="flex gap-2 mb-4 bg-[#121212] p-1 rounded-xl border border-gray-800 shrink-0">
+                        <button type="button" id="tabBtnVoice" onclick="switchInputTab('voice')" class="flex-1 bg-blue-600 text-white py-2.5 rounded-lg text-xs font-bold transition shadow-lg flex items-center justify-center gap-1.5">
+                            🎤 Voice / Smart Link
+                        </button>
+                        <button type="button" id="tabBtnJson" onclick="switchInputTab('json')" class="flex-1 text-gray-400 hover:text-white py-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5">
+                            📋 Paste JSON
+                        </button>
                     </div>
+
+                    <!-- VOICE FORM -->
+                    <div id="voiceForm" class="space-y-3">
+                        <div class="bg-[#050505] p-3 rounded-xl border border-gray-800 focus-within:border-blue-500/50 transition-all">
+                            <label class="block text-[10px] font-bold text-gray-500 mb-1">1. Nama Customer</label>
+                            <div class="flex gap-2 items-center">
+                                <input type="text" id="voiceCustName" placeholder="Voice atau ketik..." class="flex-1 bg-transparent border-0 p-0 text-white text-sm placeholder-gray-600">
+                                <button type="button" onclick="startVoice('voiceCustName')" class="mic-btn text-blue-400 p-2 hover:bg-blue-500/10 rounded-lg transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#050505] p-3 rounded-xl border border-gray-800 focus-within:border-blue-500/50 transition-all">
+                            <label class="block text-[10px] font-bold text-gray-500 mb-1">2. Tanggal Order</label>
+                            <div class="flex gap-2 items-center">
+                                <input type="text" id="voiceCustDate" placeholder="cth: besok / 8 Des 2026" class="flex-1 bg-transparent border-0 p-0 text-white text-sm placeholder-gray-600">
+                                <button type="button" onclick="startVoice('voiceCustDate')" class="mic-btn text-blue-400 p-2 hover:bg-blue-500/10 rounded-lg transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#050505] p-3 rounded-xl border border-gray-800 focus-within:border-blue-500/50 transition-all">
+                            <label class="block text-[10px] font-bold text-gray-500 mb-1">3. Alamat Jemput</label>
+                            <div class="flex gap-2 items-center">
+                                <input type="text" id="voiceLocPickup" placeholder="Voice atau Paste Link Gmaps" onpaste="handleSmartPaste(event, 'voiceLocPickup')" class="flex-1 bg-transparent border-0 p-0 text-white text-sm placeholder-gray-600">
+                                <button type="button" onclick="startVoice('voiceLocPickup')" class="mic-btn text-blue-400 p-2 hover:bg-blue-500/10 rounded-lg transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                                </button>
+                            </div>
+                            <p class="text-[9px] text-gray-500 mt-1">Bisa paste Link / DMS (8°22'...)</p>
+                        </div>
+
+                        <div class="bg-[#050505] p-3 rounded-xl border border-gray-800 focus-within:border-blue-500/50 transition-all">
+                            <label class="block text-[10px] font-bold text-gray-500 mb-1">4. Alamat Antar</label>
+                            <div class="flex gap-2 items-center">
+                                <input type="text" id="voiceLocDropoff" placeholder="Voice atau Paste Link Gmaps" onpaste="handleSmartPaste(event, 'voiceLocDropoff')" class="flex-1 bg-transparent border-0 p-0 text-white text-sm placeholder-gray-600">
+                                <button type="button" onclick="startVoice('voiceLocDropoff')" class="mic-btn text-blue-400 p-2 hover:bg-blue-500/10 rounded-lg transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                                </button>
+                            </div>
+                            <p class="text-[9px] text-gray-500 mt-1">Bisa paste Link / DMS (114°56'...)</p>
+                        </div>
+
+                        <div class="bg-[#050505] p-3 rounded-xl border border-gray-800 focus-within:border-blue-500/50 transition-all">
+                            <label class="block text-[10px] font-bold text-gray-500 mb-1">5. Muatan</label>
+                            <div class="flex gap-2 items-center">
+                                <input type="text" id="voiceCustCargo" placeholder="Voice atau ketik..." class="flex-1 bg-transparent border-0 p-0 text-white text-sm placeholder-gray-600">
+                                <button type="button" onclick="startVoice('voiceCustCargo')" class="mic-btn text-blue-400 p-2 hover:bg-blue-500/10 rounded-lg transition">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="button" onclick="processVoiceForm()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl shadow-lg transition mt-2 text-sm tracking-wide">Lanjut Review ⚡</button>
+                    </div>
+
+                    <!-- JSON FORM -->
+                    <div id="jsonForm" class="hidden space-y-3">
+                        <div class="bg-[#050505] p-1 rounded-2xl border border-gray-800 focus-within:border-blue-500/50 transition-all shadow-inner">
+                            <textarea id="chatInput" rows="6" class="w-full bg-transparent border-0 p-3 focus:ring-0 resize-none text-gray-300 placeholder-gray-600 text-xs sm:text-sm font-mono leading-relaxed overflow-y-auto" placeholder="Paste hasil balasan Meta AI (format JSON) di sini..."></textarea>
+                        </div>
+                        <button type="button" onclick="processInput()" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl shadow-lg transition text-sm tracking-wide">⚡ Proses JSON & Lanjut</button>
+                    </div>
+
+                    <!-- BOTTOM BUTTONS -->
                     <div class="mt-4 flex flex-col items-center gap-3 shrink-0 w-full">
-                        <button type="button" onclick="processInput()" id="btnAnalyze" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl shadow-[0_4px_20px_rgba(37,99,235,0.3)] transition-all flex items-center justify-center gap-2 text-sm tracking-wide">⚡ Proses JSON & Lanjut</button>
-                        <button type="button" onclick="manualEntry()" class="w-full bg-[#1a1a1a] hover:bg-[#242424] border border-gray-700 text-gray-300 py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">✏️ Isi Data Manual</button>
+                        <button type="button" onclick="manualEntry()" class="w-full bg-[#1a1a1a] hover:bg-[#242424] border border-gray-700 text-gray-300 py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">✏️ Isi Data Manual Kosong</button>
                         <div class="grid grid-cols-2 gap-3 w-full">
                             <button type="button" onclick="toggleSettings()" class="bg-[#1a1a1a] hover:bg-[#242424] border border-gray-700 text-gray-300 py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">⚙️ Pengaturan</button>
                             <button type="button" onclick="toggleHistory()" class="bg-[#1a1a1a] hover:bg-[#242424] border border-gray-700 text-gray-300 py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">🕒 Riwayat</button>
@@ -479,6 +555,8 @@
         var profitData = {};
         var currentBonCustomer = null;
         var currentBonGroups = [];
+        var activeMicInput = null;
+        var recognition = null;
 
         var DEFAULT_GARAGE = { address: "Jln. Narakusuma, Banjar Sebudi, Sumerta Kelod", phone: "08985269283", bank: "0972 0100 4532 501", lat: -8.4089, lon: 115.4835 };
         var DEFAULT_OP_PARAMS = { bbmKmL: 10, hargaBbm: 10000, servisPerKm: 600, sopirPercent: 25, tolParkir: 0 };
@@ -507,6 +585,145 @@
             document.body.appendChild(ta); ta.select();
             try { document.execCommand('copy'); var btn = document.querySelector(btnSelector); if (btn) { var orig = btn.innerHTML; btn.innerHTML = successText; setTimeout(function() { btn.innerHTML = orig; }, 2000); } } catch(e) { showAlert("Gagal menyalin teks."); }
             document.body.removeChild(ta);
+        }
+
+        // ==================== VOICE & SMART PASTE ENGINE ====================
+        function switchInputTab(tab) {
+            var vForm = getEl('voiceForm'), jForm = getEl('jsonForm');
+            var btnV = getEl('tabBtnVoice'), btnJ = getEl('tabBtnJson');
+            if (tab === 'voice') {
+                vForm.classList.remove('hidden'); jForm.classList.add('hidden');
+                btnV.className = 'flex-1 bg-blue-600 text-white py-2.5 rounded-lg text-xs font-bold transition shadow-lg flex items-center justify-center gap-1.5';
+                btnJ.className = 'flex-1 text-gray-400 hover:text-white py-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5';
+            } else {
+                vForm.classList.add('hidden'); jForm.classList.remove('hidden');
+                btnJ.className = 'flex-1 bg-blue-600 text-white py-2.5 rounded-lg text-xs font-bold transition shadow-lg flex items-center justify-center gap-1.5';
+                btnV.className = 'flex-1 text-gray-400 hover:text-white py-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5';
+            }
+        }
+
+        function startVoice(inputId) {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                showAlert("Browser Anda tidak mendukung fitur Voice. Gunakan Chrome.");
+                return;
+            }
+            
+            if (activeMicInput === inputId) {
+                if (recognition) recognition.stop();
+                return;
+            }
+
+            if (recognition) recognition.stop();
+            activeMicInput = inputId;
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'id-ID';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            document.querySelectorAll('.mic-btn').forEach(function(b) { b.classList.remove('mic-active'); });
+            var btn = document.querySelector(`button[onclick="startVoice('${inputId}')"]`);
+            if (btn) btn.classList.add('mic-active');
+
+            recognition.onresult = function(event) {
+                var transcript = event.results[0][0].transcript;
+                var el = getEl(inputId);
+                if (el) el.value = transcript;
+            };
+
+            recognition.onerror = function(event) {
+                console.error(event.error);
+                showAlert("Error Voice: " + event.error);
+            };
+
+            recognition.onend = function() {
+                if (btn) btn.classList.remove('mic-active');
+                activeMicInput = null;
+            };
+
+            recognition.start();
+        }
+
+        function handleSmartPaste(e, inputId) {
+            var pastedText = (e.clipboardData || window.clipboardData).getData('text');
+            if (!pastedText) return;
+
+            // 1. Short URL Detector
+            if (pastedText.includes('maps.app.goo.gl') || pastedText.includes('goo.gl/maps')) {
+                e.preventDefault();
+                showAlert("❌ Link pendek terdeteksi.\n\nSilakan buka link tersebut di browser/WA, lalu copy nama tempat atau koordinatnya (contoh: 8°22'37.4\"S) dan paste di sini.");
+                return;
+            }
+
+            // 2. DMS Coordinate Detector (e.g., 8°22'37.4"S 114°56'19.6"E)
+            var dmsRegex = /(\d+)°\s*(\d+)'\s*([\d.]+)"\s*([NSEW])/gi;
+            var matches = [...pastedText.matchAll(dmsRegex)];
+            if (matches.length >= 2) {
+                e.preventDefault();
+                var lat = 0, lng = 0;
+                matches.forEach(function(m) {
+                    var deg = parseFloat(m[1]);
+                    var min = parseFloat(m[2]);
+                    var sec = parseFloat(m[3]);
+                    var dir = m[4].toUpperCase();
+                    var decimal = deg + (min / 60) + (sec / 3600);
+                    if (dir === 'S' || dir === 'W') decimal *= -1;
+                    if (dir === 'S' || dir === 'N') lat = decimal;
+                    if (dir === 'E' || dir === 'W') lng = decimal;
+                });
+                if (lat !== 0 && lng !== 0) {
+                    var coords = lat.toFixed(6) + ',' + lng.toFixed(6);
+                    getEl(inputId).value = coords;
+                    showAlert("✅ Koordinat DMS dikonversi otomatis!\n\n" + coords);
+                    return;
+                }
+            }
+
+            // 3. Long URL Detector (Extract coords from URL)
+            var urlRegex = /(?:@|q=)(-?\d+\.\d+),(-?\d+\.\d+)/i;
+            if (urlRegex.test(pastedText)) {
+                e.preventDefault();
+                var match = pastedText.match(urlRegex);
+                var coords = match[1] + ',' + match[2];
+                getEl(inputId).value = coords;
+                showAlert("✅ Link Gmaps diekstrak!\n\n" + coords);
+                return;
+            }
+
+            // 4. Plain Text (Default) -> Let it paste normally
+            // If user pastes plain text, it will just go into the input.
+        }
+
+        function processVoiceForm() {
+            var data = {
+                custName: getVal('voiceCustName', '').trim(),
+                custDate: getVal('voiceCustDate', '').trim(),
+                custCargo: getVal('voiceCustCargo', '').trim(),
+                locPickup: getVal('voiceLocPickup', '').trim(),
+                locDropoff: getVal('voiceLocDropoff', '').trim(),
+                distEmpty1: 0, distLoaded: 0, distEmpty2: 0, estHours: 1, destCount: 1,
+                chkTraffic: false, chkHeavy: false, chkSteep: false, helperCount: 0, discount: 0
+            };
+
+            if (!data.custName && !data.locPickup && !data.locDropoff) {
+                showAlert("Minimal isi Nama atau Alamat terlebih dahulu.");
+                return;
+            }
+
+            populateForm(data);
+            
+            var dateStr = new Date().toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+            currentHistoryId = Date.now();
+            chatHistoryData.unshift({ id: currentHistoryId, date: dateStr, name: data.custName, pickup: data.locPickup, dropoff: data.locDropoff, notaHtml: '', suratTxt: '' });
+            if (chatHistoryData.length > 50) chatHistoryData.pop();
+            
+            saveHistory(); calculatePrices(); goToStep(2);
+        }
+
+        function resetInputStep() {
+            setVal('voiceCustName', ''); setVal('voiceCustDate', ''); setVal('voiceLocPickup', ''); setVal('voiceLocDropoff', ''); setVal('voiceCustCargo', '');
+            setVal('chatInput', '');
         }
 
         // ==================== DATE PARSER ====================
@@ -1115,7 +1332,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
         }
 
-        // ==================== RENDER BOOKING (UPDATED) ====================
+        // ==================== RENDER BOOKING ====================
         function renderBookingList() {
             try {
                 var container = getEl('bookingList'); if (!container) return;
@@ -1556,6 +1773,22 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 dropoffs.forEach(function(d, i) { html += '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d) + '" target="_blank" class="text-xs bg-[#1a1a1a] text-green-400 px-3 py-2.5 rounded-xl border border-gray-700 flex items-center gap-2 truncate shadow-sm"><span class="text-sm">🏁</span> <span class="truncate">' + (dropoffs.length > 1 ? 'Antar ' + (i+1) + ': ' + escHtml(d) : 'Antar: ' + escHtml(d)) + '</span></a>'; });
             }
             container.innerHTML = html;
+
+            var metaMapsContainer = getEl('metaMapsContainer'), btnMetaMaps = getEl('btnMetaMaps');
+            if (pickups.length > 0 || dropoffs.length > 0) {
+                metaMapsContainer.classList.remove('hidden');
+                var garage = getGarageSettings();
+                var origin = encodeURIComponent(garage.address);
+                var destination = encodeURIComponent(garage.address);
+                var allWaypoints = [];
+                pickups.forEach(function(p) { allWaypoints.push(p); });
+                dropoffs.forEach(function(d) { allWaypoints.push(d); });
+                var waypointsStr = allWaypoints.map(function(w) { return encodeURIComponent(w); }).join('%7C');
+                btnMetaMaps.href = 'https://www.google.com/maps/dir/?api=1&origin=' + origin + '&destination=' + destination + '&waypoints=' + waypointsStr;
+            } else {
+                metaMapsContainer.classList.add('hidden');
+                btnMetaMaps.href = '#';
+            }
         }
 
         function adjustHelper(a) {
