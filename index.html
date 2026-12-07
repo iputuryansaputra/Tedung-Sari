@@ -251,15 +251,13 @@
                     </div>
                     <div class="bg-[#050505] p-4 rounded-2xl border border-gray-800 space-y-4 shadow-inner">
                         <div class="space-y-3">
-                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">Nama Lengkap</label><input type="text" id="custName" list="listCustName" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger"></div>
+                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">Nama Lengkap</label><input type="text" id="custName" list="listCustName" oninput="updateLocationSuggestions()" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger"></div>
                             <div class="grid grid-cols-2 gap-3">
                                 <!-- KOLOM TANGGAL DENGAN OVERLAY DATE PICKER -->
                                 <div>
                                     <label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">📅 Tanggal Order</label>
                                     <div class="relative flex items-center">
                                         <input type="text" id="custDate" placeholder="besok / 5/12/2026" onblur="autoConvertDate(this)" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-3 pr-10 text-sm focus:border-indigo-500 transition-all calculation-trigger">
-                                        
-                                        <!-- Area Tombol Kalender (Overlay native input) -->
                                         <div class="absolute right-1 top-1/2 -translate-y-1/2 w-10 h-10 flex items-center justify-center cursor-pointer">
                                             <svg class="w-5 h-5 text-gray-500 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                                             <input type="date" id="nativeDatePicker" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onchange="applyNativeDate(this.value)">
@@ -531,6 +529,68 @@
             document.body.removeChild(ta);
         }
 
+        // ==================== PREDICTIVE TEXT Datalist Engine ====================
+        function refreshDatalists() {
+            // 1. Kumpulkan semua nama customer unik dari riwayat
+            var allNames = new Set();
+            chatHistoryData.forEach(function(item) {
+                if (item.name && item.name.trim() !== '') {
+                    allNames.add(item.name.trim());
+                }
+            });
+            var nameArr = Array.from(allNames).sort();
+            fillDatalist('listCustName', nameArr);
+
+            // 2. Panggil fungsi update lokasi berdasarkan nama saat ini
+            updateLocationSuggestions();
+        }
+
+        function updateLocationSuggestions() {
+            var currentName = getVal('custName', '').trim().toLowerCase();
+            var allPickups = new Set();
+            var allDropoffs = new Set();
+            var namePickups = new Set();
+            var nameDropoffs = new Set();
+
+            chatHistoryData.forEach(function(item) {
+                var pLocations = parseLocations(item.pickup);
+                var dLocations = parseLocations(item.dropoff);
+
+                pLocations.forEach(function(p) { if (p) allPickups.add(p); });
+                dLocations.forEach(function(d) { if (d) allDropoffs.add(d); });
+
+                if (currentName && (item.name || '').trim().toLowerCase() === currentName) {
+                    pLocations.forEach(function(p) { if (p) namePickups.add(p); });
+                    dLocations.forEach(function(d) { if (d) nameDropoffs.add(d); });
+                }
+            });
+
+            var finalPickups, finalDropoffs;
+
+            // Jika nama customer ditemukan di riwayat dan punya alamat, filter berdasarkan nama tersebut
+            if (namePickups.size > 0 || nameDropoffs.size > 0) {
+                finalPickups = Array.from(namePickups).sort();
+                finalDropoffs = Array.from(nameDropoffs).sort();
+            } else {
+                // Fallback (Opsi B): Jika customer baru / belum punya riwayat, tampilkan SEMUA alamat yang pernah ada
+                finalPickups = Array.from(allPickups).sort();
+                finalDropoffs = Array.from(allDropoffs).sort();
+            }
+
+            fillDatalist('listLocPickup', finalPickups);
+            fillDatalist('listLocDropoff', finalDropoffs);
+        }
+
+        function fillDatalist(id, arr) {
+            var dl = getEl(id); if (!dl) return; 
+            dl.innerHTML = '';
+            arr.forEach(function(val) { 
+                var opt = document.createElement('option'); 
+                opt.value = val; 
+                dl.appendChild(opt); 
+            });
+        }
+
         // ==================== DATE PARSER & PICKER ====================
         function parseNoteDate(dateStr, refDate) {
             if (!dateStr) return null;
@@ -539,21 +599,11 @@
             var now = refDate ? new Date(refDate) : new Date();
             var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-            // --- TANGKAP POLA RELATIF SEPERTI "5 HARI LAGI" ---
             var relativeDays = s.match(/(\d+)\s*hari(?:\s+lagi|\s+kedepan|\s+ke\s+depan)?/);
-            if (relativeDays) {
-                var t = new Date(today);
-                t.setDate(t.getDate() + parseInt(relativeDays[1]));
-                return t;
-            }
+            if (relativeDays) { var t = new Date(today); t.setDate(t.getDate() + parseInt(relativeDays[1])); return t; }
             var relativeWeeks = s.match(/(\d+)\s*minggu(?:\s+lagi|\s+kedepan|\s+ke\s+depan)?/);
-            if (relativeWeeks) {
-                var t = new Date(today);
-                t.setDate(t.getDate() + (parseInt(relativeWeeks[1]) * 7));
-                return t;
-            }
+            if (relativeWeeks) { var t = new Date(today); t.setDate(t.getDate() + (parseInt(relativeWeeks[1]) * 7)); return t; }
             
-            // --- POLA DASAR (HARI INI, BESOK, LUSA) ---
             if (/^(hari ini|today|skrg|sekarang)$/.test(s)) return today;
             if (/^(besok|tomorrow|bsk)$/.test(s)) { var t = new Date(today); t.setDate(t.getDate() + 1); return t; }
             if (/^(lusa|besok lusa)$/.test(s)) { var t2 = new Date(today); t2.setDate(t2.getDate() + 2); return t2; }
@@ -605,15 +655,12 @@
             if (parsed) {
                 var formatted = parsed.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
                 inputEl.value = formatted;
-                
-                // Sync hidden native date picker
                 var y = parsed.getFullYear();
                 var m = String(parsed.getMonth() + 1).padStart(2, '0');
                 var d = String(parsed.getDate()).padStart(2, '0');
                 var nativePicker = getEl('nativeDatePicker');
                 if(nativePicker) nativePicker.value = y + '-' + m + '-' + d;
-                
-                calculatePrices(); // trigger update if needed
+                calculatePrices();
             }
         }
 
@@ -779,11 +826,14 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         }
 
         // ==================== STORAGE ====================
-        function saveHistory() { try { localStorage.setItem('tedungHistory_v1', JSON.stringify(chatHistoryData)); } catch (e) { console.warn(e); } updateDatalists(); }
+        function saveHistory() { 
+            try { localStorage.setItem('tedungHistory_v1', JSON.stringify(chatHistoryData)); } catch (e) { console.warn(e); } 
+            refreshDatalists(); 
+        }
         function loadHistory() {
             try { var raw = localStorage.getItem('tedungHistory_v1'); if (raw) { var data = JSON.parse(raw); if (Array.isArray(data)) chatHistoryData = data; else chatHistoryData = []; } else chatHistoryData = []; }
             catch (e) { chatHistoryData = []; }
-            updateDatalists();
+            refreshDatalists();
         }
         function clearAllHistory() {
             if (confirm("Hapus semua riwayat transaksi?")) {
@@ -1011,13 +1061,11 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 }
                 var html = '';
                 groupArr.forEach(function(g, index) {
-                    // Default collapsed
                     html += '<div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl shadow-lg overflow-hidden mb-3">';
                     html += '<div class="bg-[#121212] p-3 flex justify-between items-center cursor-pointer border-b border-gray-800" onclick="toggleBonAccordion(\'bon-' + index + '\')">';
                     html += '<div class="flex-1 min-w-0"><p class="text-sm font-bold text-white truncate">👤 ' + escHtml(g.displayName) + '</p><p class="text-[10px] text-gray-500 mt-0.5">' + g.items.length + ' Nota belum lunas</p></div>';
                     html += '<div class="text-right shrink-0 ml-2 flex flex-col items-end"><p class="text-sm font-bold text-red-400">' + formatRupiah(g.total) + '</p><span class="text-[10px] text-blue-400 font-bold" id="ico-bon-' + index + '">▼ Expand</span></div></div>';
                     
-                    // Body
                     html += '<div id="bon-' + index + '" class="hidden p-3 space-y-2 bg-[#050505]">';
                     
                     g.items.sort(function(a,b){ return b.id - a.id; }).forEach(function(item) {
@@ -1463,22 +1511,6 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             };
             reader.readAsText(file);
         }
-
-        // ==================== DATALISTS ====================
-        function updateDatalists() {
-            try {
-                var names = new Set(), pickups = new Set(), dropoffs = new Set();
-                chatHistoryData.forEach(function(item) {
-                    if (item.name && item.name !== 'Pelanggan') names.add(item.name);
-                    if (item.pickup && item.pickup !== '-') pickups.add(item.pickup);
-                    if (item.dropoff && item.dropoff !== '-') dropoffs.add(item.dropoff);
-                });
-                fillDatalist('listCustName', Array.from(names));
-                fillDatalist('listLocPickup', Array.from(pickups));
-                fillDatalist('listLocDropoff', Array.from(dropoffs));
-            } catch(e) { console.error('updateDatalists:', e); }
-        }
-        function fillDatalist(id, arr) { var dl = getEl(id); if (!dl) return; dl.innerHTML = ''; arr.forEach(function(val) { var opt = document.createElement('option'); opt.value = val; dl.appendChild(opt); }); }
 
         // ==================== MODALS ====================
         function toggleSettings() {
@@ -2028,6 +2060,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var mlc = getEl('mapLinksContainer'); if (mlc) mlc.innerHTML = '<span class="text-gray-500 text-[11px] italic">Belum ada lokasi yang diinput.</span>';
             var mmc = getEl('metaMapsContainer'); if (mmc) mmc.classList.add('hidden');
             var ccc = getEl('customCostsContainer'); if (ccc) ccc.innerHTML = '';
+            refreshDatalists();
             goToStep(1);
         }
 
@@ -2142,4 +2175,3 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
     </script>
 </body>
 </html>
-```
