@@ -904,7 +904,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             } catch(e) { console.error('updateProfitStats:', e); }
         }
 
-        // ==================== RENDER BON (UPDATED UI) ====================
+        // ==================== RENDER BON ====================
         function renderBonList() {
             try {
                 var container = getEl('bonList'); if (!container) return;
@@ -944,16 +944,15 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 }
                 var html = '';
                 groupArr.forEach(function(g, index) {
-                    // Default collapsed: class 'hidden' pada div body
+                    // Default collapsed
                     html += '<div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl shadow-lg overflow-hidden mb-3">';
                     html += '<div class="bg-[#121212] p-3 flex justify-between items-center cursor-pointer border-b border-gray-800" onclick="toggleBonAccordion(\'bon-' + index + '\')">';
                     html += '<div class="flex-1 min-w-0"><p class="text-sm font-bold text-white truncate">👤 ' + escHtml(g.displayName) + '</p><p class="text-[10px] text-gray-500 mt-0.5">' + g.items.length + ' Nota belum lunas</p></div>';
                     html += '<div class="text-right shrink-0 ml-2 flex flex-col items-end"><p class="text-sm font-bold text-red-400">' + formatRupiah(g.total) + '</p><span class="text-[10px] text-blue-400 font-bold" id="ico-bon-' + index + '">▼ Expand</span></div></div>';
                     
-                    // Body (Default hidden)
+                    // Body
                     html += '<div id="bon-' + index + '" class="hidden p-3 space-y-2 bg-[#050505]">';
                     
-                    // List Nota (Desain Gambar 2)
                     g.items.sort(function(a,b){ return b.id - a.id; }).forEach(function(item) {
                         var pd = profitData[item.id] || {};
                         var isDeal = pd.isDeal;
@@ -987,7 +986,6 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         html += '</div>';
                     });
 
-                    // Action Buttons (Group Level)
                     html += '<div class="grid grid-cols-2 gap-2 mt-3 pt-2 border-t border-gray-800">';
                     html += '<button type="button" data-customer="' + escHtml(g.displayName) + '" onclick="shareWaTagih(this.dataset.customer)" class="bg-[#25D366] hover:bg-[#20bd5a] text-white py-2.5 rounded-xl text-xs font-bold transition shadow-lg flex items-center justify-center gap-1.5">💬 Tagih WA</button>';
                     html += '<button type="button" data-customer="' + escHtml(g.displayName) + '" onclick="openBonNotaByNama(this.dataset.customer)" class="bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold transition shadow-lg flex items-center justify-center gap-1.5">🖨️ Nota BON</button>';
@@ -1117,7 +1115,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
         }
 
-        // ==================== RENDER BOOKING ====================
+        // ==================== RENDER BOOKING (UPDATED) ====================
         function renderBookingList() {
             try {
                 var container = getEl('bookingList'); if (!container) return;
@@ -1161,7 +1159,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 }
 
                 var html = '';
-                sortedKeys.forEach(function(key) {
+                sortedKeys.forEach(function(key, index) {
                     var g = groups[key];
                     var diffDays = Math.floor((g.date.getTime() - today.getTime()) / (24 * 60 * 60 * 1000));
                     var dateLabel = '', badgeClass = '';
@@ -1171,13 +1169,16 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     else { dateLabel = diffDays + ' HARI LAGI'; badgeClass = 'bg-indigo-900/40 text-indigo-300 border border-indigo-800/50'; }
                     var dateText = g.date.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
 
-                    html += '<div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl overflow-hidden shadow-lg">';
-                    html += '<div class="bg-[#121212] p-3 border-b border-gray-800 flex justify-between items-center">';
+                    html += '<div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl overflow-hidden shadow-lg mb-3">';
+                    html += '<div class="bg-[#121212] p-3 border-b border-gray-800 flex justify-between items-center cursor-pointer" onclick="toggleBookingAccordion(\'booking-' + index + '\')">';
                     html += '<div><p class="text-sm font-bold text-white">📅 ' + escHtml(dateText) + '</p>';
                     html += '<p class="text-[10px] text-gray-500 mt-0.5">' + g.items.length + ' orderan</p></div>';
+                    html += '<div class="text-right flex flex-col items-end">';
                     html += '<span class="text-[9px] font-bold px-2 py-1 rounded-lg ' + badgeClass + '">' + dateLabel + '</span>';
-                    html += '</div>';
-                    html += '<div class="p-3 space-y-2 bg-[#050505]">';
+                    html += '<span class="text-[10px] text-blue-400 font-bold mt-1" id="ico-booking-' + index + '">▼ Expand</span>';
+                    html += '</div></div>';
+                    
+                    html += '<div id="booking-' + index + '" class="hidden p-3 space-y-2 bg-[#050505]">';
 
                     g.items.sort(function(a, b) { return a.id - b.id; }).forEach(function(item) {
                         var pd = profitData[item.id] || {};
@@ -1203,6 +1204,13 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 });
                 container.innerHTML = html;
             } catch(e) { console.error('renderBookingList:', e); showAlert('Error render booking: ' + e.message); }
+        }
+
+        function toggleBookingAccordion(id) {
+            var el = getEl(id); if (!el) return;
+            var ico = getEl('ico-' + id);
+            if (el.classList.contains('hidden')) { el.classList.remove('hidden'); if (ico) ico.textContent = '▲ Tutup'; }
+            else { el.classList.add('hidden'); if (ico) ico.textContent = '▼ Expand'; }
         }
 
         function viewBookingItem(id) {
@@ -1349,7 +1357,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             } catch(e) { showAlert('Error PDF: ' + e.message); }
         }
 
-        // ==================== EXPORT / IMPORT (FIXED) ====================
+        // ==================== EXPORT / IMPORT ====================
         function exportData() {
             if (chatHistoryData.length === 0) { alert("Belum ada data untuk diekspor."); return; }
             try {
