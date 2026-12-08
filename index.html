@@ -37,8 +37,6 @@
         input, textarea, select, input::placeholder, textarea::placeholder { font-size: 16px !important; line-height: 1.5 !important; touch-action: pan-y; }
         #zoomModal { backdrop-filter: blur(8px); }
         #zoomNotaContent { font-family: 'Space Mono', monospace; }
-        
-        /* Sembunyikan ikon kalender bawaan browser agar tidak dobel */
         input[type="date"]::-webkit-calendar-picker-indicator { display: none; -webkit-appearance: none; }
     </style>
 </head>
@@ -253,7 +251,6 @@
                         <div class="space-y-3">
                             <div><label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">Nama Lengkap</label><input type="text" id="custName" list="listCustName" oninput="updateLocationSuggestions()" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger"></div>
                             <div class="grid grid-cols-2 gap-3">
-                                <!-- KOLOM TANGGAL DENGAN OVERLAY DATE PICKER -->
                                 <div>
                                     <label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">📅 Tanggal Order</label>
                                     <div class="relative flex items-center">
@@ -1081,7 +1078,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         var pickupText = pickups.length > 1 ? pickups[0] + ' (+' + (pickups.length - 1) + ' lagi)' : (item.pickup || '-');
                         var dropoffText = dropoffs.length > 1 ? dropoffs[0] + ' (+' + (dropoffs.length - 1) + ' lagi)' : (item.dropoff || '-');
 
-                        html += '<div class="bg-[#121212] border border-gray-800 rounded-xl p-3 flex flex-col gap-1 shadow-md">';
+                        // Tambahkan onclick="viewHistory(item.id)" ke div ini
+                        html += '<div class="bg-[#121212] border border-gray-800 rounded-xl p-3 flex flex-col gap-1 shadow-md cursor-pointer hover:border-blue-500/50 transition" onclick="viewHistory(' + item.id + ')">';
                         html += '<div class="flex justify-between items-start gap-2 mb-1">';
                         html += '<p class="text-sm font-bold text-white truncate flex-1">👤 ' + escHtml(item.name || 'Tanpa Nama') + '</p>';
                         html += statusBadge;
@@ -1096,13 +1094,22 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         html += '</div>';
                         
                         html += '<div class="mt-2 pt-2 border-t border-gray-800 flex justify-end">';
-                        html += '<button type="button" onclick="markNotaPaid(' + item.id + ')" class="bg-emerald-900/30 border border-emerald-800/50 text-emerald-400 hover:bg-emerald-800/50 px-3 py-1 rounded-lg text-[10px] font-bold transition">✓ Tandai Lunas</button>';
+                        // Gunakan event.stopPropagation() agar saat klik tombol "Tandai Lunas" tidak memicu viewHistory
+                        html += '<button type="button" onclick="event.stopPropagation(); markNotaPaid(' + item.id + ')" class="bg-emerald-900/30 border border-emerald-800/50 text-emerald-400 hover:bg-emerald-800/50 px-3 py-1 rounded-lg text-[10px] font-bold transition">✓ Tandai Lunas</button>';
                         html += '</div>';
                         html += '</div>';
                     });
 
                     html += '<div class="grid grid-cols-2 gap-2 mt-3 pt-2 border-t border-gray-800">';
-                    html += '<button type="button" data-customer="' + escHtml(g.displayName) + '" onclick="shareWaTagih(this.dataset.customer)" class="bg-[#25D366] hover:bg-[#20bd5a] text-white py-2.5 rounded-xl text-xs font-bold transition shadow-lg flex items-center justify-center gap-1.5">💬 Tagih WA</button>';
+                    
+                    // Tombol dinamis: Lunas Total (jika > 1 nota) atau Tagih WA (jika 1 nota)
+                    if (g.items.length > 1) {
+                        var safeName = escHtml(g.displayName).replace(/'/g, "\\'");
+                        html += '<button type="button" onclick="markGroupPaid(\'' + safeName + '\')" class="bg-emerald-600 hover:bg-emerald-500 text-white py-2.5 rounded-xl text-xs font-bold transition shadow-lg flex items-center justify-center gap-1.5">✓ Lunas Total</button>';
+                    } else {
+                        html += '<button type="button" data-customer="' + escHtml(g.displayName) + '" onclick="shareWaTagih(this.dataset.customer)" class="bg-[#25D366] hover:bg-[#20bd5a] text-white py-2.5 rounded-xl text-xs font-bold transition shadow-lg flex items-center justify-center gap-1.5">💬 Tagih WA</button>';
+                    }
+                    
                     html += '<button type="button" data-customer="' + escHtml(g.displayName) + '" onclick="openBonNotaByNama(this.dataset.customer)" class="bg-blue-600 hover:bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold transition shadow-lg flex items-center justify-center gap-1.5">🖨️ Nota BON</button>';
                     html += '</div></div></div>';
                 });
@@ -1123,6 +1130,29 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             profitData[id].isPaid = true;
             profitData[id].paidAt = Date.now();
             saveProfitData(); renderBonList(); renderProfitList(); updateBonBadge();
+        }
+
+        function markGroupPaid(customerName) {
+            if (!confirm('Tandai SEMUA nota untuk ' + customerName + ' sebagai LUNAS?')) return;
+            var key = (customerName || '').toLowerCase().trim();
+            var count = 0;
+            Object.keys(profitData).forEach(function(id) {
+                var pd = profitData[id];
+                if (pd && pd.isDeal && pd.isPaid === false) {
+                    var item = chatHistoryData.find(function(h) { return String(h.id) === String(id); });
+                    if (item && (item.name || 'Tanpa Nama').toLowerCase().trim() === key) {
+                        profitData[id].isPaid = true;
+                        profitData[id].paidAt = Date.now();
+                        count++;
+                    }
+                }
+            });
+            if (count > 0) {
+                saveProfitData();
+                renderBonList();
+                renderProfitList();
+                updateBonBadge();
+            }
         }
 
         function updateBonBadge() {
@@ -1307,7 +1337,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         var pickupText = pickups.length > 1 ? pickups[0] + ' (+' + (pickups.length - 1) + ' lagi)' : (item.pickup || '-');
                         var dropoffText = dropoffs.length > 1 ? dropoffs[0] + ' (+' + (dropoffs.length - 1) + ' lagi)' : (item.dropoff || '-');
 
-                        html += '<div class="bg-[#121212] p-2.5 rounded-xl border border-gray-800 cursor-pointer hover:border-indigo-500/50 transition" onclick="viewBookingItem(' + item.id + ')">';
+                        html += '<div class="bg-[#121212] p-2.5 rounded-xl border border-gray-800 cursor-pointer hover:border-indigo-500/50 transition" onclick="viewHistory(' + item.id + ')">';
                         html += '<div class="flex justify-between items-start gap-2 mb-1"><p class="text-sm font-bold text-white truncate flex-1">👤 ' + escHtml(item.name || 'Tanpa Nama') + '</p>' + dealBadge + '</div>';
                         html += '<p class="text-[11px] text-gray-400 truncate">📍 ' + escHtml(pickupText) + '</p>';
                         html += '<p class="text-[11px] text-gray-400 truncate">🏁 ' + escHtml(dropoffText) + '</p>';
@@ -1326,17 +1356,6 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var ico = getEl('ico-' + id);
             if (el.classList.contains('hidden')) { el.classList.remove('hidden'); if (ico) ico.textContent = '▲ Tutup'; }
             else { el.classList.add('hidden'); if (ico) ico.textContent = '▼ Expand'; }
-        }
-
-        function viewBookingItem(id) {
-            var item = chatHistoryData.find(function(h) { return h.id === id; });
-            if (!item) return;
-            currentViewedHistoryId = id;
-            var hnc = getEl('historyNotaContent'), hsc = getEl('historySuratContent');
-            if (hnc) hnc.innerHTML = item.notaHtml || '<p class="text-center text-gray-500 py-4 text-xs italic">Nota belum difinalisasi</p>';
-            if (hsc) hsc.innerText = item.suratTxt || '(Belum ada surat jalan)';
-            var hd = getEl('historyDetailModal');
-            if (hd) { hd.classList.remove('hidden'); hd.classList.add('flex'); }
         }
 
         function updateBookingBadge() {
