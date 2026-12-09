@@ -1685,7 +1685,6 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             setVal('custDate', data.custDate || '');
             setVal('custCargo', data.custCargo || '');
             
-            // Dynamic Pickups & Dropoffs from JSON String
             var pArr = parseLocations(data.locPickup || '');
             var dArr = parseLocations(data.locDropoff || '');
             setPickupDropoff(pArr, dArr);
@@ -1701,7 +1700,6 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             setVal('helperCount', data.helperCount || 0);
             setVal('discountInput', data.discount || 0);
             
-            // Sync native date picker
             if (data.custDate) {
                 var parsed = parseNoteDate(data.custDate, Date.now());
                 if (parsed) {
@@ -1728,7 +1726,6 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var container = getEl('mapLinksContainer');
             if (!container) return;
 
-            // 1. Tampilkan Navigasi Manual (Link individual)
             var html = '';
             if (!pArr.length && !dArr.length) {
                 html = '<span class="text-gray-500 text-[11px] italic">Belum ada lokasi.</span>';
@@ -1738,7 +1735,6 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             }
             container.innerHTML = html;
 
-            // 2. Rute Cerdas (Smart Routing) untuk Tombol Gmaps
             var metaMapsContainer = getEl('metaMapsContainer'), btnMetaMaps = getEl('btnMetaMaps');
             if (pArr.length > 0 || dArr.length > 0) {
                 metaMapsContainer.classList.remove('hidden');
@@ -1749,7 +1745,6 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var waypoints = [];
                 var maxLen = Math.max(pArr.length, dArr.length);
                 
-                // Algoritma Interleave (Seling-seling) jika seimbang, atau berurutan jika tidak
                 for (var i = 0; i < maxLen; i++) {
                     if (pArr[i]) waypoints.push(pArr[i]);
                     if (dArr[i]) waypoints.push(dArr[i]);
@@ -1915,33 +1910,28 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     });
                 }
                 
-                // Format Trip
-                var fmtTripHtml = function(pArr, dArr) {
-                    if (!pArr.length && !dArr.length) return '<div>-</div>';
-                    var html = '';
-                    if (pArr.length === dArr.length && pArr.length > 1) {
-                        for (var i = 0; i < pArr.length; i++) {
-                            html += '<div class="mb-2"><div class="font-bold underline">TRIP ' + (i+1) + ':</div>';
-                            html += '<div><span class="font-semibold">Pickup:</span> ' + escHtml(pArr[i]) + '</div>';
-                            html += '<div><span class="font-semibold">Tujuan:</span> ' + escHtml(dArr[i]) + '</div></div>';
-                        }
-                    } else {
-                        html += '<div class="mb-2"><div class="font-bold underline">TRIP 1:</div>';
-                        if (pArr.length > 0) html += '<div><span class="font-semibold">Pickup:</span> ' + pArr.map(escHtml).join(', ') + '</div>';
-                        if (dArr.length > 0) html += '<div><span class="font-semibold">Tujuan:</span> ' + dArr.map(escHtml).join(', ') + '</div>';
-                        html += '</div>';
-                    }
-                    return html;
-                };
-
+                // Format HTML (untuk Nota)
                 var pArr = parseLocations(d.pickup);
                 var dArr = parseLocations(d.dropoff);
-                var routeHtml = fmtTripHtml(pArr, dArr);
+                var fmtLocHtml = function() {
+                    var html = '';
+                    if (pArr.length > 0) {
+                        html += '<div class="mb-2"><div class="font-bold underline mb-1">Lokasi Jemput:</div>';
+                        pArr.forEach(function(p, i) { html += '<div>• Jemput ' + (i+1) + ': ' + escHtml(p) + '</div>'; });
+                        html += '</div>';
+                    }
+                    if (dArr.length > 0) {
+                        html += '<div class="mb-2"><div class="font-bold underline mb-1">Lokasi Tujuan:</div>';
+                        dArr.forEach(function(d, i) { html += '<div>• Tujuan ' + (i+1) + ': ' + escHtml(d) + '</div>'; });
+                        html += '</div>';
+                    }
+                    return html || '<div>-</div>';
+                };
 
                 var garage = getGarageSettings();
                 var notaHtml = '<div class="text-center mb-5"><h1 class="text-sm font-bold tracking-widest uppercase">TEDUNG SARI PICKUP</h1><h2 class="text-[10px] font-semibold border-b-2 border-black pb-2 mt-1 uppercase">NOTA PENGIRIMAN</h2></div>' +
                     '<div class="mb-4 space-y-1.5 text-[11px]"><div class="flex"><span class="w-20 shrink-0">Pelanggan</span><span class="w-3 shrink-0">:</span><span class="font-bold flex-1">' + escHtml(d.name) + '</span></div><div class="flex"><span class="w-20 shrink-0">Tanggal</span><span class="w-3 shrink-0">:</span><span class="flex-1">' + escHtml(d.date) + '</span></div><div class="flex"><span class="w-20 shrink-0">Muatan</span><span class="w-3 shrink-0">:</span><span class="flex-1">' + escHtml(d.cargo) + '</span></div></div>' +
-                    '<div class="mb-4 border-y border-dashed border-gray-400 py-3 text-[11px]">' + routeHtml + '</div>' +
+                    '<div class="mb-4 border-y border-dashed border-gray-400 py-3 text-[11px]">' + fmtLocHtml() + '</div>' +
                     '<div class="mb-4 space-y-1.5 text-[11px]"><div class="flex justify-between"><span class="flex-1 pr-2">Pickup + Sopir</span><span class="shrink-0">' + formatRupiah(pickupSopirCost) + '</span></div>' +
                     (helperCost > 0 ? '<div class="flex justify-between"><span class="flex-1 pr-2">Helper</span><span class="shrink-0">' + formatRupiah(helperCost) + '</span></div>' : '') +
                     customCostHtml +
@@ -1951,17 +1941,17 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     '<div class="text-center font-bold italic mt-6 text-[10px]">Matur Suksma / Terima Kasih</div>';
                 var nc = getEl('notaContainer'); if (nc) nc.innerHTML = notaHtml;
 
-                var fmtTripTxt = function(pArr, dArr) {
-                    if (!pArr.length && !dArr.length) return '• Rute : -';
+                // Format TXT (untuk Surat Jalan)
+                var fmtLocTxt = function() {
                     var txt = '';
-                    if (pArr.length === dArr.length && pArr.length > 1) {
-                        for (var i = 0; i < pArr.length; i++) {
-                            txt += '📍 *TRIP ' + (i+1) + ':*\n   Jemput : ' + pArr[i] + '\n   Tujuan : ' + dArr[i] + '\n   🗺️ https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent(pArr[i]) + '&destination=' + encodeURIComponent(dArr[i]) + '\n\n';
-                        }
-                    } else {
-                        txt += '📍 *TRIP 1:*\n';
-                        if (pArr.length > 0) { txt += '   Jemput :\n'; pArr.forEach(function(p, i) { txt += '     ' + (i+1) + '. ' + p + '\n'; }); }
-                        if (dArr.length > 0) { txt += '   Tujuan :\n'; dArr.forEach(function(d, i) { txt += '     ' + (i+1) + '. ' + d + '\n'; }); }
+                    if (pArr.length > 0) {
+                        txt += '*LOKASI JEMPUT:*\n';
+                        pArr.forEach(function(p, i) { txt += '• Jemput ' + (i+1) + ' : ' + p + '\n  📍 Map : https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p) + '\n'; });
+                        txt += '\n';
+                    }
+                    if (dArr.length > 0) {
+                        txt += '*LOKASI TUJUAN:*\n';
+                        dArr.forEach(function(d, i) { txt += '• Tujuan ' + (i+1) + ' : ' + d + '\n  📍 Map : https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(d) + '\n'; });
                         txt += '\n';
                     }
                     return txt;
@@ -1973,7 +1963,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     d.customCostItems.forEach(function(item) { customCostText += '• ' + item.name + ' : ' + formatRupiah(item.amount) + '\n'; });
                     customCostText += '----------------------------\n';
                 }
-                var suratTxt = '*TEDUNG SARI PICKUP*\n*SURAT JALAN SOPIR*\n\nPelanggan : ' + d.name + '\nTanggal   : ' + d.date + '\nMuatan    : ' + d.cargo + '\n----------------------------\n*DETAIL RUTE:*\n' + fmtTripTxt(pArr, dArr) + '----------------------------\n' + customCostText + '*TUGAS PENAGIHAN:*\n• Status Pembayaran    : [MENUNGGU KONFIRMASI]\n' + (discount > 0 ? '• Catatan Tagihan      : Ada Diskon ' + formatRupiah(discount) + '\n' : '') + '----------------------------\nCatatan : Muat ' + d.cargo + ', tata dengan hati-hati.\n\n_Utamakan Keselamatan & Pelayanan Ramah_';
+
+                var suratTxt = '*TEDUNG SARI PICKUP*\n*SURAT JALAN SOPIR*\n\nPelanggan : ' + d.name + '\nTanggal   : ' + d.date + '\nMuatan    : ' + d.cargo + '\n----------------------------\n*DETAIL RUTE:*\n' + fmtLocTxt() + '----------------------------\n' + customCostText + '*TUGAS PENAGIHAN:*\n• Status Pembayaran    : [MENUNGGU KONFIRMASI]\n' + (discount > 0 ? '• Catatan Tagihan      : Ada Diskon ' + formatRupiah(discount) + '\n' : '') + '----------------------------\nCatatan : Muat ' + d.cargo + ', tata dengan hati-hati.\n\n_Utamakan Keselamatan & Pelayanan Ramah_';
                 var sc = getEl('suratJalanContainer'); if (sc) sc.innerText = suratTxt;
 
                 if (currentHistoryId) {
