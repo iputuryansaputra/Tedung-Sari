@@ -263,14 +263,31 @@
                                 </div>
                                 <div><label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">📦 Muatan</label><input type="text" id="custCargo" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger"></div>
                             </div>
-                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">📍 Lokasi Jemput <span class="text-gray-600 normal-case">(pisah beberapa titik dengan | atau ,, atau enter)</span></label><input type="text" id="locPickup" list="listLocPickup" oninput="updateMapLinks()" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger"></div>
-                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">🏁 Lokasi Antar <span class="text-gray-600 normal-case">(pisah beberapa titik dengan | atau ,, atau enter)</span></label><input type="text" id="locDropoff" list="listLocDropoff" oninput="updateMapLinks()" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger"></div>
                             
+                            <!-- MULTI-TITIK DINAMIS -->
+                            <div class="space-y-3">
+                                <div>
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wide">📍 Lokasi Jemput</label>
+                                        <button type="button" onclick="addLocationRow('pickup')" class="text-[10px] font-bold text-blue-400 bg-blue-500/10 px-2 py-1 rounded-lg hover:bg-blue-500/20 transition">+ Tambah Titik</button>
+                                    </div>
+                                    <div id="pickupContainer" class="space-y-2"></div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <label class="block text-[10px] font-bold text-gray-500 uppercase tracking-wide">🏁 Lokasi Tujuan</label>
+                                        <button type="button" onclick="addLocationRow('dropoff')" class="text-[10px] font-bold text-green-400 bg-green-500/10 px-2 py-1 rounded-lg hover:bg-green-500/20 transition">+ Tambah Titik</button>
+                                    </div>
+                                    <div id="dropoffContainer" class="space-y-2"></div>
+                                </div>
+                            </div>
+
                             <div id="metaMapsContainer" class="hidden mt-2">
                                 <a id="btnMetaMaps" href="#" target="_blank" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl shadow-[0_4px_15px_rgba(37,99,235,0.4)] transition flex items-center justify-center gap-2 text-sm">
                                     <span>🗺️</span> Buka Rute Lengkap di GMaps
                                 </a>
-                                <p class="text-[10px] text-blue-400 text-center mt-1.5 italic">Rute Garasi ➡️ Jemput ➡️ Antar ➡️ Garasi</p>
+                                <p class="text-[10px] text-blue-400 text-center mt-1.5 italic">Rute Garasi ➡️ Jemput ➡️ Tujuan ➡️ Garasi</p>
                             </div>
 
                             <div><label class="block text-[10px] font-bold text-gray-500 mb-2 uppercase tracking-wide">🗺️ Navigasi (Manual)</label><div id="mapLinksContainer" class="flex flex-col gap-2"></div></div>
@@ -526,9 +543,72 @@
             document.body.removeChild(ta);
         }
 
+        // ==================== DYNAMIC LOCATIONS UI ====================
+        function addLocationRow(type, value) {
+            var containerId = type === 'pickup' ? 'pickupContainer' : 'dropoffContainer';
+            var container = getEl(containerId);
+            if (!container) return;
+
+            var index = container.children.length + 1;
+            var div = document.createElement('div');
+            div.className = 'flex gap-2 items-center mt-2';
+            var placeholder = type === 'pickup' ? 'Alamat Jemput ' + index : 'Alamat Tujuan ' + index;
+            var color = type === 'pickup' ? 'text-blue-400' : 'text-green-400';
+            
+            div.innerHTML = 
+                '<div class="w-6 text-center text-[10px] font-bold ' + color + ' bg-[#121212] rounded-lg py-1 border border-gray-800">' + index + '</div>' +
+                '<input type="text" value="' + escHtml(value || '') + '" placeholder="' + placeholder + '" oninput="updateMapLinks()" class="flex-1 bg-[#121212] border border-gray-700 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger loc-input">' +
+                '<button type="button" onclick="this.parentElement.remove(); renumberLocations(\'' + type + '\'); updateMapLinks();" class="w-10 h-10 flex items-center justify-center bg-red-500/10 text-red-500 rounded-xl hover:bg-red-500/20 transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></button>';
+            
+            container.appendChild(div);
+            if (!value) div.querySelector('input').focus();
+        }
+
+        function renumberLocations(type) {
+            var containerId = type === 'pickup' ? 'pickupContainer' : 'dropoffContainer';
+            var container = getEl(containerId);
+            if (!container) return;
+            
+            Array.from(container.children).forEach(function(child, i) {
+                var numDiv = child.querySelector('div');
+                if (numDiv) numDiv.innerText = i + 1;
+                var input = child.querySelector('input');
+                if (input) {
+                    input.placeholder = (type === 'pickup' ? 'Alamat Jemput ' : 'Alamat Tujuan ') + (i + 1);
+                }
+            });
+        }
+
+        function renderLocationsUI(pickups, dropoffs) {
+            var pContainer = getEl('pickupContainer');
+            var dContainer = getEl('dropoffContainer');
+            if (!pContainer || !dContainer) return;
+
+            pContainer.innerHTML = '';
+            dContainer.innerHTML = '';
+
+            if (!pickups || pickups.length === 0) pickups = [''];
+            if (!dropoffs || dropoffs.length === 0) dropoffs = [''];
+
+            pickups.forEach(function(p) { addLocationRow('pickup', p); });
+            dropoffs.forEach(function(d) { addLocationRow('dropoff', d); });
+        }
+
+        function getLocations(type) {
+            var containerId = type === 'pickup' ? 'pickupContainer' : 'dropoffContainer';
+            var container = getEl(containerId);
+            if (!container) return [];
+            var inputs = container.querySelectorAll('.loc-input');
+            var result = [];
+            inputs.forEach(function(input) {
+                var val = input.value.trim();
+                if (val) result.push(val);
+            });
+            return result;
+        }
+
         // ==================== PREDICTIVE TEXT Datalist Engine ====================
         function refreshDatalists() {
-            // 1. Kumpulkan semua nama customer unik dari riwayat
             var allNames = new Set();
             chatHistoryData.forEach(function(item) {
                 if (item.name && item.name.trim() !== '') {
@@ -537,8 +617,6 @@
             });
             var nameArr = Array.from(allNames).sort();
             fillDatalist('listCustName', nameArr);
-
-            // 2. Panggil fungsi update lokasi berdasarkan nama saat ini
             updateLocationSuggestions();
         }
 
@@ -564,12 +642,10 @@
 
             var finalPickups, finalDropoffs;
 
-            // Jika nama customer ditemukan di riwayat dan punya alamat, filter berdasarkan nama tersebut
             if (namePickups.size > 0 || nameDropoffs.size > 0) {
                 finalPickups = Array.from(namePickups).sort();
                 finalDropoffs = Array.from(nameDropoffs).sort();
             } else {
-                // Fallback (Opsi B): Jika customer baru / belum punya riwayat, tampilkan SEMUA alamat yang pernah ada
                 finalPickups = Array.from(allPickups).sort();
                 finalDropoffs = Array.from(allDropoffs).sort();
             }
@@ -1078,7 +1154,6 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         var pickupText = pickups.length > 1 ? pickups[0] + ' (+' + (pickups.length - 1) + ' lagi)' : (item.pickup || '-');
                         var dropoffText = dropoffs.length > 1 ? dropoffs[0] + ' (+' + (dropoffs.length - 1) + ' lagi)' : (item.dropoff || '-');
 
-                        // Tambahkan onclick="viewHistory(item.id)" ke div ini
                         html += '<div class="bg-[#121212] border border-gray-800 rounded-xl p-3 flex flex-col gap-1 shadow-md cursor-pointer hover:border-blue-500/50 transition" onclick="viewHistory(' + item.id + ')">';
                         html += '<div class="flex justify-between items-start gap-2 mb-1">';
                         html += '<p class="text-sm font-bold text-white truncate flex-1">👤 ' + escHtml(item.name || 'Tanpa Nama') + '</p>';
@@ -1094,7 +1169,6 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         html += '</div>';
                         
                         html += '<div class="mt-2 pt-2 border-t border-gray-800 flex justify-end">';
-                        // Gunakan event.stopPropagation() agar saat klik tombol "Tandai Lunas" tidak memicu viewHistory
                         html += '<button type="button" onclick="event.stopPropagation(); markNotaPaid(' + item.id + ')" class="bg-emerald-900/30 border border-emerald-800/50 text-emerald-400 hover:bg-emerald-800/50 px-3 py-1 rounded-lg text-[10px] font-bold transition">✓ Tandai Lunas</button>';
                         html += '</div>';
                         html += '</div>';
@@ -1609,6 +1683,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             chatHistoryData.unshift({ id: currentHistoryId, date: dateStr, name: '', pickup: '', dropoff: '', notaHtml: '', suratTxt: '' });
             if (chatHistoryData.length > 50) chatHistoryData.pop();
             saveHistory(); calculatePrices(); goToStep(2);
+            renderLocationsUI([], []);
         }
 
         function processInput() {
@@ -1640,8 +1715,6 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             setVal('custName', data.custName || '');
             setVal('custDate', data.custDate || '');
             setVal('custCargo', data.custCargo || '');
-            setVal('locPickup', data.locPickup || '');
-            setVal('locDropoff', data.locDropoff || '');
             setVal('distEmpty1', data.distEmpty1 || 0);
             setVal('distLoaded', data.distLoaded || 0);
             setVal('distEmpty2', data.distEmpty2 || 0);
@@ -1653,6 +1726,11 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             setVal('helperCount', data.helperCount || 0);
             setVal('discountInput', data.discount || 0);
             
+            // MULTI-TITIK RENDER
+            var pArr = parseLocations(data.locPickup);
+            var dArr = parseLocations(data.locDropoff);
+            renderLocationsUI(pArr, dArr);
+
             // Sync native date picker
             if (data.custDate) {
                 var parsed = parseNoteDate(data.custDate, Date.now());
@@ -1671,13 +1749,43 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
 
         function parseLocations(s) {
             if (!s) return [];
+            if (Array.isArray(s)) return s; // If already array
             return s.split(/,,|\n|;|\|/).map(function(x) { return x.trim(); }).filter(function(x) { return x.length > 0; });
         }
 
+        function formatTrips(pickups, dropoffs, formatType) {
+            var trips = [];
+            if (pickups.length === dropoffs.length && pickups.length > 0) {
+                for (var i = 0; i < pickups.length; i++) {
+                    trips.push({ pickups: [pickups[i]], dropoffs: [dropoffs[i]] });
+                }
+            } else if (pickups.length > 0 || dropoffs.length > 0) {
+                trips.push({ pickups: pickups, dropoffs: dropoffs });
+            }
+
+            if (trips.length === 0) return '';
+
+            var result = '';
+            trips.forEach(function(trip, index) {
+                if (formatType === 'text') {
+                    result += '*TRIP ' + (index + 1) + ':*\n';
+                    if (trip.pickups.length > 0) result += '📍 Jemput: ' + trip.pickups.join(' | ') + '\n';
+                    if (trip.dropoffs.length > 0) result += '🏁 Tujuan: ' + trip.dropoffs.join(' | ') + '\n\n';
+                } else if (formatType === 'html') {
+                    result += '<div class="mb-2">';
+                    result += '<div class="font-bold">TRIP ' + (index + 1) + ':</div>';
+                    if (trip.pickups.length > 0) result += '<div>📍 Jemput: ' + escHtml(trip.pickups.join(' | ')) + '</div>';
+                    if (trip.dropoffs.length > 0) result += '<div>🏁 Tujuan: ' + escHtml(trip.dropoffs.join(' | ')) + '</div>';
+                    result += '</div>';
+                }
+            });
+            return result;
+        }
+
         function updateMapLinks() {
-            var pL = getEl('locPickup'), dL = getEl('locDropoff'), container = getEl('mapLinksContainer');
-            if (!pL || !dL || !container) return;
-            var pickups = parseLocations(pL.value), dropoffs = parseLocations(dL.value), html = '';
+            var pickups = getLocations('pickup'), dropoffs = getLocations('dropoff'), container = getEl('mapLinksContainer');
+            if (!container) return;
+            var html = '';
             if (!pickups.length && !dropoffs.length) {
                 html = '<span class="text-gray-500 text-[11px] italic">Belum ada lokasi.</span>';
             } else {
@@ -1694,11 +1802,18 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var origin = encodeURIComponent(garage.address);
                 var destination = encodeURIComponent(garage.address);
                 
-                var allWaypoints = [];
-                pickups.forEach(function(p) { allWaypoints.push(p); });
-                dropoffs.forEach(function(d) { allWaypoints.push(d); });
+                var waypoints = [];
+                if (pickups.length === dropoffs.length && pickups.length > 0) {
+                    for (var i = 0; i < pickups.length; i++) {
+                        waypoints.push(pickups[i]);
+                        waypoints.push(dropoffs[i]);
+                    }
+                } else {
+                    pickups.forEach(function(p) { if (p) waypoints.push(p); });
+                    dropoffs.forEach(function(d) { if (d) waypoints.push(d); });
+                }
                 
-                var waypointsStr = allWaypoints.map(function(w) { return encodeURIComponent(w); }).join('%7C');
+                var waypointsStr = waypoints.map(function(w) { return encodeURIComponent(w); }).join('%7C');
                 btnMetaMaps.href = 'https://www.google.com/maps/dir/?api=1&origin=' + origin + '&destination=' + destination + '&waypoints=' + waypointsStr;
             } else {
                 metaMapsContainer.classList.add('hidden');
@@ -1780,12 +1895,18 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     if (elTJ) elTJ.innerText = formatRupiah(displayJarak) + " *";
                     if (elTW) elTW.innerText = formatRupiah(displayWaktu) + " *";
                 }
+                
+                var pickups = getLocations('pickup');
+                var dropoffs = getLocations('dropoff');
+
                 calculatedData = {
                     name: (getVal('custName', '') || '').trim() || 'Pelanggan',
                     date: (getVal('custDate', '') || '').trim() || '-',
                     cargo: (getVal('custCargo', '') || '').trim() || '-',
-                    pickup: (getVal('locPickup', '') || '').trim() || '-',
-                    dropoff: (getVal('locDropoff', '') || '').trim() || '-',
+                    pickup: pickups.join(' | ') || '-',
+                    dropoff: dropoffs.join(' | ') || '-',
+                    pickupArr: pickups,
+                    dropoffArr: dropoffs,
                     rawJarak: costJarak, rawWaktu: costWaktu, dispJarak: displayJarak, dispWaktu: displayWaktu,
                     helperCost: helperCost, customCostTotal: customCostTotal, customCostItems: customCostItems,
                     totalDistPP: totalDistPP, discount: discount, roundTo: roundTo
@@ -1818,9 +1939,11 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var n = row.querySelector('.custom-cost-name'), a = row.querySelector('.custom-cost-amount');
                 if (n && a) customCosts.push({ name: n.value, amount: a.value });
             });
+            var pickups = getLocations('pickup');
+            var dropoffs = getLocations('dropoff');
             return {
                 custName: getVal('custName',''), custDate: getVal('custDate',''), custCargo: getVal('custCargo',''),
-                locPickup: getVal('locPickup',''), locDropoff: getVal('locDropoff',''),
+                locPickup: pickups.join(' | '), locDropoff: dropoffs.join(' | '),
                 distEmpty1: getVal('distEmpty1','0'), distLoaded: getVal('distLoaded','0'), distEmpty2: getVal('distEmpty2','0'),
                 estHours: getVal('estHours','1'), destCount: getVal('destCount','1'),
                 chkTraffic: getEl('chkTraffic') ? getEl('chkTraffic').checked : false,
@@ -1854,9 +1977,12 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     });
                 }
                 var garage = getGarageSettings();
+                
+                var routeHtml = formatTrips(d.pickupArr, d.dropoffArr, 'html');
+                
                 var notaHtml = '<div class="text-center mb-5"><h1 class="text-sm font-bold tracking-widest uppercase">TEDUNG SARI PICKUP</h1><h2 class="text-[10px] font-semibold border-b-2 border-black pb-2 mt-1 uppercase">NOTA PENGIRIMAN</h2></div>' +
                     '<div class="mb-4 space-y-1.5 text-[11px]"><div class="flex"><span class="w-20 shrink-0">Pelanggan</span><span class="w-3 shrink-0">:</span><span class="font-bold flex-1">' + escHtml(d.name) + '</span></div><div class="flex"><span class="w-20 shrink-0">Tanggal</span><span class="w-3 shrink-0">:</span><span class="flex-1">' + escHtml(d.date) + '</span></div><div class="flex"><span class="w-20 shrink-0">Muatan</span><span class="w-3 shrink-0">:</span><span class="flex-1">' + escHtml(d.cargo) + '</span></div></div>' +
-                    '<div class="mb-4 border-y border-dashed border-gray-400 py-3 space-y-2 text-[11px]"><div><div class="font-bold underline mb-0.5">Pickup:</div><div class="leading-snug">' + escHtml(d.pickup) + '</div></div><div><div class="font-bold underline mb-0.5">Tujuan:</div><div class="leading-snug">' + escHtml(d.dropoff) + '</div></div></div>' +
+                    '<div class="mb-4 border-y border-dashed border-gray-400 py-3 space-y-2 text-[11px]"><div><div class="font-bold underline mb-1">Detail Rute:</div>' + routeHtml + '</div></div>' +
                     '<div class="mb-4 space-y-1.5 text-[11px]"><div class="flex justify-between"><span class="flex-1 pr-2">Pickup + Sopir</span><span class="shrink-0">' + formatRupiah(pickupSopirCost) + '</span></div>' +
                     (helperCost > 0 ? '<div class="flex justify-between"><span class="flex-1 pr-2">Helper</span><span class="shrink-0">' + formatRupiah(helperCost) + '</span></div>' : '') +
                     customCostHtml +
@@ -1866,24 +1992,15 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     '<div class="text-center font-bold italic mt-6 text-[10px]">Matur Suksma / Terima Kasih</div>';
                 var nc = getEl('notaContainer'); if (nc) nc.innerHTML = notaHtml;
 
-                var fmtLoc = function(s, label) {
-                    var pts = parseLocations(s);
-                    if (!pts.length) return '• ' + label + ' : -';
-                    if (pts.length === 1) {
-                        return '📍 *' + label + ':*\n   ' + pts[0] + '\n   🗺️ https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(pts[0]);
-                    }
-                    return '📍 *' + label.toUpperCase() + ' (' + pts.length + ' TITIK):*\n\n' + pts.map(function(p, i) {
-                        return (i+1) + '. ' + p + '\n   🗺️ https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(p);
-                    }).join('\n\n');
-                };
-
+                var routeText = formatTrips(d.pickupArr, d.dropoffArr, 'text');
+                
                 var customCostText = '';
                 if (d.customCostItems && d.customCostItems.length > 0) {
                     customCostText = '*Biaya Lain-lain:*\n';
                     d.customCostItems.forEach(function(item) { customCostText += '• ' + item.name + ' : ' + formatRupiah(item.amount) + '\n'; });
                     customCostText += '----------------------------\n';
                 }
-                var suratTxt = '*TEDUNG SARI PICKUP*\n*SURAT JALAN SOPIR*\n\nPelanggan : ' + d.name + '\nTanggal   : ' + d.date + '\nMuatan    : ' + d.cargo + '\n----------------------------\n\n' + fmtLoc(d.pickup, 'Pickup') + '\n\n' + fmtLoc(d.dropoff, 'Tujuan') + '\n\n----------------------------\n' + customCostText + '*TUGAS PENAGIHAN:*\n• Status Pembayaran    : [MENUNGGU KONFIRMASI]\n' + (discount > 0 ? '• Catatan Tagihan      : Ada Diskon ' + formatRupiah(discount) + '\n' : '') + '----------------------------\nCatatan : Muat ' + d.cargo + ', tata dengan hati-hati.\n\n_Utamakan Keselamatan & Pelayanan Ramah_';
+                var suratTxt = '*TEDUNG SARI PICKUP*\n*SURAT JALAN SOPIR*\n\nPelanggan : ' + d.name + '\nTanggal   : ' + d.date + '\nMuatan    : ' + d.cargo + '\n----------------------------\n\n' + routeText + '----------------------------\n' + customCostText + '*TUGAS PENAGIHAN:*\n• Status Pembayaran    : [MENUNGGU KONFIRMASI]\n' + (discount > 0 ? '• Catatan Tagihan      : Ada Diskon ' + formatRupiah(discount) + '\n' : '') + '----------------------------\nCatatan : Muat ' + d.cargo + ', tata dengan hati-hati.\n\n_Utamakan Keselamatan & Pelayanan Ramah_';
                 var sc = getEl('suratJalanContainer'); if (sc) sc.innerText = suratTxt;
 
                 if (currentHistoryId) {
@@ -1929,7 +2046,10 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var customCostText = '';
                 if (d.customCostItems && d.customCostItems.length > 0) { d.customCostItems.forEach(function(item) { customCostText += "• " + item.name + " : " + formatRupiah(item.amount) + "\n"; }); }
                 var garage = getGarageSettings();
-                var txt = "*TEDUNG SARI PICKUP*\n*NOTA PENGIRIMAN*\n\nPelanggan : " + d.name + "\nTanggal   : " + d.date + "\nMuatan    : " + d.cargo + "\n----------------------------\n*DETAIL RUTE:*\n• Pickup : " + d.pickup + "\n• Tujuan : " + d.dropoff + "\n----------------------------\n*RINCIAN BIAYA:*\n• Pickup + Sopir : " + formatRupiah(pickupSopirCost) + "\n" + (helperCost > 0 ? "• Helper         : " + formatRupiah(helperCost) + "\n" : "") + customCostText + (discount > 0 ? "• Diskon         : -" + formatRupiah(discount) + "\n" : "") + "----------------------------\n*TOTAL PEMBAYARAN : " + formatRupiah(finalCost) + "*\n\nTransfer : BRI " + (garage.bank||'-') + "\na/n I Putu Rian Saputra\n\n_Matur Suksma_";
+                
+                var routeText = formatTrips(d.pickupArr, d.dropoffArr, 'text');
+
+                var txt = "*TEDUNG SARI PICKUP*\n*NOTA PENGIRIMAN*\n\nPelanggan : " + d.name + "\nTanggal   : " + d.date + "\nMuatan    : " + d.cargo + "\n----------------------------\n*DETAIL RUTE:*\n" + routeText + "----------------------------\n*RINCIAN BIAYA:*\n• Pickup + Sopir : " + formatRupiah(pickupSopirCost) + "\n" + (helperCost > 0 ? "• Helper         : " + formatRupiah(helperCost) + "\n" : "") + customCostText + (discount > 0 ? "• Diskon         : -" + formatRupiah(discount) + "\n" : "") + "----------------------------\n*TOTAL PEMBAYARAN : " + formatRupiah(finalCost) + "*\n\nTransfer : BRI " + (garage.bank||'-') + "\na/n I Putu Rian Saputra\n\n_Matur Suksma_";
                 copyToClipboard(txt, 'button[onclick="copyNotaText()"]', '✅ Tersalin');
             } catch(e) { showAlert('Error: ' + e.message); }
         }
@@ -1998,7 +2118,12 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var cargo = (item.formData && item.formData.custCargo) ? item.formData.custCargo : '-';
             var pickupSopirCost = (typeof item.pickupSopirCost === 'number') ? item.pickupSopirCost : Math.max(0, (item.finalCost || 0) + (item.discount || 0) - (item.helperCost || 0) - (item.customCostTotal || 0));
             var helperCost = item.helperCost || 0, discount = item.discount || 0, finalCost = item.finalCost || 0;
-            var txt = "*TEDUNG SARI PICKUP*\n*NOTA PENGIRIMAN*\n\nPelanggan : " + (item.name || '-') + "\nTanggal   : " + (item.date || '-') + "\nMuatan    : " + cargo + "\n----------------------------\n*DETAIL RUTE:*\n• Pickup : " + (item.pickup || '-') + "\n• Tujuan : " + (item.dropoff || '-') + "\n----------------------------\n*RINCIAN BIAYA:*\n• Pickup + Sopir : " + formatRupiah(pickupSopirCost) + "\n" + (helperCost > 0 ? "• Helper         : " + formatRupiah(helperCost) + "\n" : "") + customCostText + (discount > 0 ? "• Diskon         : -" + formatRupiah(discount) + "\n" : "") + "----------------------------\n*TOTAL PEMBAYARAN : " + formatRupiah(finalCost) + "*\n\nTransfer : BRI " + (garage.bank || '-') + "\na/n I Putu Rian Saputra\n\n_Matur Suksma_";
+            
+            var pArr = parseLocations(item.pickup);
+            var dArr = parseLocations(item.dropoff);
+            var routeText = formatTrips(pArr, dArr, 'text');
+
+            var txt = "*TEDUNG SARI PICKUP*\n*NOTA PENGIRIMAN*\n\nPelanggan : " + (item.name || '-') + "\nTanggal   : " + (item.date || '-') + "\nMuatan    : " + cargo + "\n----------------------------\n*DETAIL RUTE:*\n" + routeText + "----------------------------\n*RINCIAN BIAYA:*\n• Pickup + Sopir : " + formatRupiah(pickupSopirCost) + "\n" + (helperCost > 0 ? "• Helper         : " + formatRupiah(helperCost) + "\n" : "") + customCostText + (discount > 0 ? "• Diskon         : -" + formatRupiah(discount) + "\n" : "") + "----------------------------\n*TOTAL PEMBAYARAN : " + formatRupiah(finalCost) + "*\n\nTransfer : BRI " + (garage.bank || '-') + "\na/n I Putu Rian Saputra\n\n_Matur Suksma_";
             return txt;
         }
 
@@ -2069,7 +2194,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var c = getEl(id); if (!c) return;
                 c.classList.remove('border-blue-500/50', 'bg-blue-900/10'); c.classList.add('border-gray-800', 'bg-[#050505]');
             });
-            ['custName','custDate','custCargo','locPickup','locDropoff'].forEach(function(id) { setVal(id, ''); });
+            ['custName','custDate','custCargo'].forEach(function(id) { setVal(id, ''); });
+            renderLocationsUI([], []);
             ['distEmpty1','distLoaded','distEmpty2'].forEach(function(id) { setVal(id, '0'); });
             setVal('estHours', '1'); setVal('destCount', '1');
             ['chkTraffic','chkHeavy','chkSteep'].forEach(function(id) { var c = getEl(id); if (c) c.checked = false; });
@@ -2152,8 +2278,11 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             setVal('custName', f.custName !== undefined ? f.custName : (item.name || ''));
             setVal('custDate', f.custDate !== undefined ? f.custDate : (item.date || ''));
             setVal('custCargo', f.custCargo !== undefined ? f.custCargo : '');
-            setVal('locPickup', f.locPickup !== undefined ? f.locPickup : (item.pickup || ''));
-            setVal('locDropoff', f.locDropoff !== undefined ? f.locDropoff : (item.dropoff || ''));
+            
+            var pArr = parseLocations(f.locPickup !== undefined ? f.locPickup : item.pickup);
+            var dArr = parseLocations(f.locDropoff !== undefined ? f.locDropoff : item.dropoff);
+            renderLocationsUI(pArr, dArr);
+
             setVal('distEmpty1', f.distEmpty1 !== undefined ? f.distEmpty1 : 0);
             setVal('distLoaded', f.distLoaded !== undefined ? f.distLoaded : 0);
             setVal('distEmpty2', f.distEmpty2 !== undefined ? f.distEmpty2 : 0);
