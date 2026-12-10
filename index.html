@@ -411,7 +411,7 @@
                     <h1 class="text-xl font-black font-heading text-white mb-3 text-center">💰 Profit Tracker</h1>
                     <div class="grid grid-cols-2 gap-2">
                         <div class="bg-[#0f0f0f] border border-emerald-800/40 rounded-2xl p-2.5 text-center shadow-lg">
-                            <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Profit Bersih</p>
+                            <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Omset (Kotor)</p>
                             <p id="profitMonthTotal" class="text-sm font-black text-emerald-400 font-heading">Rp 0</p>
                         </div>
                         <div class="bg-[#0f0f0f] border border-blue-800/40 rounded-2xl p-2.5 text-center shadow-lg">
@@ -1475,8 +1475,10 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var filterMonth = getVal('profitMonthFilter', 'all');
                 var filterUnit = getVal('profitUnitFilter', 'all');
                 var now = new Date();
-                var targetMonth = (filterMonth && filterMonth !== 'all') ? filterMonth : (now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0'));
-                var monthOrderProfit = 0, monthDeals = 0;
+                var currentMonthKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+                var targetMonth = (filterMonth && filterMonth !== 'all') ? filterMonth : currentMonthKey;
+
+                var monthOmset = 0, monthOrderProfit = 0, monthDeals = 0;
                 var params = getOpParams();
                 Object.keys(profitData).forEach(function(hid) {
                     var pd = profitData[hid];
@@ -1485,8 +1487,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     if (!item) return;
                     var itemUnitId = (pd && pd.unitId) || (item.formData && item.formData.unitId) || getDefaultUnitId();
                     if (filterUnit && filterUnit !== 'all' && itemUnitId !== filterUnit) return;
-                    var matchMonth = (filterMonth === 'all') ? true : (getItemMonthKey(item) === targetMonth);
-                    if (matchMonth) {
+                    if (getItemMonthKey(item) === targetMonth) {
                         var revenue = pd.revenue > 0 ? pd.revenue : (item.finalCost || 0);
                         var totalKm = item.totalDistPP || 0;
                         var fuelCost = (totalKm / (params.bbmKmL || 10)) * (params.hargaBbm || 10000);
@@ -1498,6 +1499,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         var tolParkir = params.tolParkir || 0;
                         var totalCost = fuelCost + maintCost + driverWage + helperCost + customCost + tolParkir;
                         var netProfit = revenue - totalCost;
+                        monthOmset += revenue;
                         monthOrderProfit += netProfit;
                         monthDeals++;
                     }
@@ -1506,15 +1508,13 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var monthUnitCost = 0;
                 unitExpenses.forEach(function(e) {
                     if (filterUnit && filterUnit !== 'all' && e.unitId !== filterUnit) return;
-                    var matchMonth = (filterMonth === 'all') ? true : (getExpenseMonthKey(e) === targetMonth);
-                    if (matchMonth) monthUnitCost += (e.amount || 0);
+                    if (getExpenseMonthKey(e) === targetMonth) monthUnitCost += (e.amount || 0);
                 });
 
-                var netFinal = monthOrderProfit - monthUnitCost;
                 var elTotal = getEl('profitMonthTotal');
                 if (elTotal) {
-                    elTotal.textContent = formatRupiah(netFinal);
-                    elTotal.className = 'text-sm font-black font-heading ' + (netFinal >= 0 ? 'text-emerald-400' : 'text-red-400');
+                    elTotal.textContent = formatRupiah(monthOmset);
+                    elTotal.className = 'text-sm font-black font-heading text-emerald-400';
                 }
                 var elDeals = getEl('dealMonthTotal'); if (elDeals) elDeals.textContent = monthDeals + ' Nota';
                 var elOrder = getEl('profitOrderTotal'); if (elOrder) elOrder.textContent = formatRupiah(monthOrderProfit);
