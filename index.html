@@ -146,6 +146,18 @@
                         </div>
                     </div>
 
+                    <div class="bg-[#050505] p-4 rounded-2xl border border-gray-800 space-y-3">
+                        <h4 class="text-xs font-bold text-cyan-400 uppercase tracking-wider">💾 Backup & Pulihkan Data</h4>
+                        <p class="text-[10px] text-gray-400 leading-relaxed">Simpan seluruh pengaturan (garasi, unit mobil, biaya operasional, tarif) serta data riwayat & kas ke penyimpanan HP dalam bentuk file.</p>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="exportData()" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">⬇️ Backup Data</button>
+                            <label class="bg-[#1a1a1a] hover:bg-[#242424] border border-gray-700 text-gray-200 font-bold py-2.5 rounded-xl text-xs transition text-center cursor-pointer flex items-center justify-center">
+                                ⬆️ Pulihkan
+                                <input type="file" id="importSettingsFile" accept=".json" class="hidden" onchange="importData(event)">
+                            </label>
+                        </div>
+                    </div>
+
                     <div class="bg-[#050505] p-4 rounded-2xl border border-gray-800">
                         <h4 class="text-xs font-bold text-yellow-500 uppercase tracking-wider mb-2">📋 Panduan Meta AI</h4>
                         <textarea id="promptTemplate" rows="10" class="w-full bg-[#121212] border border-gray-700 text-gray-300 rounded-xl p-3 text-[10px] font-mono resize-none focus:outline-none focus:border-yellow-500/50" readonly></textarea>
@@ -1938,31 +1950,39 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 });
 
                 var monthLabel = getMonthLabel(filterMonth);
-                var doc = new window.jspdf.jsPDF('l', 'mm', 'a4'), pageW = 297;
-                doc.setFillColor(15, 15, 15); doc.rect(0, 0, pageW, 30, 'F');
-                doc.setTextColor(255, 255, 255); doc.setFont(undefined, 'bold'); doc.setFontSize(18);
-                doc.text('TEDUNG SARI PICKUP', pageW / 2, 12, { align: 'center' });
-                doc.setFontSize(10); doc.setFont(undefined, 'normal');
+                var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                var pageW = doc.internal.pageSize.getWidth();
+                var pageH = doc.internal.pageSize.getHeight();
+                var marginL = 10, marginR = pageW - 10;
+
+                doc.setFillColor(15, 15, 15); doc.rect(0, 0, pageW, 28, 'F');
+                doc.setTextColor(255, 255, 255); doc.setFont(undefined, 'bold'); doc.setFontSize(16);
+                doc.text('TEDUNG SARI PICKUP', pageW / 2, 11, { align: 'center' });
+                doc.setFontSize(9.5); doc.setFont(undefined, 'normal');
                 var unitSubtitle = (filterUnit && filterUnit !== 'all') ? (' | Unit: ' + getUnitLabel(filterUnit)) : ' | Semua Unit';
-                doc.text('Laporan Kas & Profitabilitas Bulanan - Periode: ' + monthLabel + unitSubtitle, pageW / 2, 20, { align: 'center' });
-                doc.setFontSize(8); doc.setTextColor(80, 80, 80);
-                doc.text('Parameter Biaya: BBM ' + (params.bbmKmL||10) + ' km/L (' + formatRupiah(params.hargaBbm||10000) + ') | Servis ' + formatRupiah(params.servisPerKm||600) + '/km | Sopir ' + (params.sopirPercent||25) + '% | Tol/Parkir ' + formatRupiah(params.tolParkir||0), 14, 38);
-                var y = 45;
-                doc.setTextColor(0, 0, 0); doc.setFontSize(8); doc.setFont(undefined, 'bold');
-                var colX = { no: 14, tgl: 22, nama: 42, rute: 75, pendapatan: 130, bensin: 150, servis: 168, sopir: 186, helperLain: 208, tol: 224, totalBiaya: 244, netProfit: 274 };
+                doc.text('Laporan Kas & Profitabilitas Bulanan - Periode: ' + monthLabel + unitSubtitle, pageW / 2, 19, { align: 'center' });
+
+                doc.setFontSize(7.5); doc.setTextColor(80, 80, 80);
+                var paramText = 'Parameter Biaya: BBM ' + (params.bbmKmL||10) + ' km/L (' + formatRupiah(params.hargaBbm||10000) + ') | Servis ' + formatRupiah(params.servisPerKm||600) + '/km | Sopir ' + (params.sopirPercent||25) + '% | Tol/Parkir ' + formatRupiah(params.tolParkir||0);
+                var paramLines = doc.splitTextToSize(paramText, pageW - 20);
+                doc.text(paramLines, marginL, 35);
+                var y = 35 + (paramLines.length * 4) + 3;
+
+                var colX = { no: 10, tgl: 17, nama: 37, rute: 71, pendapatan: 154, bensin: 172, servis: 189, sopir: 207, helperLain: 227, tol: 242, totalBiaya: 264, netProfit: 287 };
                 function drawHeader() {
+                    doc.setTextColor(0, 0, 0); doc.setFontSize(7.5); doc.setFont(undefined, 'bold');
                     doc.text('No', colX.no, y); doc.text('Tgl Order', colX.tgl, y); doc.text('Pelanggan', colX.nama, y); doc.text('Rute', colX.rute, y);
                     doc.text('Pendapatan', colX.pendapatan, y, { align: 'right' }); doc.text('Bensin', colX.bensin, y, { align: 'right' });
                     doc.text('Servis', colX.servis, y, { align: 'right' }); doc.text('Sopir', colX.sopir, y, { align: 'right' });
                     doc.text('Helper/Lain', colX.helperLain, y, { align: 'right' }); doc.text('Tol', colX.tol, y, { align: 'right' });
                     doc.text('Total Biaya', colX.totalBiaya, y, { align: 'right' }); doc.text('Net Profit', colX.netProfit, y, { align: 'right' });
-                    doc.setLineWidth(0.4); doc.line(14, y + 1.5, 283, y + 1.5); y += 7;
+                    doc.setLineWidth(0.4); doc.line(marginL, y + 1.5, marginR, y + 1.5); y += 6;
                 }
                 drawHeader();
+
                 var totalRev = 0, totalFuel = 0, totalMaint = 0, totalDriver = 0, totalHelper = 0, totalTol = 0, totalCost = 0, totalProfit = 0;
-                doc.setFont(undefined, 'normal'); doc.setFontSize(7.5);
+                doc.setFont(undefined, 'normal'); doc.setFontSize(7);
                 items.forEach(function(item, idx) {
-                    if (y > 195) { doc.addPage(); y = 20; doc.setFont(undefined, 'bold'); doc.setFontSize(8); drawHeader(); doc.setFont(undefined, 'normal'); doc.setFontSize(7.5); }
                     var pd = profitData[item.id];
                     var rev = pd.revenue > 0 ? pd.revenue : (item.finalCost || 0);
                     var totalKm = item.totalDistPP || 0;
@@ -1977,12 +1997,25 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     var cost = fuelCost + maintCost + driverWage + helperLainTotal + tolParkir;
                     var profit = rev - cost;
                     totalRev += rev; totalFuel += fuelCost; totalMaint += maintCost; totalDriver += driverWage; totalHelper += helperLainTotal; totalTol += tolParkir; totalCost += cost; totalProfit += profit;
+
                     var orderDate = parseNoteDate(item.formData && item.formData.custDate, item.id);
                     var d = orderDate || new Date(item.id);
                     var dateStr = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + d.getFullYear();
-                    var custName = (item.name || '-').substring(0, 16);
-                    var route = ((item.pickup || '-').substring(0, 12)) + ' > ' + ((item.dropoff || '-').substring(0, 14));
-                    doc.text(String(idx + 1), colX.no, y); doc.text(dateStr, colX.tgl, y); doc.text(custName, colX.nama, y); doc.text(route, colX.rute, y);
+                    var custLines = doc.splitTextToSize(item.name || '-', 32);
+                    var fullRoute = (item.pickup || '-') + ' > ' + (item.dropoff || '-');
+                    var routeLines = doc.splitTextToSize(fullRoute, 64);
+                    var lineCount = Math.max(1, custLines.length, routeLines.length);
+                    var rowH = Math.max(5.5, lineCount * 3.4 + 2);
+
+                    if (y + rowH > pageH - 14) {
+                        doc.addPage(); y = 16; drawHeader();
+                        doc.setFont(undefined, 'normal'); doc.setFontSize(7);
+                    }
+
+                    doc.text(String(idx + 1), colX.no, y);
+                    doc.text(dateStr, colX.tgl, y);
+                    doc.text(custLines, colX.nama, y);
+                    doc.text(routeLines, colX.rute, y);
                     doc.text(formatRupiah(rev).replace('Rp ', ''), colX.pendapatan, y, { align: 'right' });
                     doc.text(formatRupiah(fuelCost).replace('Rp ', ''), colX.bensin, y, { align: 'right' });
                     doc.text(formatRupiah(maintCost).replace('Rp ', ''), colX.servis, y, { align: 'right' });
@@ -1991,10 +2024,12 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     doc.text(formatRupiah(tolParkir).replace('Rp ', ''), colX.tol, y, { align: 'right' });
                     doc.text(formatRupiah(cost).replace('Rp ', ''), colX.totalBiaya, y, { align: 'right' });
                     doc.text(formatRupiah(profit).replace('Rp ', ''), colX.netProfit, y, { align: 'right' });
-                    y += 5.5;
+                    y += rowH;
                 });
-                y += 2; doc.setLineWidth(0.5); doc.line(14, y, 283, y); y += 7;
-                doc.setFont(undefined, 'bold'); doc.setFontSize(8.5);
+
+                if (y + 12 > pageH - 12) { doc.addPage(); y = 16; }
+                y += 1.5; doc.setLineWidth(0.5); doc.line(marginL, y, marginR, y); y += 6;
+                doc.setFont(undefined, 'bold'); doc.setFontSize(7.5);
                 doc.text('TOTAL KESELURUHAN', colX.no, y);
                 doc.text(formatRupiah(totalRev).replace('Rp ', ''), colX.pendapatan, y, { align: 'right' });
                 doc.text(formatRupiah(totalFuel).replace('Rp ', ''), colX.bensin, y, { align: 'right' });
@@ -2004,15 +2039,16 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 doc.text(formatRupiah(totalTol).replace('Rp ', ''), colX.tol, y, { align: 'right' });
                 doc.text(formatRupiah(totalCost).replace('Rp ', ''), colX.totalBiaya, y, { align: 'right' });
                 doc.text(formatRupiah(totalProfit).replace('Rp ', ''), colX.netProfit, y, { align: 'right' });
+
                 var totalUnitExp = 0;
                 if (pdfUnitExpenses.length > 0) {
                     y += 12;
-                    if (y > 175) { doc.addPage(); y = 20; }
-                    var uCol = { no: 14, tgl: 22, unit: 42, catatan: 74, service: 148, bensin: 170, pajak: 192, cicilan: 214, cuci: 234, lainnya: 254, total: 283 };
+                    if (y + 20 > pageH - 12) { doc.addPage(); y = 16; }
+                    var uCol = { no: 10, tgl: 17, unit: 37, catatan: 73, service: 162, bensin: 182, pajak: 203, cicilan: 224, cuci: 243, lainnya: 264, total: 287 };
                     function drawUnitHeader() {
-                        doc.setFont(undefined, 'bold'); doc.setFontSize(9); doc.setTextColor(0, 0, 0);
-                        doc.text('PENGELUARAN UNIT BULAN INI', 14, y); y += 5.5;
-                        doc.setFontSize(7.5);
+                        doc.setFont(undefined, 'bold'); doc.setFontSize(8.5); doc.setTextColor(0, 0, 0);
+                        doc.text('PENGELUARAN UNIT BULAN INI', marginL, y); y += 5.5;
+                        doc.setFontSize(7);
                         doc.text('No', uCol.no, y); doc.text('Tgl', uCol.tgl, y); doc.text('Unit Mobil', uCol.unit, y); doc.text('Catatan', uCol.catatan, y);
                         doc.text('Service/Part', uCol.service, y, { align: 'right' });
                         doc.text('Bensin', uCol.bensin, y, { align: 'right' });
@@ -2021,13 +2057,12 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         doc.text('Cuci', uCol.cuci, y, { align: 'right' });
                         doc.text('Lainnya', uCol.lainnya, y, { align: 'right' });
                         doc.text('Total', uCol.total, y, { align: 'right' });
-                        doc.setLineWidth(0.4); doc.line(14, y + 1.5, 283, y + 1.5); y += 6;
+                        doc.setLineWidth(0.4); doc.line(marginL, y + 1.5, marginR, y + 1.5); y += 6;
                     }
                     drawUnitHeader();
                     var sumCat = { service: 0, bensin: 0, pajak: 0, cicilan: 0, cuci: 0, lainnya: 0 };
-                    doc.setFont(undefined, 'normal'); doc.setFontSize(7.5);
+                    doc.setFont(undefined, 'normal'); doc.setFontSize(7);
                     pdfUnitExpenses.forEach(function(e, i) {
-                        if (y > 195) { doc.addPage(); y = 20; drawUnitHeader(); doc.setFont(undefined, 'normal'); doc.setFontSize(7.5); }
                         var amt = e.amount || 0;
                         totalUnitExp += amt;
                         var cat = e.category || 'Lainnya';
@@ -2048,10 +2083,20 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
 
                         var dStr = e.date;
                         if (/^\d{4}-\d{2}-\d{2}$/.test(e.date)) { var p = e.date.split('-'); dStr = p[2] + '/' + p[1] + '/' + p[0]; }
+                        var unitLines = doc.splitTextToSize(getUnitLabel(e.unitId), 34);
+                        var noteLines = doc.splitTextToSize(e.notes || '-', 64);
+                        var uLineCount = Math.max(1, unitLines.length, noteLines.length);
+                        var uRowH = Math.max(5.5, uLineCount * 3.4 + 2);
+
+                        if (y + uRowH > pageH - 14) {
+                            doc.addPage(); y = 16; drawUnitHeader();
+                            doc.setFont(undefined, 'normal'); doc.setFontSize(7);
+                        }
+
                         doc.text(String(i + 1), uCol.no, y);
                         doc.text(dStr, uCol.tgl, y);
-                        doc.text(getUnitLabel(e.unitId).substring(0, 16), uCol.unit, y);
-                        doc.text((e.notes || '-').substring(0, 28), uCol.catatan, y);
+                        doc.text(unitLines, uCol.unit, y);
+                        doc.text(noteLines, uCol.catatan, y);
                         doc.text(formatRupiah(rowCat.service).replace('Rp ', ''), uCol.service, y, { align: 'right' });
                         doc.text(formatRupiah(rowCat.bensin).replace('Rp ', ''), uCol.bensin, y, { align: 'right' });
                         doc.text(formatRupiah(rowCat.pajak).replace('Rp ', ''), uCol.pajak, y, { align: 'right' });
@@ -2059,10 +2104,11 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         doc.text(formatRupiah(rowCat.cuci).replace('Rp ', ''), uCol.cuci, y, { align: 'right' });
                         doc.text(formatRupiah(rowCat.lainnya).replace('Rp ', ''), uCol.lainnya, y, { align: 'right' });
                         doc.text(formatRupiah(amt).replace('Rp ', ''), uCol.total, y, { align: 'right' });
-                        y += 5.5;
+                        y += uRowH;
                     });
-                    doc.setLineWidth(0.5); doc.line(14, y - 1, 283, y - 1); y += 5;
-                    doc.setFont(undefined, 'bold'); doc.setFontSize(8);
+                    if (y + 12 > pageH - 12) { doc.addPage(); y = 16; }
+                    doc.setLineWidth(0.5); doc.line(marginL, y, marginR, y); y += 5.5;
+                    doc.setFont(undefined, 'bold'); doc.setFontSize(7.5);
                     doc.text('TOTAL PENGELUARAN UNIT', uCol.no, y);
                     doc.text(formatRupiah(sumCat.service).replace('Rp ', ''), uCol.service, y, { align: 'right' });
                     doc.text(formatRupiah(sumCat.bensin).replace('Rp ', ''), uCol.bensin, y, { align: 'right' });
@@ -2075,16 +2121,16 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
 
                 var finalNetProfit = totalProfit - totalUnitExp;
                 y += 11;
-                if (y > 180) { doc.addPage(); y = 20; }
+                if (y + 28 > pageH - 10) { doc.addPage(); y = 18; }
                 doc.setFontSize(8); doc.setFont(undefined, 'normal'); doc.setTextColor(0, 0, 0);
-                doc.text('Total Deal: ' + items.length + ' transaksi | Total Pengeluaran Unit: ' + formatRupiah(totalUnitExp), 14, y); y += 5;
+                doc.text('Total Deal: ' + items.length + ' transaksi | Total Pengeluaran Unit: ' + formatRupiah(totalUnitExp), marginL, y); y += 5;
                 doc.setFont(undefined, 'bold');
-                doc.text('Net Profit Akhir (Profit Order - Biaya Unit): ' + formatRupiah(finalNetProfit), 14, y); y += 5;
-                doc.text('Total Potensi Owner Bawa Sendiri (Net Profit Akhir + Upah Sopir): ' + formatRupiah(finalNetProfit + totalDriver), 14, y);
-                y += 10;
+                doc.text('Net Profit Akhir (Profit Order - Biaya Unit): ' + formatRupiah(finalNetProfit), marginL, y); y += 5;
+                doc.text('Total Potensi Owner Bawa Sendiri (Net Profit Akhir + Upah Sopir): ' + formatRupiah(finalNetProfit + totalDriver), marginL, y);
+                y += 9;
                 doc.setFont(undefined, 'normal'); doc.setFontSize(7);
                 var nowStr = new Date().toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-                doc.text('Dicetak pada: ' + nowStr, 14, y); y += 5;
+                doc.text('Dicetak pada: ' + nowStr, marginL, y); y += 5;
                 doc.setFont(undefined, 'italic'); doc.text('Tedung Sari Pickup - Matur Suksma', pageW / 2, y, { align: 'center' });
                 doc.save('Kas_TedungSari_' + monthLabel.replace(/\s/g, '_') + '.pdf');
             } catch(e) { showAlert('Error PDF: ' + e.message); }
@@ -2092,18 +2138,27 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
 
         // ==================== EXPORT / IMPORT ====================
         function exportData() {
-            if (chatHistoryData.length === 0) { showAlert("Belum ada data untuk diekspor."); return; }
             try {
-                var payload = { history: chatHistoryData, profit: profitData, fleetUnits: fleetUnits, unitExpenses: unitExpenses, garage: getGarageSettings(), estimationParams: getEstimationParams(), exportedAt: new Date().toISOString() };
+                var payload = {
+                    history: chatHistoryData,
+                    profit: profitData,
+                    fleetUnits: fleetUnits,
+                    unitExpenses: unitExpenses,
+                    garage: getGarageSettings(),
+                    opParams: getOpParams(),
+                    estimationParams: getEstimationParams(),
+                    exportedAt: new Date().toISOString()
+                };
                 var dataStr = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
                 var url = URL.createObjectURL(dataStr);
-                var a = document.createElement('a'); 
-                a.href = url; 
-                a.download = "TedungSari_Backup_" + new Date().toISOString().slice(0,10) + ".json"; 
-                document.body.appendChild(a); 
-                a.click(); 
+                var a = document.createElement('a');
+                a.href = url;
+                a.download = "TedungSari_Backup_" + new Date().toISOString().slice(0,10) + ".json";
+                document.body.appendChild(a);
+                a.click();
                 setTimeout(function() { document.body.removeChild(a); URL.revokeObjectURL(url); }, 100);
-            } catch(e) { showAlert('Gagal ekspor: ' + e.message); }
+                showAlert("✅ File backup pengaturan & data berhasil disimpan ke HP!");
+            } catch(e) { showAlert('Gagal backup data: ' + e.message); }
         }
         function importData(event) {
             var file = event.target.files[0]; if (!file) return;
@@ -2119,6 +2174,14 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     unique.sort(function(a,b) { return b.id - a.id; });
                     chatHistoryData = unique;
                     Object.keys(importedProfit).forEach(function(k) { profitData[k] = importedProfit[k]; });
+                    if (parsed.garage && typeof parsed.garage === 'object') {
+                        try { localStorage.setItem('tedungGarage', JSON.stringify(parsed.garage)); } catch(e) {}
+                        loadGarageSettings();
+                    }
+                    if (parsed.opParams && typeof parsed.opParams === 'object') {
+                        try { localStorage.setItem('tedungOpParams', JSON.stringify(parsed.opParams)); } catch(e) {}
+                        loadOpParams();
+                    }
                     if (importedEst) { try { localStorage.setItem('tedungEstimationParams', JSON.stringify(importedEst)); } catch(e) {} loadEstimationParamsUI(); updateCostLabels(); }
                     if (Array.isArray(parsed.fleetUnits) && parsed.fleetUnits.length > 0) {
                         var unitMap = {};
@@ -2126,6 +2189,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         parsed.fleetUnits.forEach(function(u) { if (u && u.id) unitMap[u.id] = u; });
                         fleetUnits = Object.values(unitMap);
                         saveFleetUnits();
+                        renderFleetUnitsSettings();
+                        populateUnitSelects();
                     }
                     if (Array.isArray(parsed.unitExpenses)) {
                         var expMerged = parsed.unitExpenses.concat(unitExpenses), expUniq = [], expSeen = new Set();
@@ -2134,7 +2199,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         saveUnitExpenses();
                     }
                     saveHistory(); saveProfitData(); renderHistory(); populateMonthFilter(); renderProfitList(); renderUnitExpenseList(); renderBonList(); renderBookingList(); updateBonBadge(); updateBookingBadge(); updateProfitStats();
-                    showAlert("✅ Data berhasil diimpor!");
+                    showAlert("✅ Data & pengaturan berhasil dipulihkan!");
                 } catch (err) { showAlert("Gagal baca JSON: " + err.message); }
                 event.target.value = '';
             };
