@@ -478,8 +478,8 @@
                             <div>
                                 <label class="block text-[10px] font-bold text-gray-500 mb-1">Kategori</label>
                                 <select id="expCategory" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2.5 text-xs focus:border-orange-500">
-                                    <option value="Servis / Oli">🔧 Servis / Oli</option>
-                                    <option value="Ban / Sparepart">🛞 Ban / Sparepart</option>
+                                    <option value="Service/Sparepart">🔧 Service/Sparepart</option>
+                                    <option value="Bensin">⛽ Bensin</option>
                                     <option value="Pajak / KIR">📄 Pajak / KIR</option>
                                     <option value="Cicilan / Leasing">🏦 Cicilan / Leasing</option>
                                     <option value="Cuci / Kebersihan">🧼 Cuci / Kebersihan</option>
@@ -1268,7 +1268,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         function addUnitExpense() {
             var unitId = getVal('expUnitId', getDefaultUnitId());
             var date = getVal('expDate', '');
-            var category = getVal('expCategory', 'Servis / Oli');
+            var category = getVal('expCategory', 'Service/Sparepart');
             var amount = parseFloat(getVal('expAmount', '0')) || 0;
             var notes = (getVal('expNotes', '') || '').trim();
             if (!date) { showAlert('Pilih tanggal pengeluaran.'); return; }
@@ -2008,29 +2008,69 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 if (pdfUnitExpenses.length > 0) {
                     y += 12;
                     if (y > 175) { doc.addPage(); y = 20; }
-                    doc.setFont(undefined, 'bold'); doc.setFontSize(9); doc.setTextColor(0, 0, 0);
-                    doc.text('PENGELUARAN UNIT BULAN INI', 14, y); y += 5;
-                    doc.setFontSize(8);
-                    doc.text('No', 14, y); doc.text('Tgl', 24, y); doc.text('Unit Mobil', 48, y); doc.text('Kategori', 98, y); doc.text('Catatan', 140, y); doc.text('Nominal', 283, y, { align: 'right' });
-                    doc.setLineWidth(0.4); doc.line(14, y + 1.5, 283, y + 1.5); y += 6;
+                    var uCol = { no: 14, tgl: 22, unit: 42, catatan: 74, service: 148, bensin: 170, pajak: 192, cicilan: 214, cuci: 234, lainnya: 254, total: 283 };
+                    function drawUnitHeader() {
+                        doc.setFont(undefined, 'bold'); doc.setFontSize(9); doc.setTextColor(0, 0, 0);
+                        doc.text('PENGELUARAN UNIT BULAN INI', 14, y); y += 5.5;
+                        doc.setFontSize(7.5);
+                        doc.text('No', uCol.no, y); doc.text('Tgl', uCol.tgl, y); doc.text('Unit Mobil', uCol.unit, y); doc.text('Catatan', uCol.catatan, y);
+                        doc.text('Service/Part', uCol.service, y, { align: 'right' });
+                        doc.text('Bensin', uCol.bensin, y, { align: 'right' });
+                        doc.text('Pajak/KIR', uCol.pajak, y, { align: 'right' });
+                        doc.text('Cicilan', uCol.cicilan, y, { align: 'right' });
+                        doc.text('Cuci', uCol.cuci, y, { align: 'right' });
+                        doc.text('Lainnya', uCol.lainnya, y, { align: 'right' });
+                        doc.text('Total', uCol.total, y, { align: 'right' });
+                        doc.setLineWidth(0.4); doc.line(14, y + 1.5, 283, y + 1.5); y += 6;
+                    }
+                    drawUnitHeader();
+                    var sumCat = { service: 0, bensin: 0, pajak: 0, cicilan: 0, cuci: 0, lainnya: 0 };
                     doc.setFont(undefined, 'normal'); doc.setFontSize(7.5);
                     pdfUnitExpenses.forEach(function(e, i) {
-                        if (y > 195) { doc.addPage(); y = 20; }
-                        totalUnitExp += (e.amount || 0);
+                        if (y > 195) { doc.addPage(); y = 20; drawUnitHeader(); doc.setFont(undefined, 'normal'); doc.setFontSize(7.5); }
+                        var amt = e.amount || 0;
+                        totalUnitExp += amt;
+                        var cat = e.category || 'Lainnya';
+                        var rowCat = { service: 0, bensin: 0, pajak: 0, cicilan: 0, cuci: 0, lainnya: 0 };
+                        if (cat === 'Service/Sparepart' || cat === 'Servis / Oli' || cat === 'Ban / Sparepart') rowCat.service = amt;
+                        else if (cat === 'Bensin') rowCat.bensin = amt;
+                        else if (cat === 'Pajak / KIR') rowCat.pajak = amt;
+                        else if (cat === 'Cicilan / Leasing') rowCat.cicilan = amt;
+                        else if (cat === 'Cuci / Kebersihan') rowCat.cuci = amt;
+                        else rowCat.lainnya = amt;
+
+                        sumCat.service += rowCat.service;
+                        sumCat.bensin += rowCat.bensin;
+                        sumCat.pajak += rowCat.pajak;
+                        sumCat.cicilan += rowCat.cicilan;
+                        sumCat.cuci += rowCat.cuci;
+                        sumCat.lainnya += rowCat.lainnya;
+
                         var dStr = e.date;
                         if (/^\d{4}-\d{2}-\d{2}$/.test(e.date)) { var p = e.date.split('-'); dStr = p[2] + '/' + p[1] + '/' + p[0]; }
-                        doc.text(String(i + 1), 14, y);
-                        doc.text(dStr, 24, y);
-                        doc.text(getUnitLabel(e.unitId).substring(0, 24), 48, y);
-                        doc.text((e.category || '-').substring(0, 20), 98, y);
-                        doc.text((e.notes || '-').substring(0, 60), 140, y);
-                        doc.text(formatRupiah(e.amount || 0).replace('Rp ', ''), 283, y, { align: 'right' });
-                        y += 5;
+                        doc.text(String(i + 1), uCol.no, y);
+                        doc.text(dStr, uCol.tgl, y);
+                        doc.text(getUnitLabel(e.unitId).substring(0, 16), uCol.unit, y);
+                        doc.text((e.notes || '-').substring(0, 28), uCol.catatan, y);
+                        doc.text(formatRupiah(rowCat.service).replace('Rp ', ''), uCol.service, y, { align: 'right' });
+                        doc.text(formatRupiah(rowCat.bensin).replace('Rp ', ''), uCol.bensin, y, { align: 'right' });
+                        doc.text(formatRupiah(rowCat.pajak).replace('Rp ', ''), uCol.pajak, y, { align: 'right' });
+                        doc.text(formatRupiah(rowCat.cicilan).replace('Rp ', ''), uCol.cicilan, y, { align: 'right' });
+                        doc.text(formatRupiah(rowCat.cuci).replace('Rp ', ''), uCol.cuci, y, { align: 'right' });
+                        doc.text(formatRupiah(rowCat.lainnya).replace('Rp ', ''), uCol.lainnya, y, { align: 'right' });
+                        doc.text(formatRupiah(amt).replace('Rp ', ''), uCol.total, y, { align: 'right' });
+                        y += 5.5;
                     });
-                    doc.setLineWidth(0.4); doc.line(14, y - 1, 283, y - 1); y += 4;
-                    doc.setFont(undefined, 'bold'); doc.setFontSize(8.5);
-                    doc.text('TOTAL PENGELUARAN UNIT', 14, y);
-                    doc.text(formatRupiah(totalUnitExp).replace('Rp ', ''), 283, y, { align: 'right' });
+                    doc.setLineWidth(0.5); doc.line(14, y - 1, 283, y - 1); y += 5;
+                    doc.setFont(undefined, 'bold'); doc.setFontSize(8);
+                    doc.text('TOTAL PENGELUARAN UNIT', uCol.no, y);
+                    doc.text(formatRupiah(sumCat.service).replace('Rp ', ''), uCol.service, y, { align: 'right' });
+                    doc.text(formatRupiah(sumCat.bensin).replace('Rp ', ''), uCol.bensin, y, { align: 'right' });
+                    doc.text(formatRupiah(sumCat.pajak).replace('Rp ', ''), uCol.pajak, y, { align: 'right' });
+                    doc.text(formatRupiah(sumCat.cicilan).replace('Rp ', ''), uCol.cicilan, y, { align: 'right' });
+                    doc.text(formatRupiah(sumCat.cuci).replace('Rp ', ''), uCol.cuci, y, { align: 'right' });
+                    doc.text(formatRupiah(sumCat.lainnya).replace('Rp ', ''), uCol.lainnya, y, { align: 'right' });
+                    doc.text(formatRupiah(totalUnitExp).replace('Rp ', ''), uCol.total, y, { align: 'right' });
                 }
 
                 var finalNetProfit = totalProfit - totalUnitExp;
