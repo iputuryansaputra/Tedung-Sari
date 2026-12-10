@@ -95,6 +95,16 @@
                     </div>
 
                     <div class="bg-[#050505] p-4 rounded-2xl border border-gray-800 space-y-3">
+                        <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">🚛 Daftar Unit Mobil</h4>
+                        <div id="fleetUnitsList" class="space-y-2"></div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <input type="text" id="newUnitNameInput" placeholder="Nama (mis: Pickup 2)" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2.5 text-xs focus:border-indigo-500">
+                            <input type="text" id="newUnitPlateInput" placeholder="Plat (opsional)" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2.5 text-xs focus:border-indigo-500">
+                        </div>
+                        <button type="button" onclick="addFleetUnit()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">➕ Tambah Unit Mobil</button>
+                    </div>
+
+                    <div class="bg-[#050505] p-4 rounded-2xl border border-gray-800 space-y-3">
                         <h4 class="text-xs font-bold text-orange-400 uppercase tracking-wider">💰 Biaya Operasional (Profit)</h4>
                         <div class="grid grid-cols-2 gap-2">
                             <div><label class="block text-[9px] font-bold text-gray-500 mb-1">BBM (km/L)</label><input type="number" step="any" id="opBbmKmL" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2.5 text-xs focus:border-orange-500"></div>
@@ -263,6 +273,10 @@
                                 </div>
                                 <div><label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">📦 Muatan</label><input type="text" id="custCargo" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger"></div>
                             </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">🚛 Unit Mobil</label>
+                                <select id="orderUnitSelect" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all appearance-none"></select>
+                            </div>
 
                             <!-- MULTI-TITIK BERURUTAN -->
                             <div class="space-y-2.5 pt-1">
@@ -391,32 +405,100 @@
 
         <!-- PROFIT PAGE -->
         <div id="profitPage" class="hidden flex-1 flex flex-col overflow-hidden">
-            <div class="bg-gradient-to-b from-emerald-950/40 to-[#050505] pt-12 pb-5 px-4 border-b border-gray-800/80 shrink-0 relative overflow-hidden">
+            <div class="bg-gradient-to-b from-emerald-950/40 to-[#050505] pt-10 pb-4 px-4 border-b border-gray-800/80 shrink-0 relative overflow-hidden">
                 <div class="absolute inset-0 bg-pattern opacity-50"></div>
                 <div class="relative z-10">
                     <h1 class="text-xl font-black font-heading text-white mb-3 text-center">💰 Profit Tracker</h1>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-[#0f0f0f] border border-emerald-800/40 rounded-2xl p-3 text-center shadow-lg"><p class="text-[9px] text-gray-500 uppercase tracking-wider font-bold mb-1">Profit Bulan Ini</p><p id="profitMonthTotal" class="text-base font-black text-emerald-400 font-heading">Rp 0</p></div>
-                        <div class="bg-[#0f0f0f] border border-blue-800/40 rounded-2xl p-3 text-center shadow-lg"><p class="text-[9px] text-gray-500 uppercase tracking-wider font-bold mb-1">Deal Bulan Ini</p><p id="dealMonthTotal" class="text-base font-black text-blue-400 font-heading">0 Nota</p></div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-[#0f0f0f] border border-emerald-800/40 rounded-2xl p-2.5 text-center shadow-lg">
+                            <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Profit Bersih</p>
+                            <p id="profitMonthTotal" class="text-sm font-black text-emerald-400 font-heading">Rp 0</p>
+                        </div>
+                        <div class="bg-[#0f0f0f] border border-blue-800/40 rounded-2xl p-2.5 text-center shadow-lg">
+                            <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Deal / Order</p>
+                            <p id="dealMonthTotal" class="text-sm font-black text-blue-400 font-heading">0 Nota</p>
+                        </div>
+                        <div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl p-2 text-center shadow-md">
+                            <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Profit Order</p>
+                            <p id="profitOrderTotal" class="text-xs font-bold text-gray-200 font-heading">Rp 0</p>
+                        </div>
+                        <div class="bg-[#0f0f0f] border border-orange-900/40 rounded-2xl p-2 text-center shadow-md">
+                            <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Biaya Unit</p>
+                            <p id="profitUnitCostTotal" class="text-xs font-bold text-orange-400 font-heading">Rp 0</p>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="flex-grow overflow-y-auto p-4 space-y-4">
-                <div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl p-4 space-y-3 shadow-lg">
-                    <div class="flex justify-between items-center mb-2"><h3 class="text-xs font-bold text-white uppercase tracking-wider">💰 Biaya Operasional</h3><button type="button" onclick="saveProfitParams()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold transition shadow-lg">Simpan</button></div>
-                    <div class="grid grid-cols-2 gap-3">
-                        <div><label class="block text-[10px] font-bold text-gray-500 mb-1">BBM (km/L)</label><input type="number" id="profitOpBbmKmL" value="10" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-blue-500"></div>
-                        <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Bensin/L (Rp)</label><input type="number" id="profitOpHargaBbm" value="10000" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-blue-500"></div>
-                        <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Servis (Rp/km)</label><input type="number" id="profitOpServisPerKm" value="600" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-blue-500"></div>
-                        <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Sopir (%)</label><input type="number" id="profitOpSopirPercent" value="25" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-blue-500"></div>
-                        <div class="col-span-2"><label class="block text-[10px] font-bold text-gray-500 mb-1">Tol/Parkir (Rp)</label><input type="number" id="profitOpTolParkir" value="0" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-blue-500"></div>
+            <div class="flex-grow overflow-y-auto p-4 space-y-3">
+                <div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl p-3 grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[9px] font-bold text-gray-500 uppercase mb-1">🗓️ Bulan</label>
+                        <select id="profitMonthFilter" onchange="onProfitFilterChange()" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-emerald-500"><option value="all">Semua Bulan</option></select>
+                    </div>
+                    <div>
+                        <label class="block text-[9px] font-bold text-gray-500 uppercase mb-1">🚛 Unit Mobil</label>
+                        <select id="profitUnitFilter" onchange="onProfitFilterChange()" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-indigo-500"><option value="all">Semua Unit</option></select>
                     </div>
                 </div>
-                <div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl p-3 flex items-center justify-between">
-                    <label class="text-[10px] font-bold text-gray-400 uppercase">🗓️ Filter Bulan</label>
-                    <select id="profitMonthFilter" onchange="renderProfitList()" class="bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-emerald-500"><option value="all">Semua Bulan</option></select>
+
+                <!-- SUB TABS -->
+                <div class="grid grid-cols-2 gap-2 bg-[#0a0a0a] p-1 rounded-2xl border border-gray-800">
+                    <button type="button" id="subTabProfitOrder" onclick="switchProfitSubTab('order')" class="py-2.5 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-md">📊 Profit Order</button>
+                    <button type="button" id="subTabUnitExpense" onclick="switchProfitSubTab('unit')" class="py-2.5 rounded-xl text-xs font-bold transition text-gray-400 hover:text-white">🚛 Biaya Unit</button>
                 </div>
-                <div id="profitList" class="space-y-3"></div>
+
+                <!-- SUB TAB 1: PROFIT ORDER -->
+                <div id="profitOrderView" class="space-y-4">
+                    <div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl p-4 space-y-3 shadow-lg">
+                        <div class="flex justify-between items-center mb-2"><h3 class="text-xs font-bold text-white uppercase tracking-wider">💰 Biaya Operasional</h3><button type="button" onclick="saveProfitParams()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg text-[10px] font-bold transition shadow-lg">Simpan</button></div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1">BBM (km/L)</label><input type="number" id="profitOpBbmKmL" value="10" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-blue-500"></div>
+                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Bensin/L (Rp)</label><input type="number" id="profitOpHargaBbm" value="10000" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-blue-500"></div>
+                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Servis (Rp/km)</label><input type="number" id="profitOpServisPerKm" value="600" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-blue-500"></div>
+                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Sopir (%)</label><input type="number" id="profitOpSopirPercent" value="25" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-blue-500"></div>
+                            <div class="col-span-2"><label class="block text-[10px] font-bold text-gray-500 mb-1">Tol/Parkir (Rp)</label><input type="number" id="profitOpTolParkir" value="0" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs focus:border-blue-500"></div>
+                        </div>
+                    </div>
+                    <div id="profitList" class="space-y-3"></div>
+                </div>
+
+                <!-- SUB TAB 2: BIAYA UNIT -->
+                <div id="unitExpenseView" class="hidden space-y-4">
+                    <div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl p-4 space-y-3 shadow-lg">
+                        <h3 class="text-xs font-bold text-orange-400 uppercase tracking-wider">➕ Catat Pengeluaran Unit</h3>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Unit Mobil</label>
+                                <select id="expUnitId" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2.5 text-xs focus:border-orange-500"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Tanggal</label>
+                                <input type="date" id="expDate" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2.5 text-xs focus:border-orange-500">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Kategori</label>
+                                <select id="expCategory" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2.5 text-xs focus:border-orange-500">
+                                    <option value="Servis / Oli">🔧 Servis / Oli</option>
+                                    <option value="Ban / Sparepart">🛞 Ban / Sparepart</option>
+                                    <option value="Pajak / KIR">📄 Pajak / KIR</option>
+                                    <option value="Cicilan / Leasing">🏦 Cicilan / Leasing</option>
+                                    <option value="Cuci / Kebersihan">🧼 Cuci / Kebersihan</option>
+                                    <option value="Lainnya">📦 Lainnya</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Nominal (Rp)</label>
+                                <input type="number" id="expAmount" placeholder="0" min="0" step="1000" class="w-full bg-[#121212] border border-gray-700 text-orange-400 font-bold rounded-xl p-2.5 text-xs focus:border-orange-500">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-[10px] font-bold text-gray-500 mb-1">Catatan (Opsional)</label>
+                                <input type="text" id="expNotes" placeholder="Contoh: Ganti oli + filter di Bengkel X" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2.5 text-xs focus:border-orange-500">
+                            </div>
+                        </div>
+                        <button type="button" onclick="addUnitExpense()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">💾 Simpan Pengeluaran Unit</button>
+                    </div>
+                    <div id="unitExpenseList" class="space-y-2.5"></div>
+                </div>
             </div>
             <div class="p-3 border-t border-gray-800 bg-[#0a0a0a] shrink-0"><button type="button" onclick="exportMonthlyPDF()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">📄 Ekspor Kas PDF Bulanan</button></div>
         </div>
@@ -506,6 +588,9 @@
         var profitData = {};
         var currentBonCustomer = null;
         var currentBonGroups = [];
+        var fleetUnits = [];
+        var unitExpenses = [];
+        var currentProfitSubTab = 'order';
         var routePoints = [
             { type: 'ambil', address: '' },
             { type: 'tujuan', address: '' }
@@ -1040,6 +1125,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             try {
                 var monthSet = new Set();
                 chatHistoryData.forEach(function(h) { if (h.notaHtml !== '') monthSet.add(getItemMonthKey(h)); });
+                unitExpenses.forEach(function(e) { monthSet.add(getExpenseMonthKey(e)); });
                 var sorted = Array.from(monthSet).sort().reverse(), select = getEl('profitMonthFilter');
                 if (!select) return;
                 var current = select.value;
@@ -1047,6 +1133,233 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 sorted.forEach(function(m) { var opt = document.createElement('option'); opt.value = m; opt.textContent = getMonthLabel(m); select.appendChild(opt); });
                 if (current && Array.from(select.options).some(function(o) { return o.value === current; })) select.value = current;
             } catch(e) { console.error('populateMonthFilter:', e); }
+        }
+
+        // ==================== FLEET UNITS & UNIT EXPENSES ====================
+        function loadFleetUnits() {
+            try {
+                var raw = localStorage.getItem('tedungFleetUnits_v1');
+                if (raw) {
+                    var parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) fleetUnits = parsed;
+                    else fleetUnits = [{ id: 'unit_1', name: 'Pickup 1', plate: '' }];
+                } else {
+                    fleetUnits = [{ id: 'unit_1', name: 'Pickup 1', plate: '' }];
+                }
+            } catch(e) {
+                fleetUnits = [{ id: 'unit_1', name: 'Pickup 1', plate: '' }];
+            }
+            populateUnitSelects();
+            renderFleetUnitsSettings();
+        }
+        function saveFleetUnits() {
+            try { localStorage.setItem('tedungFleetUnits_v1', JSON.stringify(fleetUnits)); } catch(e) { console.warn(e); }
+            populateUnitSelects();
+            renderFleetUnitsSettings();
+        }
+        function getDefaultUnitId() {
+            return (fleetUnits && fleetUnits.length > 0) ? fleetUnits[0].id : 'unit_1';
+        }
+        function getUnitLabel(unitId) {
+            var u = fleetUnits.find(function(x) { return x.id === unitId; }) || fleetUnits[0];
+            if (!u) return 'Pickup 1';
+            return u.plate ? (u.name + ' (' + u.plate + ')') : u.name;
+        }
+        function populateUnitSelects() {
+            var orderSel = getEl('orderUnitSelect');
+            var filterSel = getEl('profitUnitFilter');
+            var expSel = getEl('expUnitId');
+            if (orderSel) {
+                var prevO = orderSel.value;
+                orderSel.innerHTML = '';
+                fleetUnits.forEach(function(u) {
+                    var opt = document.createElement('option');
+                    opt.value = u.id;
+                    opt.textContent = u.plate ? (u.name + ' (' + u.plate + ')') : u.name;
+                    orderSel.appendChild(opt);
+                });
+                if (prevO && fleetUnits.some(function(u) { return u.id === prevO; })) orderSel.value = prevO;
+            }
+            if (filterSel) {
+                var prevF = filterSel.value || 'all';
+                filterSel.innerHTML = '<option value="all">Semua Unit</option>';
+                fleetUnits.forEach(function(u) {
+                    var opt = document.createElement('option');
+                    opt.value = u.id;
+                    opt.textContent = u.plate ? (u.name + ' (' + u.plate + ')') : u.name;
+                    filterSel.appendChild(opt);
+                });
+                if (prevF === 'all' || fleetUnits.some(function(u) { return u.id === prevF; })) filterSel.value = prevF;
+            }
+            if (expSel) {
+                var prevE = expSel.value;
+                expSel.innerHTML = '';
+                fleetUnits.forEach(function(u) {
+                    var opt = document.createElement('option');
+                    opt.value = u.id;
+                    opt.textContent = u.plate ? (u.name + ' (' + u.plate + ')') : u.name;
+                    expSel.appendChild(opt);
+                });
+                if (prevE && fleetUnits.some(function(u) { return u.id === prevE; })) expSel.value = prevE;
+            }
+        }
+        function renderFleetUnitsSettings() {
+            var container = getEl('fleetUnitsList');
+            if (!container) return;
+            var html = '';
+            fleetUnits.forEach(function(u) {
+                html += '<div class="flex items-center justify-between gap-2 bg-[#121212] border border-gray-800 rounded-xl p-2.5">';
+                html += '<div class="min-w-0 flex-1"><p class="text-xs font-bold text-white truncate">🚛 ' + escHtml(u.name) + '</p>' + (u.plate ? '<p class="text-[10px] text-gray-400">' + escHtml(u.plate) + '</p>' : '') + '</div>';
+                if (fleetUnits.length > 1) {
+                    html += '<button type="button" data-unit-id="' + escHtml(u.id) + '" onclick="removeFleetUnit(this.dataset.unitId)" class="w-7 h-7 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 rounded-lg text-xs font-bold flex items-center justify-center transition">✕</button>';
+                }
+                html += '</div>';
+            });
+            container.innerHTML = html;
+        }
+        function addFleetUnit() {
+            var name = (getVal('newUnitNameInput', '') || '').trim();
+            var plate = (getVal('newUnitPlateInput', '') || '').trim();
+            if (!name) { showAlert('Masukkan nama unit mobil terlebih dahulu.'); return; }
+            var newId = 'unit_' + Date.now();
+            fleetUnits.push({ id: newId, name: name, plate: plate });
+            setVal('newUnitNameInput', '');
+            setVal('newUnitPlateInput', '');
+            saveFleetUnits();
+            renderProfitList();
+            renderUnitExpenseList();
+            updateProfitStats();
+        }
+        function removeFleetUnit(unitId) {
+            if (fleetUnits.length <= 1) { showAlert('Minimal harus ada 1 unit mobil.'); return; }
+            fleetUnits = fleetUnits.filter(function(u) { return u.id !== unitId; });
+            saveFleetUnits();
+            renderProfitList();
+            renderUnitExpenseList();
+            updateProfitStats();
+        }
+
+        function loadUnitExpenses() {
+            try {
+                var raw = localStorage.getItem('tedungUnitExpenses_v1');
+                if (raw) {
+                    var parsed = JSON.parse(raw);
+                    unitExpenses = Array.isArray(parsed) ? parsed : [];
+                } else {
+                    unitExpenses = [];
+                }
+            } catch(e) { unitExpenses = []; }
+        }
+        function saveUnitExpenses() {
+            try { localStorage.setItem('tedungUnitExpenses_v1', JSON.stringify(unitExpenses)); } catch(e) { console.warn(e); }
+        }
+        function getExpenseMonthKey(exp) {
+            if (exp && exp.date && /^\d{4}-\d{2}/.test(exp.date)) return exp.date.slice(0, 7);
+            var d = new Date(exp.id || Date.now());
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+        }
+        function initExpenseDateDefault() {
+            var el = getEl('expDate');
+            if (el && !el.value) {
+                var now = new Date();
+                el.value = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+            }
+        }
+        function addUnitExpense() {
+            var unitId = getVal('expUnitId', getDefaultUnitId());
+            var date = getVal('expDate', '');
+            var category = getVal('expCategory', 'Servis / Oli');
+            var amount = parseFloat(getVal('expAmount', '0')) || 0;
+            var notes = (getVal('expNotes', '') || '').trim();
+            if (!date) { showAlert('Pilih tanggal pengeluaran.'); return; }
+            if (amount <= 0) { showAlert('Masukkan nominal pengeluaran lebih dari 0.'); return; }
+            unitExpenses.unshift({
+                id: Date.now(),
+                unitId: unitId,
+                date: date,
+                category: category,
+                amount: amount,
+                notes: notes
+            });
+            saveUnitExpenses();
+            setVal('expAmount', '');
+            setVal('expNotes', '');
+            populateMonthFilter();
+            renderUnitExpenseList();
+            updateProfitStats();
+            showAlert('✅ Pengeluaran unit berhasil dicatat!');
+        }
+        function deleteUnitExpense(id) {
+            unitExpenses = unitExpenses.filter(function(e) { return e.id !== id; });
+            saveUnitExpenses();
+            populateMonthFilter();
+            renderUnitExpenseList();
+            updateProfitStats();
+        }
+        function switchProfitSubTab(sub) {
+            currentProfitSubTab = sub === 'unit' ? 'unit' : 'order';
+            var oView = getEl('profitOrderView'), uView = getEl('unitExpenseView');
+            var oBtn = getEl('subTabProfitOrder'), uBtn = getEl('subTabUnitExpense');
+            if (currentProfitSubTab === 'order') {
+                if (oView) oView.classList.remove('hidden');
+                if (uView) uView.classList.add('hidden');
+                if (oBtn) { oBtn.className = 'py-2.5 rounded-xl text-xs font-bold transition bg-emerald-600 text-white shadow-md'; }
+                if (uBtn) { uBtn.className = 'py-2.5 rounded-xl text-xs font-bold transition text-gray-400 hover:text-white'; }
+            } else {
+                if (oView) oView.classList.add('hidden');
+                if (uView) uView.classList.remove('hidden');
+                if (uBtn) { uBtn.className = 'py-2.5 rounded-xl text-xs font-bold transition bg-orange-600 text-white shadow-md'; }
+                if (oBtn) { oBtn.className = 'py-2.5 rounded-xl text-xs font-bold transition text-gray-400 hover:text-white'; }
+                initExpenseDateDefault();
+                renderUnitExpenseList();
+            }
+        }
+        function onProfitFilterChange() {
+            renderProfitList();
+            renderUnitExpenseList();
+            updateProfitStats();
+        }
+        function renderUnitExpenseList() {
+            try {
+                var container = getEl('unitExpenseList'); if (!container) return;
+                var filterMonth = getVal('profitMonthFilter', 'all');
+                var filterUnit = getVal('profitUnitFilter', 'all');
+                var list = unitExpenses.slice();
+                if (filterMonth && filterMonth !== 'all') {
+                    list = list.filter(function(e) { return getExpenseMonthKey(e) === filterMonth; });
+                }
+                if (filterUnit && filterUnit !== 'all') {
+                    list = list.filter(function(e) { return e.unitId === filterUnit; });
+                }
+                list.sort(function(a, b) {
+                    if (a.date !== b.date) return b.date.localeCompare(a.date);
+                    return b.id - a.id;
+                });
+                if (list.length === 0) {
+                    container.innerHTML = '<div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl p-8 text-center"><div class="text-4xl mb-2 opacity-30">🚛</div><p class="text-gray-500 text-xs">Belum ada pengeluaran unit di periode ini.</p></div>';
+                    return;
+                }
+                var html = '';
+                list.forEach(function(e) {
+                    var dateDisp = e.date;
+                    if (/^\d{4}-\d{2}-\d{2}$/.test(e.date)) {
+                        var parts = e.date.split('-');
+                        var dt = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+                        dateDisp = dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+                    }
+                    html += '<div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl p-3.5 shadow-md flex justify-between items-start gap-2">';
+                    html += '<div class="min-w-0 flex-1">';
+                    html += '<div class="flex items-center gap-1.5 flex-wrap mb-1"><span class="text-[10px] font-bold bg-orange-500/15 text-orange-400 border border-orange-500/30 px-2 py-0.5 rounded-md">' + escHtml(e.category) + '</span><span class="text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 px-2 py-0.5 rounded-md">🚛 ' + escHtml(getUnitLabel(e.unitId)) + '</span></div>';
+                    html += '<p class="text-[10px] text-gray-500">📅 ' + escHtml(dateDisp) + '</p>';
+                    if (e.notes) html += '<p class="text-xs text-gray-300 mt-1">' + escHtml(e.notes) + '</p>';
+                    html += '</div>';
+                    html += '<div class="text-right shrink-0 flex flex-col items-end gap-2">';
+                    html += '<span class="text-sm font-bold text-red-400">-' + formatRupiah(e.amount) + '</span>';
+                    html += '<button type="button" onclick="deleteUnitExpense(' + e.id + ')" class="text-[10px] bg-red-900/20 hover:bg-red-900/40 text-red-400 border border-red-900/40 px-2 py-1 rounded-lg transition">🗑️</button>';
+                    html += '</div></div>';
+                });
+                container.innerHTML = html;
+            } catch(err) { console.error('renderUnitExpenseList:', err); }
         }
 
         // ==================== HELPER UPAH SOPIR ====================
@@ -1068,7 +1381,14 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var params = getOpParams();
                 var items = chatHistoryData.filter(function(h) { return h.notaHtml !== ''; });
                 var filterMonth = getVal('profitMonthFilter', 'all');
+                var filterUnit = getVal('profitUnitFilter', 'all');
                 if (filterMonth && filterMonth !== 'all') items = items.filter(function(h) { return getItemMonthKey(h) === filterMonth; });
+                if (filterUnit && filterUnit !== 'all') {
+                    items = items.filter(function(h) {
+                        var uId = (profitData[h.id] && profitData[h.id].unitId) || (h.formData && h.formData.unitId) || getDefaultUnitId();
+                        return uId === filterUnit;
+                    });
+                }
                 if (items.length === 0) { container.innerHTML = '<div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl p-8 text-center"><div class="text-4xl mb-2 opacity-30">📋</div><p class="text-gray-500 text-xs">Belum ada nota final.</p></div>'; return; }
                 var html = '';
                 items.forEach(function(item) {
@@ -1090,7 +1410,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     html += '<div class="bg-[#0f0f0f] border ' + (pd.isDeal ? 'border-emerald-800/50' : 'border-gray-800') + ' rounded-2xl p-4 shadow-lg transition">';
                     html += '<div class="flex justify-between items-start gap-2 mb-2"><div class="flex-1 min-w-0">';
                     html += '<p class="text-sm font-bold text-white truncate">👤 ' + escHtml(item.name || 'Tanpa Nama') + '</p>';
-                    html += '<p class="text-[10px] text-gray-500 mt-0.5">📅 ' + escHtml(orderDateStr) + ' • ' + totalKm + ' km</p>';
+                    var itemUnitId = (pd && pd.unitId) || (item.formData && item.formData.unitId) || getDefaultUnitId();
+                    html += '<p class="text-[10px] text-gray-500 mt-0.5">📅 ' + escHtml(orderDateStr) + ' • ' + totalKm + ' km • 🚛 ' + escHtml(getUnitLabel(itemUnitId)) + '</p>';
                     html += '<p class="text-[11px] text-gray-400 truncate mt-1">📍 ' + escHtml(item.pickup || '-') + ' ➡️ 🏁 ' + escHtml(item.dropoff || '-') + '</p>';
                     html += '</div><button type="button" onclick="toggleDealStatus(' + item.id + ')" class="shrink-0 px-3 py-1.5 rounded-lg text-[10px] font-bold transition ' + btnClass + '">' + (pd.isDeal ? '✅ Deal' : '⬜ Belum') + '</button></div>';
                     if (pd.isDeal) {
@@ -1104,6 +1425,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         if (tolParkir > 0) html += '<div class="flex justify-between"><span class="text-gray-400">Tol/Parkir</span><span class="text-red-400">-Rp ' + formatRupiah(tolParkir).replace('Rp ', '') + '</span></div>';
                         html += '<div class="border-t border-gray-700 my-2"></div>';
                         html += '<div class="flex justify-between font-bold text-sm"><span class="text-white">Net Profit</span><span class="' + (netProfit >= 0 ? 'text-emerald-400' : 'text-red-400') + '">Rp ' + formatRupiah(netProfit).replace('Rp ', '') + ' (' + margin.toFixed(1) + '%)</span></div>';
+                        var unitOpts = fleetUnits.map(function(u) { return '<option value="' + escHtml(u.id) + '"' + (u.id === itemUnitId ? ' selected' : '') + '>' + escHtml(u.plate ? (u.name + ' (' + u.plate + ')') : u.name) + '</option>'; }).join('');
+                        html += '<div class="flex justify-between items-center bg-[#121212] p-2 rounded-lg border border-gray-800 mt-2"><span class="text-gray-400 font-bold text-[10px] uppercase">🚛 Unit Mobil</span><select onchange="updateDealUnit(' + item.id + ', this.value)" class="bg-[#050505] border border-gray-700 text-indigo-300 rounded-lg px-2 py-1 text-xs focus:border-indigo-500">' + unitOpts + '</select></div>';
                         html += '<textarea placeholder="Catatan (opsional)" onchange="updateDeal(' + item.id + ', \'notes\', this.value)" class="w-full bg-[#121212] border border-gray-700 text-gray-300 rounded-lg p-2 text-xs resize-none focus:border-blue-500 mt-2" rows="2">' + escHtml(pd.notes || '') + '</textarea>';
                         html += '</div>';
                     }
@@ -1113,6 +1436,11 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             } catch(e) { console.error('renderProfitList:', e); showAlert('Error render profit: ' + e.message); }
         }
 
+        function updateDealUnit(id, unitId) {
+            if (!profitData[id]) profitData[id] = { isDeal: true, revenue: 0, isPaid: false, revenueManual: false };
+            profitData[id].unitId = unitId;
+            saveProfitData(); renderProfitList(); updateProfitStats();
+        }
         function toggleDealStatus(id) {
             if (!profitData[id]) profitData[id] = { isDeal: false, revenue: 0, isPaid: false, revenueManual: false };
             profitData[id].isDeal = !profitData[id].isDeal;
@@ -1121,6 +1449,9 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 if (item && (!profitData[id].revenue || profitData[id].revenue === 0)) {
                     profitData[id].revenue = item.finalCost || 0;
                     profitData[id].revenueManual = false;
+                }
+                if (item && !profitData[id].unitId) {
+                    profitData[id].unitId = (item.formData && item.formData.unitId) || getDefaultUnitId();
                 }
                 if (profitData[id].isPaid === undefined) profitData[id].isPaid = false;
             }
@@ -1141,16 +1472,21 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         function updateProfitStats() {
             try {
                 var el = getEl('profitMonthTotal'); if (!el) return;
+                var filterMonth = getVal('profitMonthFilter', 'all');
+                var filterUnit = getVal('profitUnitFilter', 'all');
                 var now = new Date();
-                var curKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
-                var monthProfit = 0, monthDeals = 0;
+                var targetMonth = (filterMonth && filterMonth !== 'all') ? filterMonth : (now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0'));
+                var monthOrderProfit = 0, monthDeals = 0;
                 var params = getOpParams();
                 Object.keys(profitData).forEach(function(hid) {
                     var pd = profitData[hid];
                     if (!pd || !pd.isDeal) return;
                     var item = chatHistoryData.find(function(h) { return String(h.id) === String(hid); });
                     if (!item) return;
-                    if (getItemMonthKey(item) === curKey) {
+                    var itemUnitId = (pd && pd.unitId) || (item.formData && item.formData.unitId) || getDefaultUnitId();
+                    if (filterUnit && filterUnit !== 'all' && itemUnitId !== filterUnit) return;
+                    var matchMonth = (filterMonth === 'all') ? true : (getItemMonthKey(item) === targetMonth);
+                    if (matchMonth) {
                         var revenue = pd.revenue > 0 ? pd.revenue : (item.finalCost || 0);
                         var totalKm = item.totalDistPP || 0;
                         var fuelCost = (totalKm / (params.bbmKmL || 10)) * (params.hargaBbm || 10000);
@@ -1162,12 +1498,27 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         var tolParkir = params.tolParkir || 0;
                         var totalCost = fuelCost + maintCost + driverWage + helperCost + customCost + tolParkir;
                         var netProfit = revenue - totalCost;
-                        monthProfit += netProfit;
+                        monthOrderProfit += netProfit;
                         monthDeals++;
                     }
                 });
-                var elTotal = getEl('profitMonthTotal'); if (elTotal) elTotal.textContent = formatRupiah(monthProfit);
+
+                var monthUnitCost = 0;
+                unitExpenses.forEach(function(e) {
+                    if (filterUnit && filterUnit !== 'all' && e.unitId !== filterUnit) return;
+                    var matchMonth = (filterMonth === 'all') ? true : (getExpenseMonthKey(e) === targetMonth);
+                    if (matchMonth) monthUnitCost += (e.amount || 0);
+                });
+
+                var netFinal = monthOrderProfit - monthUnitCost;
+                var elTotal = getEl('profitMonthTotal');
+                if (elTotal) {
+                    elTotal.textContent = formatRupiah(netFinal);
+                    elTotal.className = 'text-sm font-black font-heading ' + (netFinal >= 0 ? 'text-emerald-400' : 'text-red-400');
+                }
                 var elDeals = getEl('dealMonthTotal'); if (elDeals) elDeals.textContent = monthDeals + ' Nota';
+                var elOrder = getEl('profitOrderTotal'); if (elOrder) elOrder.textContent = formatRupiah(monthOrderProfit);
+                var elUnit = getEl('profitUnitCostTotal'); if (elUnit) elUnit.textContent = '-' + formatRupiah(monthUnitCost);
             } catch(e) { console.error('updateProfitStats:', e); }
         }
 
@@ -1545,7 +1896,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 if (targetPage) targetPage.classList.remove('hidden');
                 if (targetNav) { targetNav.classList.remove('text-gray-500'); targetNav.classList.add(navColors[idx]); }
 
-                if (tab === 'profit') { loadProfitParamsUI(); populateMonthFilter(); renderProfitList(); updateProfitStats(); }
+                if (tab === 'profit') { loadProfitParamsUI(); populateUnitSelects(); populateMonthFilter(); initExpenseDateDefault(); renderProfitList(); renderUnitExpenseList(); updateProfitStats(); }
                 else if (tab === 'bon') { renderBonList(); }
                 else if (tab === 'booking') { renderBookingList(); }
             } catch(e) { console.error('switchTab:', e); }
@@ -1558,8 +1909,25 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var filterMonth = getVal('profitMonthFilter', 'all');
                 if (filterMonth === 'all') { showAlert('Pilih bulan tertentu dulu di filter bulan.\n\nEkspor PDF memerlukan periode bulan spesifik.'); return; }
                 var params = getOpParams();
-                var items = chatHistoryData.filter(function(h) { return h.notaHtml !== '' && getItemMonthKey(h) === filterMonth && profitData[h.id] && profitData[h.id].isDeal; });
-                if (items.length === 0) { showAlert('Tidak ada data deal pada bulan ' + getMonthLabel(filterMonth) + '.'); return; }
+                var filterUnit = getVal('profitUnitFilter', 'all');
+                var items = chatHistoryData.filter(function(h) {
+                    if (h.notaHtml === '' || getItemMonthKey(h) !== filterMonth || !profitData[h.id] || !profitData[h.id].isDeal) return false;
+                    if (filterUnit && filterUnit !== 'all') {
+                        var uId = (profitData[h.id] && profitData[h.id].unitId) || (h.formData && h.formData.unitId) || getDefaultUnitId();
+                        return uId === filterUnit;
+                    }
+                    return true;
+                });
+                var pdfUnitExpenses = unitExpenses.filter(function(e) {
+                    if (getExpenseMonthKey(e) !== filterMonth) return false;
+                    if (filterUnit && filterUnit !== 'all' && e.unitId !== filterUnit) return false;
+                    return true;
+                });
+                pdfUnitExpenses.sort(function(a, b) {
+                    if (a.date !== b.date) return a.date.localeCompare(b.date);
+                    return a.id - b.id;
+                });
+                if (items.length === 0 && pdfUnitExpenses.length === 0) { showAlert('Tidak ada data deal maupun biaya unit pada bulan ' + getMonthLabel(filterMonth) + '.'); return; }
 
                 // Urutkan orderan dari atas ke bawah berdasarkan tanggal orderan di nota (terlama ke terbaru)
                 items.sort(function(a, b) {
@@ -1575,7 +1943,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 doc.setTextColor(255, 255, 255); doc.setFont(undefined, 'bold'); doc.setFontSize(18);
                 doc.text('TEDUNG SARI PICKUP', pageW / 2, 12, { align: 'center' });
                 doc.setFontSize(10); doc.setFont(undefined, 'normal');
-                doc.text('Laporan Kas & Profitabilitas Bulanan - Periode: ' + monthLabel, pageW / 2, 20, { align: 'center' });
+                var unitSubtitle = (filterUnit && filterUnit !== 'all') ? (' | Unit: ' + getUnitLabel(filterUnit)) : ' | Semua Unit';
+                doc.text('Laporan Kas & Profitabilitas Bulanan - Periode: ' + monthLabel + unitSubtitle, pageW / 2, 20, { align: 'center' });
                 doc.setFontSize(8); doc.setTextColor(80, 80, 80);
                 doc.text('Parameter Biaya: BBM ' + (params.bbmKmL||10) + ' km/L (' + formatRupiah(params.hargaBbm||10000) + ') | Servis ' + formatRupiah(params.servisPerKm||600) + '/km | Sopir ' + (params.sopirPercent||25) + '% | Tol/Parkir ' + formatRupiah(params.tolParkir||0), 14, 38);
                 var y = 45;
@@ -1635,10 +2004,43 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 doc.text(formatRupiah(totalTol).replace('Rp ', ''), colX.tol, y, { align: 'right' });
                 doc.text(formatRupiah(totalCost).replace('Rp ', ''), colX.totalBiaya, y, { align: 'right' });
                 doc.text(formatRupiah(totalProfit).replace('Rp ', ''), colX.netProfit, y, { align: 'right' });
-                y += 12; doc.setFontSize(8); doc.setFont(undefined, 'normal');
-                doc.text('Total Deal: ' + items.length + ' transaksi', 14, y); y += 5;
+                var totalUnitExp = 0;
+                if (pdfUnitExpenses.length > 0) {
+                    y += 12;
+                    if (y > 175) { doc.addPage(); y = 20; }
+                    doc.setFont(undefined, 'bold'); doc.setFontSize(9); doc.setTextColor(0, 0, 0);
+                    doc.text('PENGELUARAN UNIT BULAN INI', 14, y); y += 5;
+                    doc.setFontSize(8);
+                    doc.text('No', 14, y); doc.text('Tgl', 24, y); doc.text('Unit Mobil', 48, y); doc.text('Kategori', 98, y); doc.text('Catatan', 140, y); doc.text('Nominal', 283, y, { align: 'right' });
+                    doc.setLineWidth(0.4); doc.line(14, y + 1.5, 283, y + 1.5); y += 6;
+                    doc.setFont(undefined, 'normal'); doc.setFontSize(7.5);
+                    pdfUnitExpenses.forEach(function(e, i) {
+                        if (y > 195) { doc.addPage(); y = 20; }
+                        totalUnitExp += (e.amount || 0);
+                        var dStr = e.date;
+                        if (/^\d{4}-\d{2}-\d{2}$/.test(e.date)) { var p = e.date.split('-'); dStr = p[2] + '/' + p[1] + '/' + p[0]; }
+                        doc.text(String(i + 1), 14, y);
+                        doc.text(dStr, 24, y);
+                        doc.text(getUnitLabel(e.unitId).substring(0, 24), 48, y);
+                        doc.text((e.category || '-').substring(0, 20), 98, y);
+                        doc.text((e.notes || '-').substring(0, 60), 140, y);
+                        doc.text(formatRupiah(e.amount || 0).replace('Rp ', ''), 283, y, { align: 'right' });
+                        y += 5;
+                    });
+                    doc.setLineWidth(0.4); doc.line(14, y - 1, 283, y - 1); y += 4;
+                    doc.setFont(undefined, 'bold'); doc.setFontSize(8.5);
+                    doc.text('TOTAL PENGELUARAN UNIT', 14, y);
+                    doc.text(formatRupiah(totalUnitExp).replace('Rp ', ''), 283, y, { align: 'right' });
+                }
+
+                var finalNetProfit = totalProfit - totalUnitExp;
+                y += 11;
+                if (y > 180) { doc.addPage(); y = 20; }
+                doc.setFontSize(8); doc.setFont(undefined, 'normal'); doc.setTextColor(0, 0, 0);
+                doc.text('Total Deal: ' + items.length + ' transaksi | Total Pengeluaran Unit: ' + formatRupiah(totalUnitExp), 14, y); y += 5;
                 doc.setFont(undefined, 'bold');
-                doc.text('Total Potensi Owner Bawa Sendiri (Net Profit + Upah Sopir): ' + formatRupiah(totalProfit + totalDriver), 14, y);
+                doc.text('Net Profit Akhir (Profit Order - Biaya Unit): ' + formatRupiah(finalNetProfit), 14, y); y += 5;
+                doc.text('Total Potensi Owner Bawa Sendiri (Net Profit Akhir + Upah Sopir): ' + formatRupiah(finalNetProfit + totalDriver), 14, y);
                 y += 10;
                 doc.setFont(undefined, 'normal'); doc.setFontSize(7);
                 var nowStr = new Date().toLocaleString('id-ID', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
@@ -1652,7 +2054,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         function exportData() {
             if (chatHistoryData.length === 0) { showAlert("Belum ada data untuk diekspor."); return; }
             try {
-                var payload = { history: chatHistoryData, profit: profitData, garage: getGarageSettings(), estimationParams: getEstimationParams(), exportedAt: new Date().toISOString() };
+                var payload = { history: chatHistoryData, profit: profitData, fleetUnits: fleetUnits, unitExpenses: unitExpenses, garage: getGarageSettings(), estimationParams: getEstimationParams(), exportedAt: new Date().toISOString() };
                 var dataStr = new Blob([JSON.stringify(payload, null, 2)], {type: 'application/json'});
                 var url = URL.createObjectURL(dataStr);
                 var a = document.createElement('a'); 
@@ -1678,7 +2080,20 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     chatHistoryData = unique;
                     Object.keys(importedProfit).forEach(function(k) { profitData[k] = importedProfit[k]; });
                     if (importedEst) { try { localStorage.setItem('tedungEstimationParams', JSON.stringify(importedEst)); } catch(e) {} loadEstimationParamsUI(); updateCostLabels(); }
-                    saveHistory(); saveProfitData(); renderHistory(); populateMonthFilter(); renderProfitList(); renderBonList(); renderBookingList(); updateBonBadge(); updateBookingBadge(); updateProfitStats();
+                    if (Array.isArray(parsed.fleetUnits) && parsed.fleetUnits.length > 0) {
+                        var unitMap = {};
+                        fleetUnits.forEach(function(u) { unitMap[u.id] = u; });
+                        parsed.fleetUnits.forEach(function(u) { if (u && u.id) unitMap[u.id] = u; });
+                        fleetUnits = Object.values(unitMap);
+                        saveFleetUnits();
+                    }
+                    if (Array.isArray(parsed.unitExpenses)) {
+                        var expMerged = parsed.unitExpenses.concat(unitExpenses), expUniq = [], expSeen = new Set();
+                        expMerged.forEach(function(ex) { if (ex && !expSeen.has(ex.id)) { expUniq.push(ex); expSeen.add(ex.id); } });
+                        unitExpenses = expUniq;
+                        saveUnitExpenses();
+                    }
+                    saveHistory(); saveProfitData(); renderHistory(); populateMonthFilter(); renderProfitList(); renderUnitExpenseList(); renderBonList(); renderBookingList(); updateBonBadge(); updateBookingBadge(); updateProfitStats();
                     showAlert("✅ Data berhasil diimpor!");
                 } catch (err) { showAlert("Gagal baca JSON: " + err.message); }
                 event.target.value = '';
@@ -1710,6 +2125,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         document.addEventListener('DOMContentLoaded', function() {
             try { loadHistory(); } catch(e) { console.error(e); }
             try { loadProfitData(); } catch(e) { console.error(e); }
+            try { loadFleetUnits(); } catch(e) { console.error(e); }
+            try { loadUnitExpenses(); } catch(e) { console.error(e); }
             try { renderRoutePoints(); } catch(e) { console.error(e); }
             try { initEventListeners(); } catch(e) { console.error(e); }
             try { populateMonthFilter(); } catch(e) { console.error(e); }
@@ -1988,7 +2405,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             });
             var summary = getRoutePointsSummary();
             return {
-                custName: getVal('custName',''), custDate: getVal('custDate',''), custCargo: getVal('custCargo',''),
+                custName: getVal('custName',''), custDate: getVal('custDate',''), custCargo: getVal('custCargo',''), unitId: getVal('orderUnitSelect', getDefaultUnitId()),
                 locPickup: summary.pickup, locDropoff: summary.dropoff,
                 routePoints: JSON.parse(JSON.stringify(routePoints)),
                 distEmpty1: getVal('distEmpty1','0'), distLoaded: getVal('distLoaded','0'), distEmpty2: getVal('distEmpty2','0'),
@@ -2266,6 +2683,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 c.classList.remove('border-blue-500/50', 'bg-blue-900/10'); c.classList.add('border-gray-800', 'bg-[#050505]');
             });
             ['custName','custDate','custCargo'].forEach(function(id) { setVal(id, ''); });
+            setVal('orderUnitSelect', getDefaultUnitId());
             routePoints = [{ type: 'ambil', address: '' }, { type: 'tujuan', address: '' }];
             renderRoutePoints();
             ['distEmpty1','distLoaded','distEmpty2'].forEach(function(id) { setVal(id, '0'); });
@@ -2350,6 +2768,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             setVal('custName', f.custName !== undefined ? f.custName : (item.name || ''));
             setVal('custDate', f.custDate !== undefined ? f.custDate : (item.date || ''));
             setVal('custCargo', f.custCargo !== undefined ? f.custCargo : '');
+            setVal('orderUnitSelect', f.unitId || (profitData[id] && profitData[id].unitId) || getDefaultUnitId());
 
             if (Array.isArray(f.routePoints) && f.routePoints.length > 0) {
                 routePoints = JSON.parse(JSON.stringify(f.routePoints));
