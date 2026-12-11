@@ -422,21 +422,84 @@
                 <div class="relative z-10">
                     <h1 class="text-xl font-black font-heading text-white mb-3 text-center">💰 Profit Tracker</h1>
                     <div class="grid grid-cols-2 gap-2">
-                        <div class="bg-[#0f0f0f] border border-emerald-800/40 rounded-2xl p-2.5 text-center shadow-lg">
-                            <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Omset (Kotor)</p>
-                            <p id="profitMonthTotal" class="text-sm font-black text-emerald-400 font-heading">Rp 0</p>
+                        <!-- Card 1: Deal/Order <-> Omset Kotor (vertical slide) -->
+                        <div id="slideCardDeal" data-slide-idx="0" data-slide-count="2" class="profit-slide-card bg-[#0f0f0f] border border-blue-800/40 rounded-2xl h-[60px] overflow-hidden relative shadow-lg select-none cursor-pointer">
+                            <div class="slide-track transition-transform duration-300 ease-out">
+                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
+                                    <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Deal / Order</p>
+                                    <p id="dealMonthTotal" class="text-sm font-black text-blue-400 font-heading">0 Nota</p>
+                                </div>
+                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
+                                    <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Omset (Kotor)</p>
+                                    <p id="profitMonthTotal" class="text-sm font-black text-emerald-400 font-heading">Rp 0</p>
+                                </div>
+                            </div>
+                            <div class="slide-dots absolute right-2 top-1/2 -translate-y-1/2 flex flex-col gap-1 pointer-events-none">
+                                <span class="w-1 h-2 rounded-full bg-blue-400 transition-all"></span>
+                                <span class="w-1 h-1 rounded-full bg-gray-600 transition-all"></span>
+                            </div>
                         </div>
-                        <div class="bg-[#0f0f0f] border border-blue-800/40 rounded-2xl p-2.5 text-center shadow-lg">
-                            <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Deal / Order</p>
-                            <p id="dealMonthTotal" class="text-sm font-black text-blue-400 font-heading">0 Nota</p>
+
+                        <!-- Card 2: Bensin Unit (khusus Bensin) -->
+                        <div class="bg-[#0f0f0f] border border-amber-800/40 rounded-2xl h-[60px] flex flex-col items-center justify-center px-2.5 text-center shadow-lg">
+                            <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">⛽ Bensin Unit</p>
+                            <p id="unitBensinTotal" class="text-sm font-black text-amber-400 font-heading">-Rp 0</p>
                         </div>
-                        <div class="bg-[#0f0f0f] border border-gray-800 rounded-2xl p-2 text-center shadow-md">
-                            <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Profit Order</p>
-                            <p id="profitOrderTotal" class="text-xs font-bold text-gray-200 font-heading">Rp 0</p>
+
+                        <!-- Card 3: Profit Order <-> Gaji Sopir (vertical slide) -->
+                        <div id="slideCardProfit" data-slide-idx="0" data-slide-count="2" class="profit-slide-card bg-[#0f0f0f] border border-gray-800 rounded-2xl h-[60px] overflow-hidden relative shadow-md select-none cursor-pointer">
+                            <div class="slide-track transition-transform duration-300 ease-out">
+                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
+                                    <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Profit Order</p>
+                                    <p id="profitOrderTotal" class="text-xs font-bold text-gray-200 font-heading">Rp 0</p>
+                                </div>
+                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
+                                    <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Gaji Sopir</p>
+                                    <p id="driverWageTotal" class="text-xs font-bold text-cyan-400 font-heading">Rp 0</p>
+                                </div>
+                            </div>
+                            <div class="slide-dots absolute right-2 top-1/2 -translate-y-1/2 flex flex-col gap-1 pointer-events-none">
+                                <span class="w-1 h-2 rounded-full bg-gray-300 transition-all"></span>
+                                <span class="w-1 h-1 rounded-full bg-gray-600 transition-all"></span>
+                            </div>
                         </div>
-                        <div class="bg-[#0f0f0f] border border-orange-900/40 rounded-2xl p-2 text-center shadow-md">
-                            <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Biaya Unit</p>
-                            <p id="profitUnitCostTotal" class="text-xs font-bold text-orange-400 font-heading">Rp 0</p>
+
+                        <!-- Card 4: Biaya Unit per Kategori (vertical slide, default Service) -->
+                        <div id="slideCardUnit" data-slide-idx="0" data-slide-count="6" class="profit-slide-card bg-[#0f0f0f] border border-orange-900/40 rounded-2xl h-[60px] overflow-hidden relative shadow-md select-none cursor-pointer">
+                            <div class="slide-track transition-transform duration-300 ease-out">
+                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
+                                    <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">🔧 Service/Part</p>
+                                    <p id="unitServiceTotal" class="text-xs font-bold text-orange-400 font-heading">-Rp 0</p>
+                                </div>
+                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
+                                    <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">📄 Pajak / KIR</p>
+                                    <p id="unitPajakTotal" class="text-xs font-bold text-orange-400 font-heading">-Rp 0</p>
+                                </div>
+                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
+                                    <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">🏦 Cicilan</p>
+                                    <p id="unitCicilanTotal" class="text-xs font-bold text-orange-400 font-heading">-Rp 0</p>
+                                </div>
+                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
+                                    <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">🧼 Cuci</p>
+                                    <p id="unitCuciTotal" class="text-xs font-bold text-orange-400 font-heading">-Rp 0</p>
+                                </div>
+                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
+                                    <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">📦 Lainnya</p>
+                                    <p id="unitLainnyaTotal" class="text-xs font-bold text-orange-400 font-heading">-Rp 0</p>
+                                </div>
+                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
+                                    <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">Total Biaya Unit</p>
+                                    <p id="profitUnitCostTotal" class="text-xs font-bold text-orange-300 font-heading">-Rp 0</p>
+                                </div>
+                            </div>
+                            <div class="slide-dots absolute right-2 top-1/2 -translate-y-1/2 flex flex-col gap-0.5 pointer-events-none">
+                                <span class="w-1 h-1.5 rounded-full bg-orange-400 transition-all"></span>
+                                <span class="w-1 h-1 rounded-full bg-gray-600 transition-all"></span>
+                                <span class="w-1 h-1 rounded-full bg-gray-600 transition-all"></span>
+                                <span class="w-1 h-1 rounded-full bg-gray-600 transition-all"></span>
+                                <span class="w-1 h-1 rounded-full bg-gray-600 transition-all"></span>
+                                <span class="w-1 h-1 rounded-full bg-gray-600 transition-all"></span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1481,8 +1544,69 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             saveProfitData();
         }
 
+        function setProfitCardSlide(card, nextIdx) {
+            if (!card) return;
+            var count = parseInt(card.getAttribute('data-slide-count') || '1', 10);
+            if (count <= 1) return;
+            var idx = ((nextIdx % count) + count) % count;
+            card.setAttribute('data-slide-idx', String(idx));
+            var track = card.querySelector('.slide-track');
+            if (track) track.style.transform = 'translateY(-' + (idx * 60) + 'px)';
+            var dots = card.querySelectorAll('.slide-dots span');
+            var activeColor = card.id === 'slideCardDeal' ? (idx === 1 ? 'bg-emerald-400' : 'bg-blue-400')
+                : (card.id === 'slideCardProfit' ? (idx === 1 ? 'bg-cyan-400' : 'bg-gray-300') : 'bg-orange-400');
+            dots.forEach(function(dot, di) {
+                if (di === idx) {
+                    dot.className = 'w-1 ' + (count > 3 ? 'h-1.5' : 'h-2') + ' rounded-full ' + activeColor + ' transition-all';
+                } else {
+                    dot.className = 'w-1 h-1 rounded-full bg-gray-600 transition-all';
+                }
+            });
+        }
+
+        function initProfitSlideCards() {
+            var cards = document.querySelectorAll('.profit-slide-card');
+            cards.forEach(function(card) {
+                if (card.dataset.slideBound === '1') return;
+                card.dataset.slideBound = '1';
+                var startY = 0, startX = 0, swiped = false;
+                card.addEventListener('touchstart', function(e) {
+                    if (!e.touches || !e.touches[0]) return;
+                    startY = e.touches[0].clientY;
+                    startX = e.touches[0].clientX;
+                    swiped = false;
+                }, { passive: true });
+                card.addEventListener('touchmove', function(e) {
+                    if (!e.touches || !e.touches[0]) return;
+                    var dy = e.touches[0].clientY - startY;
+                    var dx = e.touches[0].clientX - startX;
+                    if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+                        e.preventDefault();
+                    }
+                }, { passive: false });
+                card.addEventListener('touchend', function(e) {
+                    if (!e.changedTouches || !e.changedTouches[0]) return;
+                    var dy = e.changedTouches[0].clientY - startY;
+                    var cur = parseInt(card.getAttribute('data-slide-idx') || '0', 10);
+                    if (dy > 16) {
+                        swiped = true;
+                        setProfitCardSlide(card, cur + 1);
+                    } else if (dy < -16) {
+                        swiped = true;
+                        setProfitCardSlide(card, cur - 1);
+                    }
+                }, { passive: true });
+                card.addEventListener('click', function() {
+                    if (swiped) { swiped = false; return; }
+                    var cur = parseInt(card.getAttribute('data-slide-idx') || '0', 10);
+                    setProfitCardSlide(card, cur + 1);
+                });
+            });
+        }
+
         function updateProfitStats() {
             try {
+                initProfitSlideCards();
                 var el = getEl('profitMonthTotal'); if (!el) return;
                 var filterMonth = getVal('profitMonthFilter', 'all');
                 var filterUnit = getVal('profitUnitFilter', 'all');
@@ -1490,7 +1614,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var currentMonthKey = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
                 var targetMonth = (filterMonth && filterMonth !== 'all') ? filterMonth : currentMonthKey;
 
-                var monthOmset = 0, monthOrderProfit = 0, monthDeals = 0;
+                var monthOmset = 0, monthOrderProfit = 0, monthDriverWage = 0, monthDeals = 0;
                 var params = getOpParams();
                 Object.keys(profitData).forEach(function(hid) {
                     var pd = profitData[hid];
@@ -1513,14 +1637,26 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         var netProfit = revenue - totalCost;
                         monthOmset += revenue;
                         monthOrderProfit += netProfit;
+                        monthDriverWage += driverWage;
                         monthDeals++;
                     }
                 });
 
                 var monthUnitCost = 0;
+                var catSums = { service: 0, bensin: 0, pajak: 0, cicilan: 0, cuci: 0, lainnya: 0 };
                 unitExpenses.forEach(function(e) {
                     if (filterUnit && filterUnit !== 'all' && e.unitId !== filterUnit) return;
-                    if (getExpenseMonthKey(e) === targetMonth) monthUnitCost += (e.amount || 0);
+                    if (getExpenseMonthKey(e) === targetMonth) {
+                        var amt = e.amount || 0;
+                        monthUnitCost += amt;
+                        var cat = e.category || 'Lainnya';
+                        if (cat === 'Service/Sparepart' || cat === 'Servis / Oli' || cat === 'Ban / Sparepart') catSums.service += amt;
+                        else if (cat === 'Bensin') catSums.bensin += amt;
+                        else if (cat === 'Pajak / KIR') catSums.pajak += amt;
+                        else if (cat === 'Cicilan / Leasing') catSums.cicilan += amt;
+                        else if (cat === 'Cuci / Kebersihan') catSums.cuci += amt;
+                        else catSums.lainnya += amt;
+                    }
                 });
 
                 var elTotal = getEl('profitMonthTotal');
@@ -1529,7 +1665,14 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     elTotal.className = 'text-sm font-black font-heading text-emerald-400';
                 }
                 var elDeals = getEl('dealMonthTotal'); if (elDeals) elDeals.textContent = monthDeals + ' Nota';
+                var elBensin = getEl('unitBensinTotal'); if (elBensin) elBensin.textContent = '-' + formatRupiah(catSums.bensin);
                 var elOrder = getEl('profitOrderTotal'); if (elOrder) elOrder.textContent = formatRupiah(monthOrderProfit);
+                var elDriver = getEl('driverWageTotal'); if (elDriver) elDriver.textContent = formatRupiah(monthDriverWage);
+                var elSvc = getEl('unitServiceTotal'); if (elSvc) elSvc.textContent = '-' + formatRupiah(catSums.service);
+                var elPjk = getEl('unitPajakTotal'); if (elPjk) elPjk.textContent = '-' + formatRupiah(catSums.pajak);
+                var elCcl = getEl('unitCicilanTotal'); if (elCcl) elCcl.textContent = '-' + formatRupiah(catSums.cicilan);
+                var elCuci = getEl('unitCuciTotal'); if (elCuci) elCuci.textContent = '-' + formatRupiah(catSums.cuci);
+                var elLain = getEl('unitLainnyaTotal'); if (elLain) elLain.textContent = '-' + formatRupiah(catSums.lainnya);
                 var elUnit = getEl('profitUnitCostTotal'); if (elUnit) elUnit.textContent = '-' + formatRupiah(monthUnitCost);
             } catch(e) { console.error('updateProfitStats:', e); }
         }
