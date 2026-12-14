@@ -187,7 +187,7 @@
                         <div class="grid grid-cols-3 gap-2 items-end">
                             <div class="col-span-2">
                                 <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">🛣️ Odometer Saat Ini (KM)</label>
-                                <input type="number" id="sbOdometerInput" min="0" step="1" class="w-full bg-[#121212] border border-gray-700 text-amber-400 font-bold rounded-xl p-2.5 text-xs focus:border-amber-500">
+                                <input type="number" id="sbOdometerInput" min="0" step="1" oninput="autoSaveServiceBookOdometer()" class="w-full bg-[#121212] border border-gray-700 text-amber-400 font-bold rounded-xl p-2.5 text-xs focus:border-amber-500">
                             </div>
                             <button type="button" onclick="saveServiceBookOdometer()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition shadow-md">Simpan</button>
                         </div>
@@ -1406,6 +1406,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
 
         // ==================== BUKU SERVIS UNIT (SUZUKI CARRY FUTURA) ====================
         var serviceBooks = {};
+        var serviceBooksLoaded = false;
         function getDefaultCarryFuturaItems(baseOdo) {
             var odo = baseOdo || 0;
             return [
@@ -1428,6 +1429,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             ];
         }
         function loadServiceBooks() {
+            serviceBooksLoaded = true;
             try {
                 var raw = localStorage.getItem('tedungServiceBooks_v1');
                 if (raw) {
@@ -1440,6 +1442,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             try { localStorage.setItem('tedungServiceBooks_v1', JSON.stringify(serviceBooks)); } catch(e) { console.warn(e); }
         }
         function getUnitServiceBook(unitId) {
+            if (!serviceBooksLoaded) loadServiceBooks();
             var uid = unitId || getDefaultUnitId();
             if (!serviceBooks[uid]) {
                 serviceBooks[uid] = { odometer: 0, autoAddKm: true, items: getDefaultCarryFuturaItems(0) };
@@ -1489,6 +1492,9 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             m.classList.remove('hidden'); m.classList.add('flex');
         }
         function closeServiceBookModal() {
+            if (editingServiceIdx >= 0) {
+                try { saveEditServiceItem(editingServiceIdx); } catch(e) { editingServiceIdx = -1; }
+            }
             var m = getEl('serviceBookModal'); if (!m) return;
             m.classList.add('hidden'); m.classList.remove('flex');
             updateProfitStats();
@@ -1539,6 +1545,16 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 html += '</div>';
             });
             listEl.innerHTML = html;
+        }
+        function autoSaveServiceBookOdometer() {
+            var uid = getVal('sbUnitSelect', getDefaultUnitId());
+            var book = getUnitServiceBook(uid);
+            var rawVal = getVal('sbOdometerInput', '');
+            if (rawVal === '') return;
+            book.odometer = Math.max(0, parseInt(rawVal, 10) || 0);
+            saveServiceBooks();
+            updateProfitStats();
+            renderFleetUnitsSettings();
         }
         function saveServiceBookOdometer() {
             var uid = getVal('sbUnitSelect', getDefaultUnitId());
@@ -2754,9 +2770,9 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         document.addEventListener('DOMContentLoaded', function() {
             try { loadHistory(); } catch(e) { console.error(e); }
             try { loadProfitData(); } catch(e) { console.error(e); }
+            try { loadServiceBooks(); } catch(e) { console.error(e); }
             try { loadFleetUnits(); } catch(e) { console.error(e); }
             try { loadUnitExpenses(); } catch(e) { console.error(e); }
-            try { loadServiceBooks(); } catch(e) { console.error(e); }
             try { renderRoutePoints(); } catch(e) { console.error(e); }
             try { initEventListeners(); } catch(e) { console.error(e); }
             try { populateMonthFilter(); } catch(e) { console.error(e); }
