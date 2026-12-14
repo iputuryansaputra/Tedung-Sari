@@ -497,25 +497,18 @@
                             </div>
                         </div>
 
-                        <!-- Card 2: Bensin Unit <-> KM Ganti Oli (vertical slide) -->
-                        <div id="slideCardBensin" data-slide-idx="0" data-slide-count="2" class="profit-slide-card bg-[#0f0f0f] border border-amber-800/40 rounded-2xl h-[60px] overflow-hidden relative shadow-lg select-none cursor-pointer">
-                            <div class="slide-track transition-transform duration-300 ease-out">
-                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
-                                    <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">⛽ Bensin Unit</p>
-                                    <p id="unitBensinTotal" class="text-sm font-black text-amber-400 font-heading">-Rp 0</p>
-                                </div>
+                        <!-- Card 2: Bensin Unit <-> Urgent Service Slides (dinamis) -->
+                        <div id="slideCardBensin" data-slide-idx="0" data-slide-count="1" class="profit-slide-card bg-[#0f0f0f] border border-amber-800/40 rounded-2xl h-[60px] overflow-hidden relative shadow-lg select-none cursor-pointer">
+                            <div id="bensinSlideTrack" class="slide-track transition-transform duration-300 ease-out">
                                 <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
                                     <div class="flex items-center gap-1 mb-0.5">
-                                        <p class="text-[8px] text-gray-400 uppercase tracking-wider font-bold">🛢️ KM Ganti Oli</p>
-                                        <button type="button" onclick="event.stopPropagation(); openServiceBookModal();" class="text-[8px] bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 border border-amber-500/30 px-1.5 py-0.2 rounded font-bold transition">Buku ›</button>
+                                        <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold">⛽ Bensin Unit</p>
+                                        <button type="button" onclick="event.stopPropagation(); openServiceBookModal();" class="text-[8px] bg-amber-500/15 hover:bg-amber-500/35 text-amber-300 border border-amber-500/30 px-1.5 rounded font-bold transition">📖</button>
                                     </div>
-                                    <p id="kmGantiOliText" class="text-xs font-black text-emerald-400 font-heading truncate max-w-full">-</p>
+                                    <p id="unitBensinTotal" class="text-sm font-black text-amber-400 font-heading">-Rp 0</p>
                                 </div>
                             </div>
-                            <div class="slide-dots absolute right-2 top-1/2 -translate-y-1/2 flex flex-col gap-1 pointer-events-none">
-                                <span class="w-1 h-2 rounded-full bg-amber-400 transition-all"></span>
-                                <span class="w-1 h-1 rounded-full bg-gray-600 transition-all"></span>
-                            </div>
+                            <div id="bensinSlideDots" class="slide-dots absolute right-2 top-1/2 -translate-y-1/2 flex flex-col gap-0.5 pointer-events-none hidden"></div>
                         </div>
 
                         <!-- Card 3: Profit Order <-> Gaji Sopir (vertical slide) -->
@@ -1927,7 +1920,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             if (track) track.style.transform = 'translateY(-' + (idx * 60) + 'px)';
             var dots = card.querySelectorAll('.slide-dots span');
             var activeColor = card.id === 'slideCardDeal' ? (idx === 1 ? 'bg-emerald-400' : 'bg-blue-400')
-                : (card.id === 'slideCardProfit' ? (idx === 1 ? 'bg-cyan-400' : 'bg-gray-300') : 'bg-orange-400');
+                : (card.id === 'slideCardProfit' ? (idx === 1 ? 'bg-cyan-400' : 'bg-gray-300')
+                : (card.id === 'slideCardBensin' ? (idx === 0 ? 'bg-amber-400' : 'bg-red-400') : 'bg-orange-400'));
             dots.forEach(function(dot, di) {
                 if (di === idx) {
                     dot.className = 'w-1 ' + (count > 3 ? 'h-1.5' : 'h-2') + ' rounded-full ' + activeColor + ' transition-all';
@@ -1975,6 +1969,71 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     setProfitCardSlide(card, cur + 1);
                 });
             });
+        }
+
+        function renderDynamicUrgentServiceSlides(filterUnit, bensinTotal) {
+            var card = getEl('slideCardBensin');
+            var track = getEl('bensinSlideTrack');
+            var dotsEl = getEl('bensinSlideDots');
+            if (!card || !track || !dotsEl) return;
+
+            var unitsToCheck = (filterUnit && filterUnit !== 'all') ? fleetUnits.filter(function(u) { return u.id === filterUnit; }) : fleetUnits;
+            var urgentList = [];
+            unitsToCheck.forEach(function(u) {
+                var bk = getUnitServiceBook(u.id);
+                (bk.items || []).forEach(function(it) {
+                    var st = getRemainingForServiceItem(bk, it);
+                    if (st.status === 'due' || st.status === 'soon') {
+                        urgentList.push({
+                            unitId: u.id,
+                            unitShort: (u.name || 'Unit').split(' ')[0],
+                            showUnit: unitsToCheck.length > 1,
+                            name: it.name,
+                            status: st.status,
+                            text: st.text,
+                            sortKey: (st.status === 'due' ? -1000000 : 0) + (st.type === 'month' ? st.remaining * 100 : st.remaining)
+                        });
+                    }
+                });
+            });
+            urgentList.sort(function(a, b) { return a.sortKey - b.sortKey; });
+
+            var slidesHtml = '';
+            slidesHtml += '<div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">';
+            slidesHtml += '<div class="flex items-center gap-1 mb-0.5"><p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold">⛽ Bensin Unit</p><button type="button" onclick="event.stopPropagation(); openServiceBookModal();" class="text-[8px] bg-amber-500/15 hover:bg-amber-500/35 text-amber-300 border border-amber-500/30 px-1.5 rounded font-bold transition">📖</button></div>';
+            slidesHtml += '<p id="unitBensinTotal" class="text-sm font-black text-amber-400 font-heading">-' + formatRupiah(bensinTotal || 0) + '</p>';
+            slidesHtml += '</div>';
+
+            urgentList.forEach(function(uItem) {
+                var icon = uItem.status === 'due' ? '🚨' : '⚠️';
+                var valColor = uItem.status === 'due' ? 'text-red-400' : 'text-amber-300';
+                var labelPrefix = uItem.showUnit ? (uItem.unitShort + ' • ') : '';
+                var shortName = uItem.name.replace(/\s*\([^)]*\)/g, '');
+                slidesHtml += '<div class="h-[60px] flex flex-col items-center justify-center px-4 text-center">';
+                slidesHtml += '<div class="flex items-center gap-1 mb-0.5 max-w-full"><p class="text-[8px] text-gray-300 uppercase tracking-wider font-bold truncate">' + icon + ' ' + escHtml(labelPrefix + shortName) + '</p><button type="button" data-unit-id="' + escHtml(uItem.unitId) + '" onclick="event.stopPropagation(); openServiceBookModal(this.dataset.unitId);" class="shrink-0 text-[8px] bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 border border-amber-500/30 px-1 rounded font-bold transition">📖</button></div>';
+                slidesHtml += '<p class="text-xs font-black font-heading truncate max-w-full ' + valColor + '">' + escHtml(uItem.text) + '</p>';
+                slidesHtml += '</div>';
+            });
+
+            track.innerHTML = slidesHtml;
+            var totalSlides = 1 + urgentList.length;
+            card.setAttribute('data-slide-count', String(totalSlides));
+
+            if (totalSlides > 1) {
+                var dotsHtml = '';
+                for (var i = 0; i < totalSlides; i++) {
+                    dotsHtml += '<span class="w-1 h-1 rounded-full bg-gray-600 transition-all"></span>';
+                }
+                dotsEl.innerHTML = dotsHtml;
+                dotsEl.classList.remove('hidden');
+            } else {
+                dotsEl.innerHTML = '';
+                dotsEl.classList.add('hidden');
+            }
+
+            var curIdx = parseInt(card.getAttribute('data-slide-idx') || '0', 10);
+            if (curIdx >= totalSlides) curIdx = 0;
+            setProfitCardSlide(card, curIdx);
         }
 
         function updateProfitStats() {
@@ -2039,25 +2098,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 }
                 var elDeals = getEl('dealMonthTotal'); if (elDeals) elDeals.textContent = monthDeals + ' Nota';
                 var elBensin = getEl('unitBensinTotal'); if (elBensin) elBensin.textContent = '-' + formatRupiah(catSums.bensin);
-                var elOli = getEl('kmGantiOliText');
-                if (elOli) {
-                    var unitsToCheck = (filterUnit && filterUnit !== 'all') ? fleetUnits.filter(function(u) { return u.id === filterUnit; }) : fleetUnits;
-                    var bestStatus = null, bestName = '';
-                    unitsToCheck.forEach(function(u) {
-                        var bk = getUnitServiceBook(u.id);
-                        var oliItem = bk.items.find(function(it) { return it.id === 'oli_mesin'; }) || bk.items[0];
-                        if (oliItem) {
-                            var st = getRemainingForServiceItem(bk, oliItem);
-                            if (!bestStatus || st.remaining < bestStatus.remaining) {
-                                bestStatus = st; bestName = u.name;
-                            }
-                        }
-                    });
-                    if (bestStatus) {
-                        elOli.textContent = (unitsToCheck.length > 1 ? (bestName.split(' ')[0] + ': ') : '') + bestStatus.text;
-                        elOli.className = 'text-xs font-black font-heading truncate max-w-full ' + (bestStatus.status === 'due' ? 'text-red-400' : (bestStatus.status === 'soon' ? 'text-amber-400' : 'text-emerald-400'));
-                    }
-                }
+                renderDynamicUrgentServiceSlides(filterUnit, catSums.bensin);
                 var elOrder = getEl('profitOrderTotal'); if (elOrder) elOrder.textContent = formatRupiah(monthOrderProfit);
                 var elDriver = getEl('driverWageTotal'); if (elDriver) elDriver.textContent = formatRupiah(monthDriverWage);
                 var elSvc = getEl('unitServiceTotal'); if (elSvc) elSvc.textContent = '-' + formatRupiah(catSums.service);
