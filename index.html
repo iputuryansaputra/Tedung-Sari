@@ -167,6 +167,63 @@
             </div>
         </div>
 
+        <!-- SERVICE BOOK MODAL -->
+        <div id="serviceBookModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[92] hidden items-center justify-center p-3">
+            <div class="bg-[#121212] border border-gray-800 rounded-3xl w-full max-w-sm shadow-2xl max-h-[90vh] flex flex-col">
+                <div class="p-4 border-b border-gray-800 flex justify-between items-center shrink-0">
+                    <div>
+                        <h3 class="text-base font-bold text-white">📖 Buku Servis Unit</h3>
+                        <p class="text-[10px] text-gray-400">Standar Suzuki Carry Futura (bisa di-custom)</p>
+                    </div>
+                    <button type="button" onclick="closeServiceBookModal()" class="text-gray-500 hover:text-white text-2xl leading-none">&times;</button>
+                </div>
+                <div class="p-4 overflow-y-auto space-y-3.5 flex-grow">
+                    <!-- Unit Selector & Odometer -->
+                    <div class="bg-[#050505] border border-gray-800 rounded-2xl p-3.5 space-y-3">
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">🚛 Pilih Unit Mobil</label>
+                            <select id="sbUnitSelect" onchange="onServiceBookUnitChange()" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2.5 text-xs focus:border-amber-500"></select>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2 items-end">
+                            <div class="col-span-2">
+                                <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">🛣️ Odometer Saat Ini (KM)</label>
+                                <input type="number" id="sbOdometerInput" min="0" step="1" class="w-full bg-[#121212] border border-gray-700 text-amber-400 font-bold rounded-xl p-2.5 text-xs focus:border-amber-500">
+                            </div>
+                            <button type="button" onclick="saveServiceBookOdometer()" class="bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs transition shadow-md">Simpan</button>
+                        </div>
+                        <label class="flex items-center gap-2 text-[11px] text-gray-300 cursor-pointer select-none">
+                            <input type="checkbox" id="sbAutoAddKm" onchange="toggleServiceBookAutoKm()" class="w-4 h-4 accent-amber-500 rounded">
+                            <span>Otomatis tambah KM dari jarak PP order Deal</span>
+                        </label>
+                    </div>
+
+                    <!-- Quick Action: Oli Lengkap -->
+                    <button type="button" onclick="resetOliLengkap()" class="w-full bg-gradient-to-r from-amber-600/20 to-orange-600/20 hover:from-amber-600/30 hover:to-orange-600/30 border border-amber-500/40 text-amber-300 font-bold py-2.5 px-3 rounded-xl text-xs transition flex items-center justify-center gap-2">
+                        <span>🛢️</span> Reset Paket Oli Lengkap (Mesin + Filter + Gardan + Transmisi)
+                    </button>
+
+                    <!-- Checklist Part & Cairan -->
+                    <div id="sbItemsList" class="space-y-2.5"></div>
+
+                    <!-- Tambah Part Custom -->
+                    <div class="bg-[#050505] border border-gray-800 rounded-2xl p-3.5 space-y-2.5">
+                        <h4 class="text-[11px] font-bold text-cyan-400 uppercase tracking-wider">➕ Tambah Part / Cairan Custom</h4>
+                        <input type="text" id="sbNewName" placeholder="Nama Part (mis: Laher Roda)" class="w-full bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs">
+                        <div class="grid grid-cols-3 gap-2">
+                            <select id="sbNewType" class="bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs">
+                                <option value="km">Per KM</option>
+                                <option value="month">Per Bulan</option>
+                            </select>
+                            <input type="number" id="sbNewInterval" placeholder="Interval" min="1" class="col-span-2 bg-[#121212] border border-gray-700 text-white rounded-xl p-2 text-xs">
+                        </div>
+                        <button type="button" onclick="addCustomServiceItem()" class="w-full bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 rounded-xl text-xs transition">Tambah ke Daftar</button>
+                    </div>
+
+                    <button type="button" onclick="resetServiceBookToDefault()" class="w-full bg-[#1a1a1a] hover:bg-[#242424] border border-gray-800 text-gray-400 font-bold py-2 rounded-xl text-[11px] transition">🔄 Muat Ulang Template Default Carry Futura</button>
+                </div>
+            </div>
+        </div>
+
         <!-- HISTORY MODAL -->
         <div id="historyModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[90] hidden items-center justify-center p-4">
             <div class="bg-[#121212] border border-gray-800 rounded-3xl w-full max-w-xs shadow-2xl flex flex-col max-h-[80vh]">
@@ -440,10 +497,25 @@
                             </div>
                         </div>
 
-                        <!-- Card 2: Bensin Unit (khusus Bensin) -->
-                        <div class="bg-[#0f0f0f] border border-amber-800/40 rounded-2xl h-[60px] flex flex-col items-center justify-center px-2.5 text-center shadow-lg">
-                            <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">⛽ Bensin Unit</p>
-                            <p id="unitBensinTotal" class="text-sm font-black text-amber-400 font-heading">-Rp 0</p>
+                        <!-- Card 2: Bensin Unit <-> KM Ganti Oli (vertical slide) -->
+                        <div id="slideCardBensin" data-slide-idx="0" data-slide-count="2" class="profit-slide-card bg-[#0f0f0f] border border-amber-800/40 rounded-2xl h-[60px] overflow-hidden relative shadow-lg select-none cursor-pointer">
+                            <div class="slide-track transition-transform duration-300 ease-out">
+                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
+                                    <p class="text-[8px] text-gray-500 uppercase tracking-wider font-bold mb-0.5">⛽ Bensin Unit</p>
+                                    <p id="unitBensinTotal" class="text-sm font-black text-amber-400 font-heading">-Rp 0</p>
+                                </div>
+                                <div class="h-[60px] flex flex-col items-center justify-center px-3 text-center">
+                                    <div class="flex items-center gap-1 mb-0.5">
+                                        <p class="text-[8px] text-gray-400 uppercase tracking-wider font-bold">🛢️ KM Ganti Oli</p>
+                                        <button type="button" onclick="event.stopPropagation(); openServiceBookModal();" class="text-[8px] bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 border border-amber-500/30 px-1.5 py-0.2 rounded font-bold transition">Buku ›</button>
+                                    </div>
+                                    <p id="kmGantiOliText" class="text-xs font-black text-emerald-400 font-heading truncate max-w-full">-</p>
+                                </div>
+                            </div>
+                            <div class="slide-dots absolute right-2 top-1/2 -translate-y-1/2 flex flex-col gap-1 pointer-events-none">
+                                <span class="w-1 h-2 rounded-full bg-amber-400 transition-all"></span>
+                                <span class="w-1 h-1 rounded-full bg-gray-600 transition-all"></span>
+                            </div>
                         </div>
 
                         <!-- Card 3: Profit Order <-> Gaji Sopir (vertical slide) -->
@@ -1284,7 +1356,9 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var html = '';
             fleetUnits.forEach(function(u) {
                 html += '<div class="flex items-center justify-between gap-2 bg-[#121212] border border-gray-800 rounded-xl p-2.5">';
-                html += '<div class="min-w-0 flex-1"><p class="text-xs font-bold text-white truncate">🚛 ' + escHtml(u.name) + '</p>' + (u.plate ? '<p class="text-[10px] text-gray-400">' + escHtml(u.plate) + '</p>' : '') + '</div>';
+                var sb = getUnitServiceBook(u.id);
+                html += '<div class="min-w-0 flex-1"><p class="text-xs font-bold text-white truncate">🚛 ' + escHtml(u.name) + '</p><p class="text-[10px] text-gray-400">' + (u.plate ? escHtml(u.plate) + ' • ' : '') + formatNum(sb.odometer || 0) + ' km</p></div>';
+                html += '<button type="button" data-unit-id="' + escHtml(u.id) + '" onclick="openServiceBookModal(this.dataset.unitId)" class="px-2 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 rounded-lg text-[10px] font-bold transition shrink-0">📖 Servis</button>';
                 if (fleetUnits.length > 1) {
                     html += '<button type="button" data-unit-id="' + escHtml(u.id) + '" onclick="removeFleetUnit(this.dataset.unitId)" class="w-7 h-7 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 rounded-lg text-xs font-bold flex items-center justify-center transition">✕</button>';
                 }
@@ -1327,6 +1401,258 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         }
         function saveUnitExpenses() {
             try { localStorage.setItem('tedungUnitExpenses_v1', JSON.stringify(unitExpenses)); } catch(e) { console.warn(e); }
+        }
+
+        // ==================== BUKU SERVIS UNIT (SUZUKI CARRY FUTURA) ====================
+        var serviceBooks = {};
+        function getDefaultCarryFuturaItems(baseOdo) {
+            var odo = baseOdo || 0;
+            return [
+                { id: 'oli_mesin', name: 'Oli Mesin (SAE 10W-40)', category: 'Cairan', unitType: 'km', interval: 5000, lastValue: odo, lastDate: '' },
+                { id: 'filter_oli', name: 'Filter Oli', category: 'Mesin', unitType: 'km', interval: 5000, lastValue: odo, lastDate: '' },
+                { id: 'oli_gardan', name: 'Oli Gardan (SAE 80W-90)', category: 'Cairan', unitType: 'km', interval: 30000, lastValue: odo, lastDate: '' },
+                { id: 'oli_transmisi', name: 'Oli Transmisi Manual', category: 'Cairan', unitType: 'km', interval: 40000, lastValue: odo, lastDate: '' },
+                { id: 'air_radiator', name: 'Air Radiator / Coolant', category: 'Cairan', unitType: 'km', interval: 40000, lastValue: odo, lastDate: '' },
+                { id: 'minyak_rem', name: 'Minyak Rem', category: 'Cairan', unitType: 'km', interval: 40000, lastValue: odo, lastDate: '' },
+                { id: 'busi', name: 'Busi (4 pcs)', category: 'Mesin', unitType: 'km', interval: 20000, lastValue: odo, lastDate: '' },
+                { id: 'filter_udara', name: 'Filter Udara', category: 'Mesin', unitType: 'km', interval: 20000, lastValue: odo, lastDate: '' },
+                { id: 'filter_bensin', name: 'Filter Bensin', category: 'Mesin', unitType: 'km', interval: 20000, lastValue: odo, lastDate: '' },
+                { id: 'timing_belt', name: 'Timing Belt (+ Tensioner)', category: 'Mesin', unitType: 'km', interval: 30000, lastValue: odo, lastDate: '' },
+                { id: 'tali_kipas', name: 'Tali Kipas (V-Belt)', category: 'Mesin', unitType: 'km', interval: 40000, lastValue: odo, lastDate: '' },
+                { id: 'kampas_rem', name: 'Kampas Rem Depan & Belakang', category: 'Kaki & Rem', unitType: 'km', interval: 30000, lastValue: odo, lastDate: '' },
+                { id: 'kampas_kopling', name: 'Kampas Kopling Set', category: 'Transmisi', unitType: 'km', interval: 50000, lastValue: odo, lastDate: '' },
+                { id: 'ban_depan', name: 'Ban Depan', category: 'Roda', unitType: 'km', interval: 35000, lastValue: odo, lastDate: '' },
+                { id: 'ban_belakang', name: 'Ban Belakang', category: 'Roda', unitType: 'km', interval: 35000, lastValue: odo, lastDate: '' },
+                { id: 'aki', name: 'Aki (NS40Z)', category: 'Kelistrikan', unitType: 'month', interval: 18, lastValue: 0, lastDate: '' }
+            ];
+        }
+        function loadServiceBooks() {
+            try {
+                var raw = localStorage.getItem('tedungServiceBooks_v1');
+                if (raw) {
+                    var parsed = JSON.parse(raw);
+                    serviceBooks = (parsed && typeof parsed === 'object') ? parsed : {};
+                } else { serviceBooks = {}; }
+            } catch(e) { serviceBooks = {}; }
+        }
+        function saveServiceBooks() {
+            try { localStorage.setItem('tedungServiceBooks_v1', JSON.stringify(serviceBooks)); } catch(e) { console.warn(e); }
+        }
+        function getUnitServiceBook(unitId) {
+            var uid = unitId || getDefaultUnitId();
+            if (!serviceBooks[uid]) {
+                serviceBooks[uid] = { odometer: 0, autoAddKm: true, items: getDefaultCarryFuturaItems(0) };
+                saveServiceBooks();
+            }
+            if (!Array.isArray(serviceBooks[uid].items)) serviceBooks[uid].items = getDefaultCarryFuturaItems(serviceBooks[uid].odometer || 0);
+            return serviceBooks[uid];
+        }
+        function getRemainingForServiceItem(book, item) {
+            if (!item) return { type: 'km', remaining: 0, status: 'ok', text: '-' };
+            if (item.unitType === 'month') {
+                var intervalM = Math.max(1, parseInt(item.interval, 10) || 12);
+                if (!item.lastDate) return { type: 'month', remaining: intervalM * 30, status: 'unset', text: 'Belum diset (' + intervalM + ' bln)' };
+                var p = item.lastDate.split('-');
+                var lastDt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+                var nextDt = new Date(lastDt.getFullYear(), lastDt.getMonth() + intervalM, lastDt.getDate());
+                var diffDays = Math.ceil((nextDt.getTime() - Date.now()) / 86400000);
+                var status = diffDays <= 0 ? 'due' : (diffDays <= 30 ? 'soon' : 'ok');
+                var txt = diffDays <= 0 ? ('Lewat ' + Math.abs(diffDays) + ' hr') : (diffDays > 60 ? ('Sisa ' + Math.round(diffDays / 30) + ' bln') : ('Sisa ' + diffDays + ' hr'));
+                return { type: 'month', remaining: diffDays, status: status, text: txt };
+            }
+            var odo = Number(book.odometer) || 0;
+            var lastKm = Number(item.lastValue) || 0;
+            var intervalKm = Math.max(100, Number(item.interval) || 5000);
+            var nextKm = lastKm + intervalKm;
+            var rem = nextKm - odo;
+            var status = rem <= 0 ? 'due' : (rem <= 500 ? 'soon' : 'ok');
+            var txt = rem <= 0 ? ('Lewat ' + formatNum(Math.abs(Math.round(rem))) + ' km') : ('Sisa ' + formatNum(Math.round(rem)) + ' km');
+            return { type: 'km', remaining: rem, nextKm: nextKm, status: status, text: txt };
+        }
+        function openServiceBookModal(unitId) {
+            var m = getEl('serviceBookModal'); if (!m) return;
+            var sel = getEl('sbUnitSelect');
+            if (sel) {
+                sel.innerHTML = '';
+                fleetUnits.forEach(function(u) {
+                    var opt = document.createElement('option');
+                    opt.value = u.id;
+                    opt.textContent = u.plate ? (u.name + ' (' + u.plate + ')') : u.name;
+                    sel.appendChild(opt);
+                });
+                var filterUnit = getVal('profitUnitFilter', 'all');
+                var target = unitId || (filterUnit && filterUnit !== 'all' ? filterUnit : getDefaultUnitId());
+                if (fleetUnits.some(function(u) { return u.id === target; })) sel.value = target;
+            }
+            renderServiceBookModal();
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeServiceBookModal() {
+            var m = getEl('serviceBookModal'); if (!m) return;
+            m.classList.add('hidden'); m.classList.remove('flex');
+            updateProfitStats();
+            renderFleetUnitsSettings();
+        }
+        function onServiceBookUnitChange() { renderServiceBookModal(); }
+        var editingServiceIdx = -1;
+        function renderServiceBookModal() {
+            var uid = getVal('sbUnitSelect', getDefaultUnitId());
+            var book = getUnitServiceBook(uid);
+            setVal('sbOdometerInput', book.odometer || 0);
+            var cb = getEl('sbAutoAddKm'); if (cb) cb.checked = (book.autoAddKm !== false);
+            var listEl = getEl('sbItemsList'); if (!listEl) return;
+            var html = '';
+            book.items.forEach(function(item, idx) {
+                var st = getRemainingForServiceItem(book, item);
+                var badgeCls = st.status === 'due' ? 'bg-red-500/20 text-red-400 border-red-500/40'
+                    : (st.status === 'soon' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                    : (st.status === 'unset' ? 'bg-gray-800 text-gray-400 border-gray-700' : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'));
+                var subInfo = item.unitType === 'month'
+                    ? ('Tiap ' + item.interval + ' bln' + (item.lastDate ? (' • Terakhir: ' + item.lastDate) : ''))
+                    : ('Tiap ' + formatNum(item.interval) + ' km • Terakhir: ' + formatNum(item.lastValue || 0) + ' km');
+                html += '<div class="bg-[#050505] border border-gray-800 rounded-2xl p-3 space-y-2">';
+                html += '<div class="flex items-start justify-between gap-2">';
+                html += '<div class="min-w-0 flex-1"><p class="text-xs font-bold text-white truncate">' + escHtml(item.name) + '</p><p class="text-[10px] text-gray-400 mt-0.5">' + escHtml(subInfo) + '</p></div>';
+                html += '<span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-lg border ' + badgeCls + '">' + escHtml(st.text) + '</span>';
+                html += '</div>';
+                if (editingServiceIdx === idx) {
+                    html += '<div class="bg-[#121212] border border-gray-700 rounded-xl p-2.5 space-y-2">';
+                    html += '<input type="text" id="sbEditName" value="' + escHtml(item.name) + '" class="w-full bg-[#050505] border border-gray-700 text-white rounded-lg p-2 text-xs" placeholder="Nama Part">';
+                    html += '<div class="grid grid-cols-2 gap-2">';
+                    html += '<div><label class="block text-[9px] text-gray-400 mb-0.5">Interval (' + (item.unitType === 'month' ? 'Bulan' : 'KM') + ')</label><input type="number" id="sbEditInterval" value="' + item.interval + '" min="1" class="w-full bg-[#050505] border border-gray-700 text-white rounded-lg p-2 text-xs"></div>';
+                    if (item.unitType === 'month') {
+                        html += '<div><label class="block text-[9px] text-gray-400 mb-0.5">Tgl Terakhir</label><input type="date" id="sbEditLast" value="' + escHtml(item.lastDate || getTodayIsoDate()) + '" class="w-full bg-[#050505] border border-gray-700 text-white rounded-lg p-2 text-xs"></div>';
+                    } else {
+                        html += '<div><label class="block text-[9px] text-gray-400 mb-0.5">KM Terakhir</label><input type="number" id="sbEditLast" value="' + (item.lastValue || 0) + '" min="0" class="w-full bg-[#050505] border border-gray-700 text-white rounded-lg p-2 text-xs"></div>';
+                    }
+                    html += '</div>';
+                    html += '<div class="grid grid-cols-2 gap-2"><button type="button" onclick="saveEditServiceItem(' + idx + ')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-1.5 rounded-lg text-[10px]">Simpan</button><button type="button" onclick="cancelEditServiceItem()" class="bg-[#1a1a1a] border border-gray-700 text-gray-300 font-bold py-1.5 rounded-lg text-[10px]">Batal</button></div>';
+                    html += '</div>';
+                } else {
+                    html += '<div class="flex items-center gap-1.5 pt-1">';
+                    html += '<button type="button" onclick="resetServiceItem(' + idx + ')" class="flex-1 bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/30 text-emerald-300 text-[10px] font-bold py-1.5 rounded-lg transition">🔄 Sudah Ganti</button>';
+                    html += '<button type="button" onclick="editServiceItem(' + idx + ')" class="px-2.5 py-1.5 bg-[#1a1a1a] hover:bg-[#242424] border border-gray-700 text-gray-300 text-[10px] font-bold rounded-lg transition">✏️ Custom</button>';
+                    html += '<button type="button" onclick="deleteServiceItem(' + idx + ')" class="px-2 py-1.5 bg-red-900/20 hover:bg-red-900/40 border border-red-900/40 text-red-400 text-[10px] font-bold rounded-lg transition">🗑️</button>';
+                    html += '</div>';
+                }
+                html += '</div>';
+            });
+            listEl.innerHTML = html;
+        }
+        function saveServiceBookOdometer() {
+            var uid = getVal('sbUnitSelect', getDefaultUnitId());
+            var book = getUnitServiceBook(uid);
+            var val = Math.max(0, parseInt(getVal('sbOdometerInput', '0'), 10) || 0);
+            book.odometer = val;
+            saveServiceBooks();
+            renderServiceBookModal();
+            updateProfitStats();
+            renderFleetUnitsSettings();
+            showAlert('✅ Odometer unit diperbarui ke ' + formatNum(val) + ' km.');
+        }
+        function toggleServiceBookAutoKm() {
+            var uid = getVal('sbUnitSelect', getDefaultUnitId());
+            var book = getUnitServiceBook(uid);
+            var cb = getEl('sbAutoAddKm');
+            book.autoAddKm = cb ? !!cb.checked : true;
+            saveServiceBooks();
+        }
+        function getTodayIsoDate() {
+            var n = new Date();
+            return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+        }
+        function resetServiceItem(idx) {
+            var uid = getVal('sbUnitSelect', getDefaultUnitId());
+            var book = getUnitServiceBook(uid);
+            var item = book.items[idx]; if (!item) return;
+            item.lastValue = book.odometer || 0;
+            item.lastDate = getTodayIsoDate();
+            saveServiceBooks();
+            renderServiceBookModal();
+            updateProfitStats();
+        }
+        function resetOliLengkap() {
+            var uid = getVal('sbUnitSelect', getDefaultUnitId());
+            var book = getUnitServiceBook(uid);
+            var today = getTodayIsoDate();
+            var targets = ['oli_mesin', 'filter_oli', 'oli_gardan', 'oli_transmisi'];
+            book.items.forEach(function(item) {
+                if (targets.indexOf(item.id) !== -1) {
+                    item.lastValue = book.odometer || 0;
+                    item.lastDate = today;
+                }
+            });
+            saveServiceBooks();
+            renderServiceBookModal();
+            updateProfitStats();
+            showAlert('✅ Paket Oli Lengkap (Oli Mesin, Filter Oli, Oli Gardan, Oli Transmisi) di-reset ke ' + formatNum(book.odometer || 0) + ' km!');
+        }
+        function editServiceItem(idx) {
+            editingServiceIdx = idx;
+            renderServiceBookModal();
+        }
+        function cancelEditServiceItem() {
+            editingServiceIdx = -1;
+            renderServiceBookModal();
+        }
+        function saveEditServiceItem(idx) {
+            var uid = getVal('sbUnitSelect', getDefaultUnitId());
+            var book = getUnitServiceBook(uid);
+            var item = book.items[idx]; if (!item) return;
+            var nm = (getVal('sbEditName', '') || '').trim();
+            var parsedInt = parseInt(getVal('sbEditInterval', '0'), 10);
+            if (!nm || isNaN(parsedInt) || parsedInt <= 0) { showAlert('Nama part dan interval harus valid.'); return; }
+            item.name = nm;
+            item.interval = parsedInt;
+            if (item.unitType === 'month') {
+                var dtVal = (getVal('sbEditLast', '') || '').trim();
+                if (/^\d{4}-\d{2}-\d{2}$/.test(dtVal)) item.lastDate = dtVal;
+            } else {
+                item.lastValue = Math.max(0, parseInt(getVal('sbEditLast', '0'), 10) || 0);
+            }
+            editingServiceIdx = -1;
+            saveServiceBooks();
+            renderServiceBookModal();
+            updateProfitStats();
+        }
+        function deleteServiceItem(idx) {
+            var uid = getVal('sbUnitSelect', getDefaultUnitId());
+            var book = getUnitServiceBook(uid);
+            book.items.splice(idx, 1);
+            saveServiceBooks();
+            renderServiceBookModal();
+            updateProfitStats();
+        }
+        function addCustomServiceItem() {
+            var uid = getVal('sbUnitSelect', getDefaultUnitId());
+            var book = getUnitServiceBook(uid);
+            var name = (getVal('sbNewName', '') || '').trim();
+            var unitType = getVal('sbNewType', 'km');
+            var interval = parseInt(getVal('sbNewInterval', '0'), 10);
+            if (!name || isNaN(interval) || interval <= 0) { showAlert('Isi nama part dan interval dengan benar.'); return; }
+            book.items.push({
+                id: 'custom_' + Date.now(),
+                name: name,
+                category: 'Custom',
+                unitType: unitType,
+                interval: interval,
+                lastValue: book.odometer || 0,
+                lastDate: unitType === 'month' ? getTodayIsoDate() : ''
+            });
+            setVal('sbNewName', '');
+            setVal('sbNewInterval', '');
+            saveServiceBooks();
+            renderServiceBookModal();
+            updateProfitStats();
+        }
+        function resetServiceBookToDefault() {
+            var uid = getVal('sbUnitSelect', getDefaultUnitId());
+            var book = getUnitServiceBook(uid);
+            book.items = getDefaultCarryFuturaItems(book.odometer || 0);
+            saveServiceBooks();
+            renderServiceBookModal();
+            updateProfitStats();
+            showAlert('✅ Daftar part dikembalikan ke template default Suzuki Carry Futura.');
         }
         function getExpenseMonthKey(exp) {
             if (exp && exp.date && /^\d{4}-\d{2}/.test(exp.date)) return exp.date.slice(0, 7);
@@ -1513,6 +1839,16 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
 
         function updateDealUnit(id, unitId) {
             if (!profitData[id]) profitData[id] = { isDeal: true, revenue: 0, isPaid: false, revenueManual: false };
+            var oldUnitId = profitData[id].unitId || getDefaultUnitId();
+            if (profitData[id].isDeal && profitData[id].kmApplied && oldUnitId !== unitId) {
+                var item = chatHistoryData.find(function(h) { return String(h.id) === String(id); });
+                var km = item ? Math.round(item.totalDistPP || 0) : 0;
+                if (km > 0) {
+                    var ob = getUnitServiceBook(oldUnitId); ob.odometer = Math.max(0, (ob.odometer || 0) - km);
+                    var nb = getUnitServiceBook(unitId); if (nb.autoAddKm !== false) nb.odometer = (nb.odometer || 0) + km;
+                    saveServiceBooks();
+                }
+            }
             profitData[id].unitId = unitId;
             saveProfitData(); renderProfitList(); updateProfitStats();
         }
@@ -1529,6 +1865,26 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     profitData[id].unitId = (item.formData && item.formData.unitId) || getDefaultUnitId();
                 }
                 if (profitData[id].isPaid === undefined) profitData[id].isPaid = false;
+                if (item && !profitData[id].kmApplied) {
+                    var uId = profitData[id].unitId || getDefaultUnitId();
+                    var sb = getUnitServiceBook(uId);
+                    var km = Math.round(item.totalDistPP || 0);
+                    if (sb.autoAddKm !== false && km > 0) {
+                        sb.odometer = (sb.odometer || 0) + km;
+                        saveServiceBooks();
+                        profitData[id].kmApplied = true;
+                    }
+                }
+            } else {
+                var itemOff = chatHistoryData.find(function(h) { return String(h.id) === String(id); });
+                if (itemOff && profitData[id].kmApplied) {
+                    var uIdOff = profitData[id].unitId || getDefaultUnitId();
+                    var sbOff = getUnitServiceBook(uIdOff);
+                    var kmOff = Math.round(itemOff.totalDistPP || 0);
+                    sbOff.odometer = Math.max(0, (sbOff.odometer || 0) - kmOff);
+                    saveServiceBooks();
+                    profitData[id].kmApplied = false;
+                }
             }
             saveProfitData(); renderProfitList(); renderBonList(); renderBookingList(); updateProfitStats();
         }
@@ -1666,6 +2022,25 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 }
                 var elDeals = getEl('dealMonthTotal'); if (elDeals) elDeals.textContent = monthDeals + ' Nota';
                 var elBensin = getEl('unitBensinTotal'); if (elBensin) elBensin.textContent = '-' + formatRupiah(catSums.bensin);
+                var elOli = getEl('kmGantiOliText');
+                if (elOli) {
+                    var unitsToCheck = (filterUnit && filterUnit !== 'all') ? fleetUnits.filter(function(u) { return u.id === filterUnit; }) : fleetUnits;
+                    var bestStatus = null, bestName = '';
+                    unitsToCheck.forEach(function(u) {
+                        var bk = getUnitServiceBook(u.id);
+                        var oliItem = bk.items.find(function(it) { return it.id === 'oli_mesin'; }) || bk.items[0];
+                        if (oliItem) {
+                            var st = getRemainingForServiceItem(bk, oliItem);
+                            if (!bestStatus || st.remaining < bestStatus.remaining) {
+                                bestStatus = st; bestName = u.name;
+                            }
+                        }
+                    });
+                    if (bestStatus) {
+                        elOli.textContent = (unitsToCheck.length > 1 ? (bestName.split(' ')[0] + ': ') : '') + bestStatus.text;
+                        elOli.className = 'text-xs font-black font-heading truncate max-w-full ' + (bestStatus.status === 'due' ? 'text-red-400' : (bestStatus.status === 'soon' ? 'text-amber-400' : 'text-emerald-400'));
+                    }
+                }
                 var elOrder = getEl('profitOrderTotal'); if (elOrder) elOrder.textContent = formatRupiah(monthOrderProfit);
                 var elDriver = getEl('driverWageTotal'); if (elDriver) elDriver.textContent = formatRupiah(monthDriverWage);
                 var elSvc = getEl('unitServiceTotal'); if (elSvc) elSvc.textContent = '-' + formatRupiah(catSums.service);
@@ -2287,6 +2662,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     profit: profitData,
                     fleetUnits: fleetUnits,
                     unitExpenses: unitExpenses,
+                    serviceBooks: serviceBooks,
                     garage: getGarageSettings(),
                     opParams: getOpParams(),
                     estimationParams: getEstimationParams(),
@@ -2341,6 +2717,10 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         unitExpenses = expUniq;
                         saveUnitExpenses();
                     }
+                    if (parsed.serviceBooks && typeof parsed.serviceBooks === 'object') {
+                        Object.keys(parsed.serviceBooks).forEach(function(uid) { serviceBooks[uid] = parsed.serviceBooks[uid]; });
+                        saveServiceBooks();
+                    }
                     saveHistory(); saveProfitData(); renderHistory(); populateMonthFilter(); renderProfitList(); renderUnitExpenseList(); renderBonList(); renderBookingList(); updateBonBadge(); updateBookingBadge(); updateProfitStats();
                     showAlert("✅ Data & pengaturan berhasil dipulihkan!");
                 } catch (err) { showAlert("Gagal baca JSON: " + err.message); }
@@ -2375,6 +2755,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             try { loadProfitData(); } catch(e) { console.error(e); }
             try { loadFleetUnits(); } catch(e) { console.error(e); }
             try { loadUnitExpenses(); } catch(e) { console.error(e); }
+            try { loadServiceBooks(); } catch(e) { console.error(e); }
             try { renderRoutePoints(); } catch(e) { console.error(e); }
             try { initEventListeners(); } catch(e) { console.error(e); }
             try { populateMonthFilter(); } catch(e) { console.error(e); }
