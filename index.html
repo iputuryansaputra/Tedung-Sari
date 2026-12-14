@@ -759,6 +759,7 @@
         function getNum(id, fb) { var v = parseFloat(getVal(id, '')); return isNaN(v) ? fb : v; }
         function escHtml(str) { return String(str == null ? '' : str).replace(/[&<>"']/g, function(c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
         function formatRupiah(n) { if (isNaN(n)) n = 0; return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
+        function formatNum(n) { if (isNaN(n)) n = 0; return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
         function showAlert(msg) { var m = getEl('alertModal'); if (!m) return; var el = getEl('alertMsg'); if (el) el.innerText = msg; m.classList.remove('hidden'); m.classList.add('flex'); }
         function closeAlert() { var m = getEl('alertModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
         function closeZoom() { var m = getEl('zoomModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
