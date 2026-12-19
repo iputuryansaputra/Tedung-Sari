@@ -50,7 +50,7 @@
 
     <!-- FIREBASE AUTH GATE -->
     <div id="authGateModal" class="fixed inset-0 bg-[#050505] z-[200] flex items-center justify-center p-5">
-        <div class="bg-[#0f0f0f] border border-slate-600/80 rounded-3xl p-6 max-w-xs w-full shadow-2xl text-center space-y-5">
+        <div class="bg-[#0f0f0f] border border-slate-600/80 rounded-3xl p-6 max-w-xs md:max-w-sm w-full shadow-2xl text-center space-y-5">
             <div>
                 <div class="text-4xl mb-2">🚛</div>
                 <h2 class="text-xl font-black font-heading text-white tracking-tight">Tedung Sari Pickup</h2>
@@ -70,7 +70,7 @@
         </div>
     </div>
 
-    <div class="w-full max-w-md h-full bg-black relative flex flex-col shadow-[0_0_40px_rgba(0,0,0,0.8)] border-x border-slate-600/80 overflow-hidden">
+    <div class="w-full md:max-w-4xl lg:max-w-5xl h-full bg-black relative flex flex-col shadow-[0_0_40px_rgba(0,0,0,0.8)] md:border-x md:border-slate-600/80 overflow-hidden">
 
         <!-- ALERT MODAL -->
         <div id="alertModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] hidden items-center justify-center p-4">
@@ -104,7 +104,7 @@
 
         <!-- SETTINGS MODAL -->
         <div id="settingsModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[90] hidden items-center justify-center p-4">
-            <div class="bg-[#121212] border border-slate-600/80 rounded-3xl w-full max-w-sm shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="bg-[#121212] border border-slate-600/80 rounded-3xl w-full max-w-sm md:max-w-lg shadow-2xl max-h-[90vh] flex flex-col">
                 <div class="p-4 border-b border-slate-600/80 flex justify-between items-center shrink-0">
                     <h3 class="text-base font-bold text-white">⚙️ Pengaturan & Panduan</h3>
                     <button type="button" onclick="toggleSettings()" class="text-gray-500 hover:text-white text-2xl leading-none">&times;</button>
@@ -209,7 +209,7 @@
 
         <!-- SERVICE BOOK MODAL -->
         <div id="serviceBookModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[92] hidden items-center justify-center p-3">
-            <div class="bg-[#121212] border border-slate-600/80 rounded-3xl w-full max-w-sm shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="bg-[#121212] border border-slate-600/80 rounded-3xl w-full max-w-sm md:max-w-lg shadow-2xl max-h-[90vh] flex flex-col">
                 <div class="p-4 border-b border-slate-600/80 flex justify-between items-center shrink-0">
                     <div>
                         <h3 class="text-base font-bold text-white">📖 Buku Servis Unit</h3>
@@ -266,7 +266,7 @@
 
         <!-- HISTORY MODAL -->
         <div id="historyModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[90] hidden items-center justify-center p-4">
-            <div class="bg-[#121212] border border-slate-600/80 rounded-3xl w-full max-w-xs shadow-2xl flex flex-col max-h-[80vh]">
+            <div class="bg-[#121212] border border-slate-600/80 rounded-3xl w-full max-w-xs md:max-w-md shadow-2xl flex flex-col max-h-[80vh]">
                 <div class="p-4 border-b border-slate-600/80 flex justify-between items-center shrink-0">
                     <h3 class="text-base font-bold text-white flex items-center gap-2"><span>🕒</span> Riwayat</h3>
                     <button type="button" onclick="toggleHistory()" class="text-gray-500 hover:text-white text-xl">&times;</button>
@@ -287,7 +287,7 @@
 
         <!-- HISTORY DETAIL MODAL -->
         <div id="historyDetailModal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-[95] hidden items-center justify-center p-3 overflow-y-auto">
-            <div class="w-full max-w-sm my-auto bg-[#121212] border border-slate-600/80 rounded-3xl shadow-2xl flex flex-col">
+            <div class="w-full max-w-sm md:max-w-lg my-auto bg-[#121212] border border-slate-600/80 rounded-3xl shadow-2xl flex flex-col">
                 <div class="p-4 border-b border-slate-600/80 flex justify-between items-center bg-[#0a0a0a] rounded-t-3xl sticky top-0 z-10">
                     <h3 class="text-sm font-bold text-white flex items-center gap-2"><span>📌</span> Detail Final</h3>
                     <button type="button" onclick="closeHistoryDetail()" class="text-gray-500 hover:text-white text-2xl leading-none">&times;</button>
@@ -518,7 +518,7 @@
                 <div class="absolute inset-0 bg-pattern opacity-50"></div>
                 <div class="relative z-10">
                     <h1 class="text-xl font-black font-heading text-white mb-3 text-center">💰 Profit Tracker</h1>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
                         <!-- Card 1: Deal/Order <-> Omset Kotor (vertical slide) -->
                         <div id="slideCardDeal" data-slide-idx="0" data-slide-count="2" class="profit-slide-card bg-[#0f0f0f] border border-blue-500/65 rounded-2xl h-[60px] overflow-hidden relative shadow-lg select-none cursor-pointer">
                             <div class="slide-track transition-transform duration-300 ease-out">
