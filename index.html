@@ -41,9 +41,34 @@
         input[type="date"]::-webkit-calendar-picker-indicator { display: none; -webkit-appearance: none; }
         input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
     </style>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 </head>
 <body class="bg-[#050505] text-slate-200 antialiased flex justify-center selection:bg-blue-500/30">
     <div id="printThermalRoot" class="hidden"></div>
+
+    <!-- FIREBASE AUTH GATE -->
+    <div id="authGateModal" class="fixed inset-0 bg-[#050505] z-[200] flex items-center justify-center p-5">
+        <div class="bg-[#0f0f0f] border border-slate-600/80 rounded-3xl p-6 max-w-xs w-full shadow-2xl text-center space-y-5">
+            <div>
+                <div class="text-4xl mb-2">🚛</div>
+                <h2 class="text-xl font-black font-heading text-white tracking-tight">Tedung Sari Pickup</h2>
+                <p class="text-[11px] text-gray-400 mt-1">Aplikasi Pribadi • Sinkronisasi Cloud</p>
+            </div>
+            <div id="authLoadingBox" class="py-3 flex flex-col items-center gap-2">
+                <div class="loader"></div>
+                <p class="text-[11px] text-gray-400">Memeriksa sesi login...</p>
+            </div>
+            <div id="authLoginBox" class="hidden space-y-3">
+                <button type="button" onclick="signInWithGoogle()" class="w-full bg-white hover:bg-gray-100 text-gray-900 font-bold py-3 px-4 rounded-xl text-xs transition shadow-lg flex items-center justify-center gap-2.5">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>
+                    <span>Masuk dengan Google</span>
+                </button>
+                <p id="authErrorMsg" class="hidden text-[11px] text-red-400 bg-red-950/50 border border-red-500/40 rounded-xl p-2.5 leading-relaxed"></p>
+            </div>
+        </div>
+    </div>
 
     <div class="w-full max-w-md h-full bg-black relative flex flex-col shadow-[0_0_40px_rgba(0,0,0,0.8)] border-x border-slate-600/80 overflow-hidden">
 
@@ -146,6 +171,18 @@
                         <div class="grid grid-cols-2 gap-2 mt-2">
                             <button type="button" onclick="resetEstimationParams()" class="bg-[#1a1a1a] hover:bg-[#242424] border border-slate-500 text-gray-300 font-bold py-2.5 rounded-xl text-xs transition">🔄 Reset</button>
                             <button type="button" onclick="saveEstimationParams()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">💾 Simpan Tarif</button>
+                        </div>
+                    </div>
+
+                    <div class="bg-[#050505] p-4 rounded-2xl border border-sky-500/50 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <h4 class="text-xs font-bold text-sky-400 uppercase tracking-wider">☁️ Akun & Sinkronisasi Cloud</h4>
+                            <span id="cloudSyncBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-gray-800 text-gray-300 border border-slate-600">Menunggu</span>
+                        </div>
+                        <p id="cloudUserEmail" class="text-[11px] text-gray-300 truncate">-</p>
+                        <div class="grid grid-cols-1 gap-2">
+                            <button type="button" onclick="migrateLocalToCloud(true)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">☁️ Unggah Data HP ke Cloud</button>
+                            <button type="button" onclick="signOutFirebase()" class="w-full bg-red-900/25 hover:bg-red-900/45 border border-red-500/40 text-red-300 font-bold py-2 rounded-xl text-xs transition">🚪 Keluar Akun (Logout)</button>
                         </div>
                     </div>
 
@@ -1067,13 +1104,13 @@
                     loadingHours: getNum('estLoadingHours', 1), trafficCost: getNum('estTrafficCost', 0),
                     heavyCost: getNum('estHeavyCost', 0), steepCost: getNum('estSteepCost', 0)
                 };
-                localStorage.setItem('tedungEstimationParams', JSON.stringify(p));
+                localStorage.setItem('tedungEstimationParams', JSON.stringify(p)); syncConfigToCloud('estimationParams', p);
                 updateCostLabels(); calculatePrices();
                 showAlert("✅ Parameter Tarif Estimasi disimpan!");
             } catch(e) { showAlert("Gagal simpan tarif: " + e.message); }
         }
         function resetEstimationParams() {
-            localStorage.removeItem('tedungEstimationParams');
+            localStorage.removeItem('tedungEstimationParams'); syncConfigToCloud('estimationParams', null);
             loadEstimationParamsUI(); updateCostLabels(); calculatePrices();
             showAlert("✅ Parameter dikembalikan ke default.");
         }
@@ -1111,7 +1148,7 @@
             var lat = parseFloat(getVal('garageLatInput', ''));
             var lon = parseFloat(getVal('garageLonInput', ''));
             if (!address || isNaN(lat) || isNaN(lon)) { showAlert("Pastikan Alamat, Latitude, dan Longitude terisi."); return; }
-            try { localStorage.setItem('tedungGarage', JSON.stringify({ address: address, phone: phone, bank: bank, lat: lat, lon: lon })); } catch(e) {}
+            var gObj = { address: address, phone: phone, bank: bank, lat: lat, lon: lon }; try { localStorage.setItem('tedungGarage', JSON.stringify(gObj)); } catch(e) {} syncConfigToCloud('garage', gObj);
             toggleSettings();
             updatePromptTemplate();
             showAlert("✅ Pengaturan Garasi disimpan!");
@@ -1183,6 +1220,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         // ==================== STORAGE ====================
         function saveHistory() { 
             try { localStorage.setItem('tedungHistory_v1', JSON.stringify(chatHistoryData)); } catch (e) { console.warn(e); } 
+            if (typeof syncAllOrdersToCloud === 'function' && !isApplyingRemote) syncAllOrdersToCloud();
             refreshDatalists(); 
         }
         function loadHistory() {
@@ -1191,7 +1229,11 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             refreshDatalists();
         }
         function clearAllHistory() {
-            chatHistoryData = []; saveHistory(); renderHistory(); populateMonthFilter(); renderProfitList(); renderBonList(); renderBookingList(); updateBonBadge(); updateBookingBadge();
+            var oldIds = chatHistoryData.map(function(it) { return String(it.id); });
+            chatHistoryData = [];
+            try { localStorage.setItem('tedungHistory_v1', JSON.stringify(chatHistoryData)); } catch (e) {}
+            if (typeof deleteOrdersFromCloud === 'function') deleteOrdersFromCloud(oldIds);
+            refreshDatalists(); renderHistory(); populateMonthFilter(); renderProfitList(); renderBonList(); renderBookingList(); updateBonBadge(); updateBookingBadge();
             showAlert("🗑️ Semua riwayat berhasil dihapus.");
         }
         function loadProfitData() {
@@ -1205,7 +1247,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 }
             });
         }
-        function saveProfitData() { try { localStorage.setItem('tedungProfit_v1', JSON.stringify(profitData)); } catch (e) { console.warn(e); } updateBonBadge(); }
+        function saveProfitData() { try { localStorage.setItem('tedungProfit_v1', JSON.stringify(profitData)); } catch (e) { console.warn(e); } syncConfigToCloud('profit', profitData); updateBonBadge(); }
 
         function getOpParams() {
             try { var s = JSON.parse(localStorage.getItem('tedungOpParams')); return (s && typeof s === 'object') ? s : JSON.parse(JSON.stringify(DEFAULT_OP_PARAMS)); } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_OP_PARAMS)); }
@@ -1221,7 +1263,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         function saveOpParams() {
             try {
                 var params = { bbmKmL: getNum('opBbmKmL', 10), hargaBbm: getNum('opHargaBbm', 10000), servisPerKm: getNum('opServisPerKm', 600), sopirPercent: getNum('opSopirPercent', 25), tolParkir: getNum('opTolParkir', 0) };
-                localStorage.setItem('tedungOpParams', JSON.stringify(params));
+                localStorage.setItem('tedungOpParams', JSON.stringify(params)); syncConfigToCloud('opParams', params);
                 toggleSettings();
                 loadProfitParamsUI(); renderProfitList(); updateProfitStats();
                 showAlert("✅ Biaya Operasional disimpan!");
@@ -1238,7 +1280,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         function saveProfitParams() {
             try {
                 var params = { bbmKmL: getNum('profitOpBbmKmL', 10), hargaBbm: getNum('profitOpHargaBbm', 10000), servisPerKm: getNum('profitOpServisPerKm', 600), sopirPercent: getNum('profitOpSopirPercent', 25), tolParkir: getNum('profitOpTolParkir', 0) };
-                localStorage.setItem('tedungOpParams', JSON.stringify(params));
+                localStorage.setItem('tedungOpParams', JSON.stringify(params)); syncConfigToCloud('opParams', params);
                 loadOpParams(); renderProfitList(); updateProfitStats();
                 showAlert("✅ Parameter disimpan!");
             } catch(e) { showAlert("Gagal simpan: " + e.message); }
@@ -1287,7 +1329,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             renderFleetUnitsSettings();
         }
         function saveFleetUnits() {
-            try { localStorage.setItem('tedungFleetUnits_v1', JSON.stringify(fleetUnits)); } catch(e) { console.warn(e); }
+            try { localStorage.setItem('tedungFleetUnits_v1', JSON.stringify(fleetUnits)); } catch(e) { console.warn(e); } syncConfigToCloud('fleetUnits', { list: fleetUnits });
             populateUnitSelects();
             renderFleetUnitsSettings();
         }
@@ -1387,7 +1429,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             } catch(e) { unitExpenses = []; }
         }
         function saveUnitExpenses() {
-            try { localStorage.setItem('tedungUnitExpenses_v1', JSON.stringify(unitExpenses)); } catch(e) { console.warn(e); }
+            try { localStorage.setItem('tedungUnitExpenses_v1', JSON.stringify(unitExpenses)); } catch(e) { console.warn(e); } syncConfigToCloud('unitExpenses', { list: unitExpenses });
         }
 
         // ==================== BUKU SERVIS UNIT (SUZUKI CARRY FUTURA) ====================
@@ -1425,7 +1467,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             } catch(e) { serviceBooks = {}; }
         }
         function saveServiceBooks() {
-            try { localStorage.setItem('tedungServiceBooks_v1', JSON.stringify(serviceBooks)); } catch(e) { console.warn(e); }
+            try { localStorage.setItem('tedungServiceBooks_v1', JSON.stringify(serviceBooks)); } catch(e) { console.warn(e); } syncConfigToCloud('serviceBooks', serviceBooks);
         }
         function getUnitServiceBook(unitId) {
             if (!serviceBooksLoaded) loadServiceBooks();
@@ -2315,7 +2357,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             root.innerHTML = el.innerHTML;
             var cleanup = function() { root.innerHTML = ''; window.removeEventListener('afterprint', cleanup); };
             window.addEventListener('afterprint', cleanup);
-            setTimeout(function() { window.print(); }, 60);
+            window.print();
             setTimeout(cleanup, 4000);
         }
         function printBonNota() { printThermalElement('bonNotaContent'); }
@@ -2802,6 +2844,223 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             } catch(e) { console.error('toggleHistory:', e); }
         }
 
+
+        // ==================== FIREBASE CLOUD SYNC ====================
+        var FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBrtj-xhhXIWR2BJ34qG4TM6TIx6BWPWh0",
+            authDomain: "tedung-sari-pickup.firebaseapp.com",
+            projectId: "tedung-sari-pickup",
+            storageBucket: "tedung-sari-pickup.firebasestorage.app",
+            messagingSenderId: "881980064267",
+            appId: "1:881980064267:web:3c01db6fc900e51019fd0e"
+        };
+        var ALLOWED_OWNER_EMAIL = "iputuryansaputra@gmail.com";
+        var fbAuth = null, fbDb = null, fbUser = null;
+        var isApplyingRemote = false, fbUnsubOrders = null, fbUnsubConfig = null;
+        var fbSyncCheckedEmpty = false;
+
+        function setCloudBadge(text, cls) {
+            var b = getEl('cloudSyncBadge');
+            if (!b) return;
+            b.textContent = text;
+            b.className = 'text-[9px] font-bold px-2 py-0.5 rounded-full border ' + cls;
+        }
+        function showAuthError(msg) {
+            var el = getEl('authErrorMsg');
+            if (!el) return;
+            if (msg) { el.textContent = msg; el.classList.remove('hidden'); }
+            else { el.textContent = ''; el.classList.add('hidden'); }
+        }
+        function initFirebaseCloud() {
+            if (typeof firebase === 'undefined') {
+                var lb = getEl('authLoadingBox'); if (lb) lb.classList.add('hidden');
+                var lg = getEl('authLoginBox'); if (lg) lg.classList.remove('hidden');
+                showAuthError('Gagal memuat Firebase SDK. Pastikan perangkat terhubung internet.');
+                return;
+            }
+            try {
+                if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+                fbAuth = firebase.auth();
+                fbDb = firebase.firestore();
+                fbDb.enablePersistence({ synchronizeTabs: true }).catch(function(err) {
+                    console.warn('Firestore persistence note:', err && err.code);
+                });
+                fbAuth.onAuthStateChanged(handleAuthUser);
+            } catch (e) {
+                console.error('initFirebaseCloud:', e);
+                var lb2 = getEl('authLoadingBox'); if (lb2) lb2.classList.add('hidden');
+                var lg2 = getEl('authLoginBox'); if (lg2) lg2.classList.remove('hidden');
+                showAuthError('Error Firebase: ' + e.message);
+            }
+        }
+        function signInWithGoogle() {
+            if (!fbAuth) { showAuthError('Firebase belum siap.'); return; }
+            showAuthError('');
+            var provider = new firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
+            fbAuth.signInWithPopup(provider).catch(function(err) {
+                if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+                    fbAuth.signInWithRedirect(provider);
+                } else if (err && err.code !== 'auth/popup-closed-by-user') {
+                    showAuthError('Gagal masuk: ' + err.message);
+                }
+            });
+        }
+        function signOutFirebase() {
+            if (fbUnsubOrders) { fbUnsubOrders(); fbUnsubOrders = null; }
+            if (fbUnsubConfig) { fbUnsubConfig(); fbUnsubConfig = null; }
+            if (fbAuth) fbAuth.signOut();
+            var s = getEl('settingsModal'); if (s) { s.classList.add('hidden'); s.classList.remove('flex'); }
+        }
+        function handleAuthUser(user) {
+            var gate = getEl('authGateModal');
+            var loadBox = getEl('authLoadingBox');
+            var loginBox = getEl('authLoginBox');
+            if (!user) {
+                fbUser = null;
+                if (loadBox) loadBox.classList.add('hidden');
+                if (loginBox) loginBox.classList.remove('hidden');
+                if (gate) { gate.classList.remove('hidden'); gate.classList.add('flex'); }
+                setCloudBadge('Offline', 'bg-gray-800 text-gray-400 border-slate-600');
+                return;
+            }
+            var email = (user.email || '').toLowerCase();
+            if (email !== ALLOWED_OWNER_EMAIL.toLowerCase()) {
+                fbAuth.signOut();
+                if (loadBox) loadBox.classList.add('hidden');
+                if (loginBox) loginBox.classList.remove('hidden');
+                if (gate) { gate.classList.remove('hidden'); gate.classList.add('flex'); }
+                showAuthError('⛔ Akses ditolak. Akun ' + (user.email || 'ini') + ' tidak diizinkan membuka aplikasi ini.');
+                return;
+            }
+            fbUser = user;
+            showAuthError('');
+            var emailEl = getEl('cloudUserEmail'); if (emailEl) emailEl.textContent = user.email;
+            if (gate) { gate.classList.add('hidden'); gate.classList.remove('flex'); }
+            setCloudBadge('Menyinkronkan...', 'bg-amber-500/20 text-amber-300 border-amber-500/40');
+            startFirestoreSync();
+        }
+        function startFirestoreSync() {
+            if (!fbDb || !fbUser) return;
+            if (fbUnsubOrders) fbUnsubOrders();
+            if (fbUnsubConfig) fbUnsubConfig();
+            fbSyncCheckedEmpty = false;
+
+            fbUnsubOrders = fbDb.collection('orders').onSnapshot(function(snap) {
+                var cloudOrders = [];
+                snap.forEach(function(doc) {
+                    var d = doc.data();
+                    if (d && d.id !== undefined) cloudOrders.push(d);
+                });
+                if (cloudOrders.length === 0 && !fbSyncCheckedEmpty && chatHistoryData.length > 0) {
+                    fbSyncCheckedEmpty = true;
+                    setCloudBadge('Siap Migrasi', 'bg-amber-500/20 text-amber-300 border-amber-500/40');
+                    migrateLocalToCloud(false);
+                    return;
+                }
+                fbSyncCheckedEmpty = true;
+                cloudOrders.sort(function(a, b) { return (b.id || 0) - (a.id || 0); });
+                isApplyingRemote = true;
+                try {
+                    chatHistoryData = cloudOrders;
+                    try { localStorage.setItem('tedungHistory_v1', JSON.stringify(chatHistoryData)); } catch (e) {}
+                    refreshDatalists(); renderHistory(); populateMonthFilter(); renderProfitList(); renderBonList(); renderBookingList(); updateBonBadge(); updateBookingBadge(); updateProfitStats();
+                } finally { isApplyingRemote = false; }
+                setCloudBadge('Terhubung Cloud', 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40');
+            }, function(err) {
+                console.warn('Orders sync error:', err);
+                setCloudBadge('Mode Cache Offline', 'bg-amber-500/20 text-amber-300 border-amber-500/40');
+            });
+
+            fbUnsubConfig = fbDb.collection('config').onSnapshot(function(snap) {
+                isApplyingRemote = true;
+                try {
+                    snap.forEach(function(doc) {
+                        var id = doc.id, d = doc.data();
+                        if (!d) return;
+                        if (id === 'profit' && typeof d === 'object') {
+                            profitData = d;
+                            try { localStorage.setItem('tedungProfit_v1', JSON.stringify(profitData)); } catch (e) {}
+                        } else if (id === 'fleetUnits' && Array.isArray(d.list) && d.list.length > 0) {
+                            fleetUnits = d.list;
+                            try { localStorage.setItem('tedungFleetUnits_v1', JSON.stringify(fleetUnits)); } catch (e) {}
+                            populateUnitSelects(); renderFleetUnitsSettings();
+                        } else if (id === 'unitExpenses' && Array.isArray(d.list)) {
+                            unitExpenses = d.list;
+                            try { localStorage.setItem('tedungUnitExpenses_v1', JSON.stringify(unitExpenses)); } catch (e) {}
+                        } else if (id === 'serviceBooks' && typeof d === 'object') {
+                            serviceBooks = d; serviceBooksLoaded = true;
+                            try { localStorage.setItem('tedungServiceBooks_v1', JSON.stringify(serviceBooks)); } catch (e) {}
+                            renderFleetUnitsSettings();
+                        } else if (id === 'garage' && typeof d === 'object') {
+                            try { localStorage.setItem('tedungGarage', JSON.stringify(d)); } catch (e) {}
+                            loadGarageSettings();
+                        } else if (id === 'opParams' && typeof d === 'object') {
+                            try { localStorage.setItem('tedungOpParams', JSON.stringify(d)); } catch (e) {}
+                            loadOpParams();
+                        } else if (id === 'estimationParams' && typeof d === 'object') {
+                            try { localStorage.setItem('tedungEstimationParams', JSON.stringify(d)); } catch (e) {}
+                            loadEstimationParamsUI(); updateCostLabels();
+                        }
+                    });
+                    renderProfitList(); renderUnitExpenseList(); renderBonList(); renderBookingList(); updateBonBadge(); updateBookingBadge(); updateProfitStats();
+                } finally { isApplyingRemote = false; }
+            }, function(err) {
+                console.warn('Config sync error:', err);
+            });
+        }
+        function syncConfigToCloud(docId, data) {
+            if (!fbDb || !fbUser || isApplyingRemote) return;
+            var ref = fbDb.collection('config').doc(docId);
+            if (data === null) { ref.delete().catch(function(e) { console.warn(e); }); return; }
+            var clean = JSON.parse(JSON.stringify(data));
+            ref.set(clean).catch(function(e) { console.warn('syncConfigToCloud:', docId, e); });
+        }
+        function syncAllOrdersToCloud() {
+            if (!fbDb || !fbUser || isApplyingRemote || !Array.isArray(chatHistoryData)) return;
+            var items = chatHistoryData.slice();
+            var chunks = [];
+            for (var i = 0; i < items.length; i += 400) chunks.push(items.slice(i, i + 400));
+            chunks.forEach(function(chunk) {
+                var batch = fbDb.batch();
+                chunk.forEach(function(item) {
+                    if (item && item.id !== undefined) {
+                        var ref = fbDb.collection('orders').doc(String(item.id));
+                        batch.set(ref, JSON.parse(JSON.stringify(item)));
+                    }
+                });
+                batch.commit().catch(function(e) { console.warn('syncAllOrdersToCloud:', e); });
+            });
+        }
+        function deleteOrdersFromCloud(ids) {
+            if (!fbDb || !fbUser || !Array.isArray(ids) || ids.length === 0) return;
+            for (var i = 0; i < ids.length; i += 400) {
+                var batch = fbDb.batch();
+                ids.slice(i, i + 400).forEach(function(id) {
+                    batch.delete(fbDb.collection('orders').doc(String(id)));
+                });
+                batch.commit().catch(function(e) { console.warn('deleteOrdersFromCloud:', e); });
+            }
+        }
+        function migrateLocalToCloud(showPopup) {
+            if (!fbDb || !fbUser) { if (showPopup) showAlert('Masuk akun Google terlebih dahulu.'); return; }
+            setCloudBadge('Mengunggah...', 'bg-amber-500/20 text-amber-300 border-amber-500/40');
+            try {
+                syncAllOrdersToCloud();
+                syncConfigToCloud('profit', profitData || {});
+                syncConfigToCloud('fleetUnits', { list: fleetUnits || [] });
+                syncConfigToCloud('unitExpenses', { list: unitExpenses || [] });
+                syncConfigToCloud('serviceBooks', serviceBooks || {});
+                syncConfigToCloud('garage', getGarageSettings());
+                syncConfigToCloud('opParams', getOpParams());
+                syncConfigToCloud('estimationParams', getEstimationParams());
+                setCloudBadge('Terhubung Cloud', 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40');
+                if (showPopup) showAlert('✅ Semua data HP (riwayat, profit, unit, biaya unit, buku servis & pengaturan) berhasil diunggah ke Cloud!');
+            } catch (e) {
+                if (showPopup) showAlert('Gagal mengunggah ke Cloud: ' + e.message);
+            }
+        }
+
         // ==================== INIT ====================
         document.addEventListener('DOMContentLoaded', function() {
             try { loadHistory(); } catch(e) { console.error(e); }
@@ -2819,6 +3078,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             try { updateBonBadge(); } catch(e) { console.error(e); }
             try { updateBookingBadge(); } catch(e) { console.error(e); }
             try { updateProfitStats(); } catch(e) { console.error(e); }
+            try { initFirebaseCloud(); } catch(e) { console.error(e); }
         });
 
         function initEventListeners() {
