@@ -1592,6 +1592,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             if (!loc || activeFavPointIdx < 0 || !routePoints[activeFavPointIdx]) return;
             routePoints[activeFavPointIdx].address = loc.address;
             renderRoutePoints();
+            updateMapLinks();
+            calculatePrices();
             closeFavLocationModal();
         }
 
