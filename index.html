@@ -297,7 +297,7 @@
                         <h4 class="text-gray-400 text-[10px] font-bold mb-2 uppercase tracking-wider">🧾 Nota Digital</h4>
                         <div class="p-5 bg-white text-black nota-font text-xs border border-gray-300 rounded-xl shadow-lg w-full" id="historyNotaContent"></div>
                         <div class="grid grid-cols-2 gap-2 mt-3">
-                            <button type="button" onclick="shareWaHistoryNota()" class="bg-[#25D366] hover:bg-[#20bd5a] text-white px-2 py-2.5 text-[11px] font-bold rounded-xl transition shadow-lg">💬 Ke WA</button>
+                            <button type="button" onclick="openHistoryMapsRoute()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-2.5 text-[11px] font-bold rounded-xl transition shadow-lg">🗺️ Rute Maps</button>
                             <button type="button" onclick="downloadHistoryNota()" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-2.5 text-[11px] font-bold rounded-xl transition shadow-lg">💾 Simpan</button>
                             <button type="button" onclick="copyHistoryNotaText()" class="bg-[#242424] hover:bg-[#333] border border-slate-500 text-gray-300 px-2 py-2.5 text-[11px] font-bold rounded-xl transition">📋 Salin</button>
                             <button type="button" onclick="zoomHistoryNota()" class="bg-purple-600/20 hover:bg-purple-600/40 border border-purple-500/30 text-purple-400 px-2 py-2.5 text-[11px] font-bold rounded-xl transition">🔍 Zoom</button>
@@ -3386,24 +3386,45 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var routeNotaHtml = '';
                 if (d.routePoints && d.routePoints.length > 0) {
                     d.routePoints.forEach(function(pt, i) {
-                        var tag = pt.type === 'ambil' ? 'Ambil' : 'Tujuan';
-                        routeNotaHtml += '<div class="leading-snug"><span class="font-bold">' + (i + 1) + '. [' + tag + ']</span> ' + escHtml(pt.address) + '</div>';
+                        var isAmbil = pt.type === 'ambil';
+                        var tagText = isAmbil ? 'AMBIL' : 'TUJUAN';
+                        var badgeCls = isAmbil
+                            ? 'bg-gray-200 text-gray-800'
+                            : 'bg-emerald-100 text-emerald-800';
+                        routeNotaHtml += '<div class="flex items-start gap-1.5 text-[10.5px] leading-snug">' +
+                            '<span class="w-4 shrink-0 font-bold tabular-nums">' + (i + 1) + '.</span>' +
+                            '<span class="w-[44px] shrink-0 text-center text-[8px] font-bold uppercase tracking-wide py-0.5 rounded ' + badgeCls + ' mt-[1px]">' + tagText + '</span>' +
+                            '<span class="flex-1 min-w-0 break-words">' + escHtml(pt.address) + '</span>' +
+                            '</div>';
                     });
                 } else {
-                    routeNotaHtml = '<div class="text-gray-500">-</div>';
+                    routeNotaHtml = '<div class="text-gray-500 text-[10.5px]">-</div>';
                 }
 
                 var garage = getGarageSettings();
-                var notaHtml = '<div class="text-center mb-5"><h1 class="text-sm font-bold tracking-widest uppercase">TEDUNG SARI PICKUP</h1><h2 class="text-[10px] font-semibold border-b-2 border-black pb-2 mt-1 uppercase">NOTA PENGIRIMAN</h2></div>' +
-                    '<div class="mb-4 space-y-1.5 text-[11px]"><div class="flex"><span class="w-20 shrink-0">Pelanggan</span><span class="w-3 shrink-0">:</span><span class="font-bold flex-1">' + escHtml(d.name) + '</span></div><div class="flex"><span class="w-20 shrink-0">Tanggal</span><span class="w-3 shrink-0">:</span><span class="flex-1">' + escHtml(d.date) + '</span></div><div class="flex"><span class="w-20 shrink-0">Muatan</span><span class="w-3 shrink-0">:</span><span class="flex-1">' + escHtml(d.cargo) + '</span></div></div>' +
-                    '<div class="mb-4 border-y border-dashed border-gray-400 py-3 space-y-1.5 text-[11px]"><div class="font-bold underline mb-1">Rute Pengiriman:</div>' + routeNotaHtml + '</div>' +
-                    '<div class="mb-4 space-y-1.5 text-[11px]"><div class="flex justify-between"><span class="flex-1 pr-2">Pickup + Sopir</span><span class="shrink-0">' + formatRupiah(pickupSopirCost) + '</span></div>' +
-                    (helperCost > 0 ? '<div class="flex justify-between"><span class="flex-1 pr-2">Helper</span><span class="shrink-0">' + formatRupiah(helperCost) + '</span></div>' : '') +
-                    customCostHtml +
-                    (discount > 0 ? '<div class="flex justify-between text-red-600 font-bold mt-2"><span class="flex-1 pr-2">Diskon</span><span class="shrink-0">-' + formatRupiah(discount) + '</span></div>' : '') + '</div>' +
-                    '<div class="border-t-2 border-dashed border-black pt-3 mb-5"><div class="flex justify-between text-xs font-bold"><span>TOTAL BAYAR :</span><span>' + formatRupiah(finalCost) + '</span></div></div>' +
-                    '<div class="mb-4 text-[9px] bg-gray-100 p-2.5 rounded border border-gray-200 space-y-1"><div class="font-bold mb-1">Pembayaran Transfer:</div><div>BRI: <span class="font-bold">' + escHtml(garage.bank || '-') + '</span></div><div>a/n I Putu Rian Saputra</div></div>' +
-                    '<div class="text-center font-bold italic mt-6 text-[10px]">Matur Suksma / Terima Kasih</div>';
+                var notaHtml = '<div class="text-center mb-3"><h1 class="text-[14px] font-bold tracking-wider uppercase leading-tight">TEDUNG SARI PICKUP</h1><h2 class="text-[10px] font-bold tracking-wide border-b border-black pb-2 mt-0.5 uppercase">NOTA PENGIRIMAN</h2></div>' +
+                    '<div class="mb-3 space-y-1 text-[10.5px] leading-snug">' +
+                        '<div class="flex"><span class="w-[68px] shrink-0">Pelanggan</span><span class="w-3 shrink-0">:</span><span class="font-bold flex-1 min-w-0 break-words">' + escHtml(d.name) + '</span></div>' +
+                        '<div class="flex"><span class="w-[68px] shrink-0">Tanggal</span><span class="w-3 shrink-0">:</span><span class="flex-1 min-w-0 break-words">' + escHtml(d.date) + '</span></div>' +
+                        '<div class="flex"><span class="w-[68px] shrink-0">Muatan</span><span class="w-3 shrink-0">:</span><span class="flex-1 min-w-0 break-words">' + escHtml(d.cargo) + '</span></div>' +
+                    '</div>' +
+                    '<div class="mb-3 border-y border-dashed border-gray-300 py-2.5 space-y-1.5">' +
+                        '<div class="text-[9.5px] font-bold uppercase tracking-wider mb-1">Rute Pengiriman</div>' +
+                        routeNotaHtml +
+                    '</div>' +
+                    '<div class="mb-2.5 space-y-1 text-[10.5px]">' +
+                        '<div class="flex justify-between"><span class="flex-1 pr-2">Pickup + Sopir</span><span class="shrink-0 tabular-nums">' + formatRupiah(pickupSopirCost) + '</span></div>' +
+                        (helperCost > 0 ? '<div class="flex justify-between"><span class="flex-1 pr-2">Helper</span><span class="shrink-0 tabular-nums">' + formatRupiah(helperCost) + '</span></div>' : '') +
+                        customCostHtml +
+                        (discount > 0 ? '<div class="flex justify-between text-red-600 font-bold pt-0.5"><span class="flex-1 pr-2">Diskon</span><span class="shrink-0 tabular-nums">-' + formatRupiah(discount) + '</span></div>' : '') +
+                    '</div>' +
+                    '<div class="border-t border-black pt-2 mb-3.5"><div class="flex justify-between items-baseline text-[12px] font-bold"><span>TOTAL BAYAR</span><span class="tabular-nums">' + formatRupiah(finalCost) + '</span></div></div>' +
+                    '<div class="mb-3.5 text-[9.5px] bg-gray-100 px-3 py-2 rounded-lg space-y-0.5 leading-snug">' +
+                        '<div class="font-bold mb-0.5">Pembayaran Transfer</div>' +
+                        '<div class="flex"><span class="w-8 shrink-0">BRI</span><span class="w-2.5 shrink-0">:</span><span class="font-bold flex-1 tabular-nums">' + escHtml(garage.bank || '-') + '</span></div>' +
+                        '<div class="flex"><span class="w-8 shrink-0">a/n</span><span class="w-2.5 shrink-0">:</span><span class="flex-1">I Putu Rian Saputra</span></div>' +
+                    '</div>' +
+                    '<div class="text-center font-bold italic mt-3 text-[9.5px]">Matur Suksma / Terima Kasih</div>';
                 var nc = getEl('notaContainer'); if (nc) nc.innerHTML = notaHtml;
 
                 var routeSuratTxt = '';
@@ -3564,6 +3585,29 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 if (!item) { showAlert('Data nota tidak ditemukan.'); return; }
                 window.open('https://wa.me/?text=' + encodeURIComponent(buildNotaTextFromItem(item)), '_blank');
             } catch(e) { showAlert('Error: ' + e.message); }
+        }
+
+        function openHistoryMapsRoute() {
+            try {
+                var item = getViewedHistory();
+                if (!item) { showAlert('Data nota tidak ditemukan.'); return; }
+                var pts = [];
+                if (item.formData && Array.isArray(item.formData.routePoints) && item.formData.routePoints.length > 0) {
+                    pts = item.formData.routePoints.map(function(pt) { return (pt && pt.address ? String(pt.address).trim() : ''); }).filter(Boolean);
+                } else {
+                    var pickupRaw = (item.pickup && item.pickup !== '-') ? String(item.pickup) : ((item.formData && item.formData.locPickup) || '');
+                    var dropoffRaw = (item.dropoff && item.dropoff !== '-') ? String(item.dropoff) : ((item.formData && item.formData.locDropoff) || '');
+                    pickupRaw.split('|').forEach(function(s) { var t = s.trim(); if (t) pts.push(t); });
+                    dropoffRaw.split('|').forEach(function(s) { var t = s.trim(); if (t) pts.push(t); });
+                }
+                if (pts.length === 0) { showAlert('Rute alamat tidak ditemukan pada nota ini.'); return; }
+                var garage = getGarageSettings();
+                var origin = encodeURIComponent(garage.address || '');
+                var destination = encodeURIComponent(garage.address || '');
+                var waypointsStr = pts.map(function(addr) { return encodeURIComponent(addr); }).join('%7C');
+                var mapsUrl = 'https://www.google.com/maps/dir/?api=1&origin=' + origin + '&destination=' + destination + '&waypoints=' + waypointsStr;
+                window.open(mapsUrl, '_blank');
+            } catch(e) { showAlert('Error membuka Rute Maps: ' + e.message); }
         }
 
         function downloadHistoryNota() {
