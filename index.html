@@ -132,6 +132,16 @@
                         <button type="button" onclick="addFleetUnit()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">➕ Tambah Unit Mobil</button>
                     </div>
 
+                    <div class="bg-[#050505] p-4 rounded-2xl border border-amber-500/40 space-y-3">
+                        <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">⭐ Lokasi Favorit (Buku Alamat)</h4>
+                        <div id="savedLocationsSettingsList" class="space-y-2 max-h-48 overflow-y-auto"></div>
+                        <div class="space-y-2 pt-1">
+                            <input type="text" id="newFavLocName" placeholder="Nama lokasi (mis: Gudang Pak Yogi)" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-amber-400">
+                            <input type="text" id="newFavLocAddr" placeholder="Koordinat atau alamat (mis: -8.551198,115.471794)" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-amber-400">
+                        </div>
+                        <button type="button" onclick="addSavedLocationFromSettings()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">➕ Tambah Lokasi Favorit</button>
+                    </div>
+
                     <div class="bg-[#050505] p-4 rounded-2xl border border-slate-600/80 space-y-3">
                         <h4 class="text-xs font-bold text-orange-400 uppercase tracking-wider">💰 Biaya Operasional (Profit)</h4>
                         <div class="grid grid-cols-2 gap-2">
@@ -260,6 +270,31 @@
                     </div>
 
                     <button type="button" onclick="resetServiceBookToDefault()" class="w-full bg-[#1a1a1a] hover:bg-[#242424] border border-slate-600/80 text-gray-400 font-bold py-2 rounded-xl text-[11px] transition">🔄 Muat Ulang Template Default Carry Futura</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- FAVORITE LOCATIONS MODAL -->
+        <div id="favLocationModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[93] hidden items-center justify-center p-3">
+            <div class="bg-[#121212] border border-slate-600/80 rounded-3xl w-full max-w-sm md:max-w-lg shadow-2xl max-h-[85vh] flex flex-col">
+                <div class="p-4 border-b border-slate-600/80 flex justify-between items-center shrink-0">
+                    <div>
+                        <h3 class="text-base font-bold text-white">⭐ Lokasi Favorit</h3>
+                        <p id="favModalSubtitle" class="text-[10px] text-gray-400">Pilih atau simpan koordinat dengan nama</p>
+                    </div>
+                    <button type="button" onclick="closeFavLocationModal()" class="text-gray-500 hover:text-white text-2xl leading-none">&times;</button>
+                </div>
+                <div class="p-4 overflow-y-auto space-y-3 flex-grow">
+                    <div id="favQuickSaveBox" class="hidden bg-amber-500/10 border border-amber-500/40 rounded-2xl p-3 space-y-2">
+                        <p class="text-[10px] font-bold text-amber-300 uppercase">💾 Simpan Alamat Titik Ini</p>
+                        <p id="favQuickSaveAddr" class="text-[10px] text-gray-300 font-mono truncate"></p>
+                        <div class="flex gap-2">
+                            <input type="text" id="favQuickSaveName" placeholder="Beri nama (mis: Gudang Pak Yogi)" class="flex-1 min-w-0 bg-[#050505] border border-slate-500 text-white rounded-xl px-2.5 py-2 text-xs focus:border-amber-400">
+                            <button type="button" onclick="quickSaveCurrentPointLocation()" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-2 rounded-xl text-xs transition">Simpan</button>
+                        </div>
+                    </div>
+                    <input type="text" id="favSearchInput" oninput="renderFavLocationModalList()" placeholder="🔍 Cari nama atau alamat..." class="w-full bg-[#050505] border border-slate-500 text-white rounded-xl px-3 py-2 text-xs focus:border-amber-400">
+                    <div id="favLocationModalList" class="space-y-2"></div>
                 </div>
             </div>
         </div>
@@ -823,6 +858,7 @@
                 html += '<div class="flex items-center justify-between gap-2">';
                 html += '<span class="text-[10px] font-bold px-2.5 py-1 rounded-lg border ' + badgeAccent + '">Titik ' + (idx + 1) + ' • ' + (isAmbil ? 'Ambil' : 'Tujuan') + '</span>';
                 html += '<div class="flex items-center gap-1">';
+                html += '<button type="button" onclick="openFavLocationModal(' + idx + ')" title="Lokasi Favorit" class="w-7 h-7 bg-amber-500/15 hover:bg-amber-500/30 border border-amber-500/45 text-amber-400 rounded-lg text-xs font-bold flex items-center justify-center transition">★</button>';
                 if (idx > 0) {
                     html += '<button type="button" onclick="moveRoutePoint(' + idx + ', -1)" title="Geser naik" class="w-7 h-7 bg-[#1a1a1a] hover:bg-[#242424] border border-slate-500 text-gray-300 rounded-lg text-[10px] font-bold flex items-center justify-center transition">▲</button>';
                 }
@@ -1434,6 +1470,131 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
 
         // ==================== BUKU SERVIS UNIT (SUZUKI CARRY FUTURA) ====================
         var serviceBooks = {};
+        // ==================== LOKASI FAVORIT (BUKU ALAMAT) ====================
+        var savedLocations = [];
+        var activeFavPointIdx = -1;
+        function loadSavedLocations() {
+            try {
+                var raw = localStorage.getItem('tedungSavedLocations_v1');
+                if (raw) {
+                    var parsed = JSON.parse(raw);
+                    savedLocations = Array.isArray(parsed) ? parsed : [];
+                } else { savedLocations = []; }
+            } catch(e) { savedLocations = []; }
+            renderSavedLocationsSettings();
+        }
+        function saveSavedLocations() {
+            try { localStorage.setItem('tedungSavedLocations_v1', JSON.stringify(savedLocations)); } catch(e) { console.warn(e); }
+            if (typeof syncConfigToCloud === 'function') syncConfigToCloud('savedLocations', { list: savedLocations });
+            renderSavedLocationsSettings();
+        }
+        function getDisplayLocationForNota(rawAddress) {
+            var trimmed = (rawAddress || '').trim();
+            if (!trimmed) return '-';
+            var lower = trimmed.toLowerCase();
+            var match = savedLocations.find(function(loc) {
+                return loc && loc.address && String(loc.address).trim().toLowerCase() === lower;
+            });
+            return (match && match.name) ? match.name : trimmed;
+        }
+        function renderSavedLocationsSettings() {
+            var el = getEl('savedLocationsSettingsList'); if (!el) return;
+            if (!savedLocations || savedLocations.length === 0) {
+                el.innerHTML = '<p class="text-[10px] text-gray-500 text-center py-2">Belum ada lokasi favorit tersimpan.</p>';
+                return;
+            }
+            var html = '';
+            savedLocations.forEach(function(loc) {
+                html += '<div class="flex items-center justify-between gap-2 bg-[#121212] border border-slate-600/80 rounded-xl p-2.5">';
+                html += '<div class="min-w-0 flex-1"><p class="text-xs font-bold text-amber-300 truncate">⭐ ' + escHtml(loc.name) + '</p><p class="text-[10px] text-gray-400 font-mono truncate">' + escHtml(loc.address) + '</p></div>';
+                html += '<button type="button" data-loc-id="' + escHtml(loc.id) + '" onclick="removeSavedLocation(this.dataset.locId)" class="w-7 h-7 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 transition">✕</button>';
+                html += '</div>';
+            });
+            el.innerHTML = html;
+        }
+        function addSavedLocationFromSettings() {
+            var name = (getVal('newFavLocName', '') || '').trim();
+            var addr = (getVal('newFavLocAddr', '') || '').trim();
+            if (!name || !addr) { showAlert('Isi nama lokasi dan koordinat/alamat terlebih dahulu.'); return; }
+            var exists = savedLocations.find(function(l) { return String(l.address).trim().toLowerCase() === addr.toLowerCase(); });
+            if (exists) { exists.name = name; }
+            else { savedLocations.push({ id: 'loc_' + Date.now(), name: name, address: addr }); }
+            setVal('newFavLocName', ''); setVal('newFavLocAddr', '');
+            saveSavedLocations();
+            showAlert('✅ Lokasi favorit "' + name + '" tersimpan!');
+        }
+        function removeSavedLocation(locId) {
+            savedLocations = savedLocations.filter(function(l) { return String(l.id) !== String(locId); });
+            saveSavedLocations();
+            renderFavLocationModalList();
+        }
+        function openFavLocationModal(idx) {
+            activeFavPointIdx = idx;
+            var m = getEl('favLocationModal'); if (!m) return;
+            var sub = getEl('favModalSubtitle');
+            if (sub) sub.textContent = 'Untuk Titik ' + (idx + 1) + ' • Pilih atau simpan nama';
+            var pt = routePoints[idx];
+            var curAddr = (pt && pt.address ? String(pt.address).trim() : '');
+            var qBox = getEl('favQuickSaveBox'), qAddr = getEl('favQuickSaveAddr'), qName = getEl('favQuickSaveName');
+            if (qBox && qAddr && qName) {
+                var alreadySaved = curAddr && savedLocations.some(function(l) { return String(l.address).trim().toLowerCase() === curAddr.toLowerCase(); });
+                if (curAddr && !alreadySaved) {
+                    qAddr.textContent = curAddr; qName.value = ''; qBox.classList.remove('hidden');
+                } else {
+                    qBox.classList.add('hidden');
+                }
+            }
+            setVal('favSearchInput', '');
+            renderFavLocationModalList();
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeFavLocationModal() {
+            var m = getEl('favLocationModal'); if (!m) return;
+            m.classList.add('hidden'); m.classList.remove('flex');
+            activeFavPointIdx = -1;
+        }
+        function quickSaveCurrentPointLocation() {
+            if (activeFavPointIdx < 0 || !routePoints[activeFavPointIdx]) return;
+            var addr = String(routePoints[activeFavPointIdx].address || '').trim();
+            var name = (getVal('favQuickSaveName', '') || '').trim();
+            if (!name || !addr) { showAlert('Masukkan nama lokasi terlebih dahulu.'); return; }
+            savedLocations.push({ id: 'loc_' + Date.now(), name: name, address: addr });
+            saveSavedLocations();
+            var qBox = getEl('favQuickSaveBox'); if (qBox) qBox.classList.add('hidden');
+            renderFavLocationModalList();
+            showAlert('✅ Disimpan sebagai "' + name + '"!');
+        }
+        function renderFavLocationModalList() {
+            var listEl = getEl('favLocationModalList'); if (!listEl) return;
+            var q = (getVal('favSearchInput', '') || '').trim().toLowerCase();
+            var filtered = savedLocations.filter(function(l) {
+                if (!q) return true;
+                return (l.name || '').toLowerCase().indexOf(q) !== -1 || (l.address || '').toLowerCase().indexOf(q) !== -1;
+            });
+            if (filtered.length === 0) {
+                listEl.innerHTML = '<p class="text-xs text-gray-500 text-center py-4">' + (savedLocations.length === 0 ? 'Belum ada lokasi tersimpan. Tempel koordinat di titik lalu klik tombol bintang untuk menyimpannya!' : 'Tidak ada lokasi yang cocok.') + '</p>';
+                return;
+            }
+            var html = '';
+            filtered.forEach(function(loc) {
+                html += '<div class="flex items-center gap-2 bg-[#050505] border border-slate-600/80 hover:border-amber-400/60 rounded-2xl p-3 transition">';
+                html += '<button type="button" data-loc-id="' + escHtml(loc.id) + '" onclick="selectFavLocation(this.dataset.locId)" class="min-w-0 flex-1 text-left">';
+                html += '<p class="text-xs font-bold text-amber-300 truncate">⭐ ' + escHtml(loc.name) + '</p>';
+                html += '<p class="text-[10px] text-gray-400 font-mono truncate mt-0.5">' + escHtml(loc.address) + '</p>';
+                html += '</button>';
+                html += '<button type="button" data-loc-id="' + escHtml(loc.id) + '" onclick="removeSavedLocation(this.dataset.locId)" class="w-7 h-7 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 transition">✕</button>';
+                html += '</div>';
+            });
+            listEl.innerHTML = html;
+        }
+        function selectFavLocation(locId) {
+            var loc = savedLocations.find(function(l) { return String(l.id) === String(locId); });
+            if (!loc || activeFavPointIdx < 0 || !routePoints[activeFavPointIdx]) return;
+            routePoints[activeFavPointIdx].address = loc.address;
+            renderRoutePoints();
+            closeFavLocationModal();
+        }
+
         var serviceBooksLoaded = false;
         function getDefaultCarryFuturaItems(baseOdo) {
             var odo = baseOdo || 0;
@@ -2757,6 +2918,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     profit: profitData,
                     fleetUnits: fleetUnits,
                     unitExpenses: unitExpenses,
+                    savedLocations: savedLocations,
                     serviceBooks: serviceBooks,
                     garage: getGarageSettings(),
                     opParams: getOpParams(),
@@ -2812,6 +2974,13 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         unitExpenses = expUniq;
                         saveUnitExpenses();
                     }
+                    if (Array.isArray(parsed.savedLocations)) {
+                        var locMap = {};
+                        savedLocations.forEach(function(l) { if (l && l.address) locMap[String(l.address).trim().toLowerCase()] = l; });
+                        parsed.savedLocations.forEach(function(l) { if (l && l.address) locMap[String(l.address).trim().toLowerCase()] = l; });
+                        savedLocations = Object.values(locMap);
+                        saveSavedLocations();
+                    }
                     if (parsed.serviceBooks && typeof parsed.serviceBooks === 'object') {
                         Object.keys(parsed.serviceBooks).forEach(function(uid) { serviceBooks[uid] = parsed.serviceBooks[uid]; });
                         saveServiceBooks();
@@ -2829,6 +2998,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             try {
                 var m = getEl('settingsModal'); if (!m) return;
                 if (m.classList.contains('hidden')) {
+                    try { renderSavedLocationsSettings(); } catch(e) { console.error(e); }
                     try { loadGarageSettings(); } catch(e) { console.error(e); }
                     try { loadOpParams(); } catch(e) { console.error(e); }
                     try { loadEstimationParamsUI(); } catch(e) { console.error(e); }
@@ -2988,6 +3158,10 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         } else if (id === 'unitExpenses' && Array.isArray(d.list)) {
                             unitExpenses = d.list;
                             try { localStorage.setItem('tedungUnitExpenses_v1', JSON.stringify(unitExpenses)); } catch (e) {}
+                        } else if (id === 'savedLocations' && Array.isArray(d.list)) {
+                            savedLocations = d.list;
+                            try { localStorage.setItem('tedungSavedLocations_v1', JSON.stringify(savedLocations)); } catch (e) {}
+                            renderSavedLocationsSettings();
                         } else if (id === 'serviceBooks' && typeof d === 'object') {
                             serviceBooks = d; serviceBooksLoaded = true;
                             try { localStorage.setItem('tedungServiceBooks_v1', JSON.stringify(serviceBooks)); } catch (e) {}
@@ -3050,6 +3224,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 syncConfigToCloud('profit', profitData || {});
                 syncConfigToCloud('fleetUnits', { list: fleetUnits || [] });
                 syncConfigToCloud('unitExpenses', { list: unitExpenses || [] });
+                syncConfigToCloud('savedLocations', { list: savedLocations || [] });
                 syncConfigToCloud('serviceBooks', serviceBooks || {});
                 syncConfigToCloud('garage', getGarageSettings());
                 syncConfigToCloud('opParams', getOpParams());
@@ -3065,6 +3240,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         document.addEventListener('DOMContentLoaded', function() {
             try { loadHistory(); } catch(e) { console.error(e); }
             try { loadProfitData(); } catch(e) { console.error(e); }
+            try { loadSavedLocations(); } catch(e) { console.error(e); }
             try { loadServiceBooks(); } catch(e) { console.error(e); }
             try { loadFleetUnits(); } catch(e) { console.error(e); }
             try { loadUnitExpenses(); } catch(e) { console.error(e); }
@@ -3394,7 +3570,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         routeNotaHtml += '<div class="flex items-start gap-1.5 text-[10.5px] leading-snug">' +
                             '<span class="w-4 shrink-0 font-bold tabular-nums">' + (i + 1) + '.</span>' +
                             '<span class="w-[44px] shrink-0 text-center text-[8px] font-bold uppercase tracking-wide py-0.5 rounded ' + badgeCls + ' mt-[1px]">' + tagText + '</span>' +
-                            '<span class="flex-1 min-w-0 break-words">' + escHtml(pt.address) + '</span>' +
+                            '<span class="flex-1 min-w-0 break-words">' + escHtml(getDisplayLocationForNota(pt.address)) + '</span>' +
                             '</div>';
                     });
                 } else {
