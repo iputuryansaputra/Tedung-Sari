@@ -2588,41 +2588,444 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             }
             return fallback.length > 0 ? fallback : ['-'];
         }
-        function captureReceiptToCanvas(el) {
-            return new Promise(function(resolve) { setTimeout(resolve, 60); }).then(function() {
-                return html2canvas(el, {
-                    scale: 3,
-                    backgroundColor: '#ffffff',
-                    useCORS: true,
-                    logging: false,
-                    onclone: function(clonedDoc) {
-                        var clonedEl = clonedDoc.getElementById(el.id);
-                        if (!clonedEl) return;
-                        // Override Space Mono with system monospace font to avoid html2canvas baseline drop on iOS Safari
-                        var fixStyle = clonedDoc.createElement('style');
-                        fixStyle.textContent = '#' + el.id + ', #' + el.id + ' * { font-family: ui-monospace, Menlo, "SF Mono", "Courier New", monospace !important; } #' + el.id + ' img { display: inline-block; }';
-                        clonedDoc.head.appendChild(fixStyle);
-                        clonedEl.style.boxShadow = 'none';
-                        clonedEl.style.border = 'none';
-                        clonedEl.style.borderRadius = '0px';
-                        clonedEl.style.paddingTop = '20px';
-                        clonedEl.style.paddingBottom = '22px';
-                        clonedEl.querySelectorAll('.nota-badge').forEach(function(b) {
-                            b.style.display = 'inline-flex';
-                            b.style.alignItems = 'center';
-                            b.style.justifyContent = 'center';
-                            b.style.lineHeight = '1';
-                            b.style.paddingTop = '0px';
-                            b.style.paddingBottom = '0px';
-                        });
-                        clonedEl.querySelectorAll('.nota-badge-txt').forEach(function(t) {
-                            t.style.position = 'static';
-                            t.style.top = '0px';
-                            t.style.lineHeight = '1';
-                        });
-                    }
-                });
+        // ==================== PURE CANVAS 2D RECEIPT RENDERER (NO html2canvas!) ====================
+        function _cWrapText(ctx, text, maxWidth) {
+            var words = String(text || '').split(/\s+/);
+            var lines = [], cur = '';
+            for (var i = 0; i < words.length; i++) {
+                var w = words[i];
+                var test = cur ? (cur + ' ' + w) : w;
+                if (ctx.measureText(test).width > maxWidth && cur) {
+                    lines.push(cur);
+                    cur = w;
+                } else {
+                    cur = test;
+                }
+            }
+            if (cur) lines.push(cur);
+            return lines.length > 0 ? lines : [''];
+        }
+        function _cRoundRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+        function _shareCanvasPng(canvas, fileName, title, text) {
+            canvas.toBlob(function(blob) {
+                if (!blob) { showAlert('Gagal membuat gambar nota.'); return; }
+                var file = new File([blob], fileName, { type: 'image/png' });
+                if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                    navigator.share({ files: [file], title: title, text: text })
+                    .catch(function(e) { if (e.name !== 'AbortError') fallbackDownload(blob, fileName); });
+                } else {
+                    fallbackDownload(blob, fileName);
+                }
+            }, 'image/png');
+        }
+        function renderNotaPengirimanCanvas(data) {
+            var SCALE = 3, W = 380, PAD = 22, innerW = W - PAD * 2;
+            var MONO = 'ui-monospace, Menlo, "SF Mono", "Courier New", monospace';
+            var SANS = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+            var mCanvas = document.createElement('canvas');
+            mCanvas.width = W; mCanvas.height = 100;
+            var mCtx = mCanvas.getContext('2d');
+
+            var routeItems = (data.routePoints && data.routePoints.length > 0) ? data.routePoints : [];
+            var garage = getGarageSettings();
+            var bankStr = garage.bank || '-';
+
+            // Measure phase
+            var y = 32 + 18 + 13 + 15;
+            var metaRows = [
+                ['Pelanggan', String(data.name || '-'), true],
+                ['Tanggal', String(data.date || '-'), false],
+                ['Muatan', String(data.cargo || '-'), false]
+            ];
+            var metaLayouts = metaRows.map(function(r) {
+                mCtx.font = (r[2] ? '700 ' : '400 ') + '11px ' + MONO;
+                var valLines = _cWrapText(mCtx, r[1], innerW - 82);
+                var h = valLines.length * 16;
+                y += h;
+                return { label: r[0], lines: valLines, bold: r[2], h: h };
             });
+
+            y += 6 + 16 + 16;
+
+            var stopLayouts = [];
+            if (routeItems.length > 0) {
+                routeItems.forEach(function(pt, idx) {
+                    var isAmbil = pt.type === 'ambil';
+                    var addr = getDisplayLocationForNota(pt.address);
+                    mCtx.font = '400 10.5px ' + MONO;
+                    var addrLines = _cWrapText(mCtx, addr, innerW - 78);
+                    var rowH = Math.max(20, addrLines.length * 15 + 4);
+                    stopLayouts.push({ num: (idx + 1) + '.', tag: isAmbil ? 'AMBIL' : 'TUJUAN', isAmbil: isAmbil, lines: addrLines, h: rowH });
+                    y += rowH + 3;
+                });
+            } else {
+                stopLayouts.push({ num: '', tag: '', isAmbil: true, lines: ['-'], h: 18 });
+                y += 18;
+            }
+
+            y += 4 + 14;
+
+            var feeRows = [{ label: 'Pickup + Sopir', val: formatRupiah(data.pickupSopirCost || 0), color: '#111827', bold: false }];
+            if ((data.helperCost || 0) > 0) feeRows.push({ label: 'Helper', val: formatRupiah(data.helperCost), color: '#111827', bold: false });
+            if (Array.isArray(data.customCostItems)) {
+                data.customCostItems.forEach(function(cc) {
+                    var amt = parseFloat(cc.amount) || 0;
+                    if (amt > 0) feeRows.push({ label: cc.name || 'Biaya Lain', val: formatRupiah(amt), color: '#111827', bold: false });
+                });
+            }
+            if ((data.discount || 0) > 0) feeRows.push({ label: 'Diskon', val: '-' + formatRupiah(data.discount), color: '#dc2626', bold: true });
+            y += feeRows.length * 17 - 4 + 16 + 18;
+
+            var boxH = 58;
+            y += boxH + 22 + 24;
+
+            var totalH = Math.ceil(y);
+            var canvas = document.createElement('canvas');
+            canvas.width = W * SCALE;
+            canvas.height = totalH * SCALE;
+            var ctx = canvas.getContext('2d');
+            ctx.scale(SCALE, SCALE);
+            ctx.textBaseline = 'middle';
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, totalH);
+
+            // Header
+            y = 32;
+            ctx.fillStyle = '#000000';
+            ctx.textAlign = 'center';
+            ctx.font = '800 15px ' + SANS;
+            ctx.fillText('TEDUNG SARI PICKUP', W / 2, y);
+            y += 18;
+            ctx.font = '700 10.5px ' + SANS;
+            ctx.fillStyle = '#111827';
+            ctx.fillText('NOTA PENGIRIMAN', W / 2, y);
+            y += 13;
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+
+            // Metadata
+            y += 15;
+            ctx.textAlign = 'left';
+            metaLayouts.forEach(function(m) {
+                ctx.fillStyle = '#111827';
+                ctx.font = '400 11px ' + MONO;
+                ctx.fillText(m.label, PAD, y);
+                ctx.fillText(':', PAD + 68, y);
+                ctx.font = (m.bold ? '700 ' : '400 ') + '11px ' + MONO;
+                m.lines.forEach(function(line, li) {
+                    ctx.fillText(line, PAD + 80, y + li * 16);
+                });
+                y += m.h;
+            });
+
+            // Dashed divider
+            y += 6;
+            ctx.save();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = '#d1d5db';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+            ctx.restore();
+
+            // Route heading
+            y += 16;
+            ctx.fillStyle = '#000000';
+            ctx.font = '700 9.5px ' + SANS;
+            ctx.fillText('RUTE PENGIRIMAN', PAD, y);
+            y += 16;
+
+            // Route rows
+            stopLayouts.forEach(function(st) {
+                var rowCenterY = y + 2;
+                ctx.fillStyle = '#000000';
+                ctx.textAlign = 'left';
+                ctx.font = '700 10.5px ' + MONO;
+                if (st.num) ctx.fillText(st.num, PAD, rowCenterY);
+
+                if (st.tag) {
+                    var bx = PAD + 22, bw = 48, bh = 16, by = rowCenterY - bh / 2;
+                    ctx.fillStyle = st.isAmbil ? '#e5e7eb' : '#d1fae5';
+                    _cRoundRect(ctx, bx, by, bw, bh, 4);
+                    ctx.fill();
+                    ctx.fillStyle = st.isAmbil ? '#1f2937' : '#065f46';
+                    ctx.font = '700 8px ' + SANS;
+                    ctx.textAlign = 'center';
+                    ctx.fillText(st.tag, bx + bw / 2, rowCenterY + 0.3);
+                }
+
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#111827';
+                ctx.font = '400 10.5px ' + MONO;
+                st.lines.forEach(function(line, li) {
+                    ctx.fillText(line, PAD + 78, rowCenterY + li * 15);
+                });
+                y += st.h + 3;
+            });
+
+            // Dashed divider
+            y += 4;
+            ctx.save();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = '#d1d5db';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+            ctx.restore();
+
+            // Fee rows
+            y += 14;
+            feeRows.forEach(function(fr) {
+                ctx.fillStyle = fr.color;
+                ctx.font = (fr.bold ? '700 ' : '400 ') + '11px ' + MONO;
+                ctx.textAlign = 'left';
+                ctx.fillText(fr.label, PAD, y);
+                ctx.textAlign = 'right';
+                ctx.fillText(fr.val, W - PAD, y);
+                y += 17;
+            });
+
+            // Solid divider + TOTAL BAYAR
+            y -= 4;
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+            y += 16;
+            ctx.fillStyle = '#000000';
+            ctx.font = '700 12.5px ' + MONO;
+            ctx.textAlign = 'left';
+            ctx.fillText('TOTAL BAYAR', PAD, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(formatRupiah(data.finalCost || 0), W - PAD, y);
+
+            // Transfer box
+            y += 18;
+            ctx.fillStyle = '#f3f4f6';
+            _cRoundRect(ctx, PAD, y, innerW, boxH, 8);
+            ctx.fill();
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#111827';
+            ctx.font = '700 9.5px ' + SANS;
+            ctx.fillText('Pembayaran Transfer', PAD + 12, y + 15);
+            ctx.font = '400 10px ' + MONO;
+            ctx.fillText('BRI', PAD + 12, y + 32);
+            ctx.fillText(':', PAD + 44, y + 32);
+            ctx.font = '700 10px ' + MONO;
+            ctx.fillText(bankStr, PAD + 56, y + 32);
+            ctx.font = '400 10px ' + MONO;
+            ctx.fillText('a/n', PAD + 12, y + 47);
+            ctx.fillText(':', PAD + 44, y + 47);
+            ctx.fillText('I Putu Rian Saputra', PAD + 56, y + 47);
+
+            // Footer
+            y += boxH + 22;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#111827';
+            ctx.font = 'italic 700 9.5px ' + SANS;
+            ctx.fillText('Matur Suksma / Terima Kasih', W / 2, y);
+
+            return canvas;
+        }
+        function renderNotaBonCanvas(customerName, items, total) {
+            var SCALE = 3, W = 380, PAD = 22, innerW = W - PAD * 2;
+            var MONO = 'ui-monospace, Menlo, "SF Mono", "Courier New", monospace';
+            var SANS = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+            var mCanvas = document.createElement('canvas');
+            mCanvas.width = W; mCanvas.height = 100;
+            var mCtx = mCanvas.getContext('2d');
+            var garage = getGarageSettings();
+            var bankStr = garage.bank || '-';
+
+            // Measure phase
+            var y = 32 + 18 + 13 + 15;
+            mCtx.font = '700 11px ' + MONO;
+            var custLines = _cWrapText(mCtx, String(customerName || '-'), innerW - 82);
+            var custH = custLines.length * 16;
+            y += custH + 16 + 6 + 16 + 16;
+
+            var orderLayouts = items.map(function(item, idx) {
+                var badge = getShortBonDateBadge(item);
+                var stopsStr = getOrderedBonStops(item).join(' → ');
+                mCtx.font = '400 10px ' + MONO;
+                var stopLines = _cWrapText(mCtx, stopsStr, innerW - 14);
+                var hasDivider = idx < items.length - 1;
+                y += 18 + stopLines.length * 14.5 + (hasDivider ? 16 : 6);
+                return { badge: badge, price: formatRupiah(item.finalCost || 0), stopLines: stopLines, hasDivider: hasDivider };
+            });
+
+            var boxH = 58;
+            y += 16 + 18 + boxH + 18 + 14 + 24;
+
+            var totalH = Math.ceil(y);
+            var canvas = document.createElement('canvas');
+            canvas.width = W * SCALE;
+            canvas.height = totalH * SCALE;
+            var ctx = canvas.getContext('2d');
+            ctx.scale(SCALE, SCALE);
+            ctx.textBaseline = 'middle';
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, W, totalH);
+
+            // Header
+            y = 32;
+            ctx.fillStyle = '#000000';
+            ctx.textAlign = 'center';
+            ctx.font = '800 15px ' + SANS;
+            ctx.fillText('TEDUNG SARI PICKUP', W / 2, y);
+            y += 18;
+            ctx.font = '700 10.5px ' + SANS;
+            ctx.fillStyle = '#111827';
+            ctx.fillText('NOTA BON', W / 2, y);
+            y += 13;
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+
+            // Metadata
+            y += 15;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#111827';
+            ctx.font = '400 11px ' + MONO;
+            ctx.fillText('Pelanggan', PAD, y);
+            ctx.fillText(':', PAD + 68, y);
+            ctx.font = '700 11px ' + MONO;
+            custLines.forEach(function(line, li) { ctx.fillText(line, PAD + 80, y + li * 16); });
+            y += custH;
+            ctx.font = '400 11px ' + MONO;
+            ctx.fillText('Tagihan', PAD, y);
+            ctx.fillText(':', PAD + 68, y);
+            ctx.fillText(items.length + ' Order Belum Lunas', PAD + 80, y);
+            y += 16;
+
+            // Dashed divider
+            y += 6;
+            ctx.save();
+            ctx.setLineDash([3, 3]);
+            ctx.strokeStyle = '#d1d5db';
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+            ctx.restore();
+
+            // Heading
+            y += 16;
+            ctx.fillStyle = '#000000';
+            ctx.font = '700 9.5px ' + SANS;
+            ctx.fillText('RINCIAN TAGIHAN', PAD, y);
+            y += 16;
+
+            // Order blocks
+            orderLayouts.forEach(function(ol) {
+                var bw = 66, bh = 18, by = y - bh / 2;
+                ctx.fillStyle = '#e5e7eb';
+                _cRoundRect(ctx, PAD, by, bw, bh, 4);
+                ctx.fill();
+                ctx.fillStyle = '#1f2937';
+                ctx.font = '700 9px ' + MONO;
+                ctx.textAlign = 'center';
+                ctx.fillText(ol.badge, PAD + bw / 2, y + 0.3);
+
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#000000';
+                ctx.font = '700 11px ' + MONO;
+                ctx.fillText(ol.price, W - PAD, y);
+
+                y += 18;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#374151';
+                ctx.font = '400 10px ' + MONO;
+                ol.stopLines.forEach(function(line, li) {
+                    ctx.fillText(line, PAD + 14, y + li * 14.5);
+                });
+                y += ol.stopLines.length * 14.5;
+
+                if (ol.hasDivider) {
+                    y += 4;
+                    ctx.save();
+                    ctx.setLineDash([3, 3]);
+                    ctx.strokeStyle = '#d1d5db';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+                    ctx.restore();
+                    y += 12;
+                } else {
+                    y += 6;
+                }
+            });
+
+            // Solid divider + TOTAL TAGIHAN
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.stroke();
+            y += 16;
+            ctx.fillStyle = '#000000';
+            ctx.font = '700 12.5px ' + MONO;
+            ctx.textAlign = 'left';
+            ctx.fillText('TOTAL TAGIHAN', PAD, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(formatRupiah(total || 0), W - PAD, y);
+
+            // Transfer box
+            y += 18;
+            ctx.fillStyle = '#f3f4f6';
+            _cRoundRect(ctx, PAD, y, innerW, boxH, 8);
+            ctx.fill();
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#111827';
+            ctx.font = '700 9.5px ' + SANS;
+            ctx.fillText('Pembayaran Transfer', PAD + 12, y + 15);
+            ctx.font = '400 10px ' + MONO;
+            ctx.fillText('BRI', PAD + 12, y + 32);
+            ctx.fillText(':', PAD + 44, y + 32);
+            ctx.font = '700 10px ' + MONO;
+            ctx.fillText(bankStr, PAD + 56, y + 32);
+            ctx.font = '400 10px ' + MONO;
+            ctx.fillText('a/n', PAD + 12, y + 47);
+            ctx.fillText(':', PAD + 44, y + 47);
+            ctx.fillText('I Putu Rian Saputra', PAD + 56, y + 47);
+
+            // Footer
+            y += boxH + 18;
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#374151';
+            ctx.font = 'italic 400 9px ' + SANS;
+            ctx.fillText('Mohon selesaikan pembayaran untuk pengiriman Anda.', W / 2, y);
+            y += 14;
+            ctx.fillStyle = '#000000';
+            ctx.font = 'italic 700 9.5px ' + SANS;
+            ctx.fillText('Matur Suksma / Terima Kasih', W / 2, y);
+
+            return canvas;
+        }
+        function _getBonItemsForCustomer(customerName) {
+            var key = (customerName || '').toLowerCase().trim();
+            var items = [], total = 0;
+            Object.keys(profitData).forEach(function(id) {
+                if (profitData[id].isDeal && profitData[id].isPaid === false) {
+                    var item = chatHistoryData.find(function(h) { return String(h.id) === String(id); });
+                    if (item && (item.name || 'Tanpa Nama').toLowerCase().trim() === key) {
+                        items.push(item); total += (item.finalCost || 0);
+                    }
+                }
+            });
+            items.sort(function(a, b) {
+                var da = parseNoteDate(a.formData && a.formData.custDate, a.id) || new Date(a.id);
+                var db = parseNoteDate(b.formData && b.formData.custDate, b.id) || new Date(b.id);
+                return da.getTime() - db.getTime() || (a.id - b.id);
+            });
+            return { items: items, total: total };
         }
 
         function shareWaTagih(customerName) {
@@ -2723,18 +3126,14 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         function printBonNota() { printThermalElement('bonNotaContent'); }
 
         function downloadBonNota() {
-            if (typeof html2canvas === 'undefined') { showAlert("Fitur unduh memuat..."); return; }
-            var el = getEl('bonNotaContent'); if (!el) return;
-            captureReceiptToCanvas(el).then(function(canvas) {
+            try {
+                if (!currentBonCustomer) { showAlert('Data Nota BON tidak ditemukan.'); return; }
+                var res = _getBonItemsForCustomer(currentBonCustomer);
+                if (res.items.length === 0) { showAlert('Tidak ada nota belum lunas untuk ' + currentBonCustomer); return; }
+                var canvas = renderNotaBonCanvas(currentBonCustomer, res.items, res.total);
                 var fileName = 'NotaBON_' + (currentBonCustomer || 'Customer').replace(/\s+/g, '_') + '.png';
-                canvas.toBlob(function(blob) {
-                    var file = new File([blob], fileName, { type: 'image/png' });
-                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                        navigator.share({ files: [file], title: 'Nota BON', text: 'Berikut Nota BON Anda.' })
-                        .catch(function(error) { if (error.name !== 'AbortError') fallbackDownload(blob, fileName); });
-                    } else fallbackDownload(blob, fileName);
-                }, 'image/png');
-            }).catch(function(err) { showAlert('Gagal proses gambar: ' + err.message); });
+                _shareCanvasPng(canvas, fileName, 'Nota BON', 'Berikut Nota BON Anda.');
+            } catch(err) { console.error('downloadBonNota:', err); showAlert('Gagal memproses gambar: ' + err.message); }
         }
 
         function fallbackDownload(blob, fN) {
@@ -4162,30 +4561,25 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         }
 
         function downloadNota() {
-            if (typeof html2canvas === 'undefined') { showAlert("Fitur unduh memuat..."); return; }
-            var el = getEl('notaContainer'); if (!el) return;
-            var btn = document.querySelector('button[onclick="downloadNota()"]');
-            var origTxt = btn ? btn.innerHTML : '';
-            if (btn) btn.innerHTML = 'Memproses...';
-            var oS = el.style.boxShadow, oB = el.style.border, oR = el.style.borderRadius;
-            el.style.boxShadow = 'none'; el.style.border = 'none'; el.style.borderRadius = '0';
-            setTimeout(function() {
-                captureReceiptToCanvas(el).then(function(canvas) {
-                    el.style.boxShadow = oS; el.style.border = oB; el.style.borderRadius = oR;
-                    if (btn) btn.innerHTML = origTxt;
-                    canvas.toBlob(function(blob) {
-                        var fN = 'Nota_' + ((getVal('custName','') || 'Pelanggan').trim()).replace(/\s+/g, '_') + '.png';
-                        var file = new File([blob], fN, { type: 'image/png' });
-                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                            navigator.share({ files: [file], title: 'Nota', text: 'Berikut Nota Anda.' }).catch(function(e) { if (e.name !== 'AbortError') fallbackDownload(blob, fN); });
-                        } else fallbackDownload(blob, fN);
-                    }, 'image/png');
-                }).catch(function(err) {
-                    el.style.boxShadow = oS; el.style.border = oB; el.style.borderRadius = oR;
-                    if (btn) btn.innerHTML = origTxt;
-                    showAlert('Gagal proses: ' + err.message);
+            try {
+                var d = calculatedData;
+                if (!d || typeof d.dispJarak === 'undefined') { showAlert('Data nota belum siap.'); return; }
+                var baseCost = selectedMethod === 'jarak' ? d.dispJarak : d.dispWaktu;
+                var discount = d.discount || 0;
+                var finalCost = Math.max(0, baseCost - discount);
+                if (d.roundTo > 0) finalCost = Math.ceil(finalCost / d.roundTo) * d.roundTo;
+                var helperCost = d.helperCost || 0, customCostTotal = d.customCostTotal || 0;
+                var pickupSopirCost = Math.max(0, baseCost - helperCost - customCostTotal);
+                var canvas = renderNotaPengirimanCanvas({
+                    name: d.name, date: d.date, cargo: d.cargo,
+                    routePoints: d.routePoints || [],
+                    pickupSopirCost: pickupSopirCost, helperCost: helperCost,
+                    customCostItems: d.customCostItems || [],
+                    discount: discount, finalCost: finalCost
                 });
-            }, 100);
+                var fN = 'Nota_' + ((getVal('custName','') || 'Pelanggan').trim()).replace(/\s+/g, '_') + '.png';
+                _shareCanvasPng(canvas, fN, 'Nota', 'Berikut Nota Anda.');
+            } catch(err) { console.error('downloadNota:', err); showAlert('Gagal memproses gambar: ' + err.message); }
         }
 
         function zoomNota() {
@@ -4261,27 +4655,30 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         }
 
         function downloadHistoryNota() {
-            if (typeof html2canvas === 'undefined') { showAlert("Fitur unduh memuat..."); return; }
-            var el = getEl('historyNotaContent'); if (!el) return;
-            var item = getViewedHistory();
-            var safeName = ((item && item.name) || 'Pelanggan').replace(/\s+/g, '_');
-            var fileName = 'Nota_' + safeName + '.png';
-            var oS = el.style.boxShadow, oB = el.style.border;
-            el.style.boxShadow = 'none'; el.style.border = 'none';
-            setTimeout(function() {
-                captureReceiptToCanvas(el).then(function(canvas) {
-                    el.style.boxShadow = oS; el.style.border = oB;
-                    canvas.toBlob(function(blob) {
-                        var file = new File([blob], fileName, { type: 'image/png' });
-                        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-                            navigator.share({ files: [file], title: 'Nota', text: 'Berikut Nota Anda.' }).catch(function(e) { if (e.name !== 'AbortError') fallbackDownload(blob, fileName); });
-                        } else fallbackDownload(blob, fileName);
-                    }, 'image/png');
-                }).catch(function(err) {
-                    el.style.boxShadow = oS; el.style.border = oB;
-                    showAlert('Gagal proses: ' + err.message);
+            try {
+                var item = getViewedHistory();
+                if (!item) { showAlert('Data nota tidak ditemukan.'); return; }
+                var pts = (item.formData && Array.isArray(item.formData.routePoints))
+                    ? item.formData.routePoints.filter(function(p) { return p && p.address && String(p.address).trim(); })
+                    : (Array.isArray(item.routePoints) ? item.routePoints : []);
+                var customItems = (item.formData && Array.isArray(item.formData.customCosts)) ? item.formData.customCosts : [];
+                var helperCost = item.helperCost || 0, discount = item.discount || 0, finalCost = item.finalCost || 0;
+                var pickupSopirCost = (typeof item.pickupSopirCost === 'number')
+                    ? item.pickupSopirCost
+                    : Math.max(0, finalCost + discount - helperCost - (item.customCostTotal || 0));
+                var dateStr = (item.formData && item.formData.custDate) ? item.formData.custDate : (item.date || '-');
+                var cargo = (item.formData && item.formData.custCargo) ? item.formData.custCargo : '-';
+                var canvas = renderNotaPengirimanCanvas({
+                    name: item.name || '-', date: dateStr, cargo: cargo,
+                    routePoints: pts,
+                    pickupSopirCost: pickupSopirCost, helperCost: helperCost,
+                    customCostItems: customItems,
+                    discount: discount, finalCost: finalCost
                 });
-            }, 100);
+                var safeName = ((item.name) || 'Pelanggan').replace(/\s+/g, '_');
+                var fileName = 'Nota_' + safeName + '.png';
+                _shareCanvasPng(canvas, fileName, 'Nota', 'Berikut Nota Anda.');
+            } catch(err) { console.error('downloadHistoryNota:', err); showAlert('Gagal memproses gambar: ' + err.message); }
         }
 
         function zoomHistoryNota() {
