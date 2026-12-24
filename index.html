@@ -110,107 +110,150 @@
                     <h3 class="text-base font-bold text-white">⚙️ Pengaturan & Panduan</h3>
                     <button type="button" onclick="toggleSettings()" class="text-gray-500 hover:text-white text-2xl leading-none">&times;</button>
                 </div>
-                <div class="p-4 overflow-y-auto space-y-5">
-                    <div class="bg-[#050505] p-4 rounded-2xl border border-slate-600/80 space-y-3">
-                        <h4 class="text-xs font-bold text-blue-400 uppercase tracking-wider">📍 Info Garasi & Pembayaran</h4>
-                        <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Alamat Garasi</label><input type="text" id="garageAddressInput" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-blue-500 transition-all"></div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Telp / WA</label><input type="text" id="garagePhoneInput" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-blue-500"></div>
-                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1">No. Rekening (BRI)</label><input type="text" id="garageBankInput" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-blue-500"></div>
-                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Latitude</label><input type="number" step="any" id="garageLatInput" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-blue-500"></div>
-                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Longitude</label><input type="number" step="any" id="garageLonInput" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-blue-500"></div>
+                <div class="p-4 overflow-y-auto space-y-2.5">
+                    <!-- 1. Info Garasi & Pembayaran -->
+                    <div class="bg-[#050505] rounded-2xl border border-slate-600/80 overflow-hidden">
+                        <button type="button" onclick="toggleSettingsSection('secGarage')" class="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02] transition">
+                            <h4 class="text-xs font-bold text-blue-400 uppercase tracking-wider">📍 Info Garasi & Pembayaran</h4>
+                            <span id="chev-secGarage" class="text-gray-400 text-xs transition-transform duration-200">▼</span>
+                        </button>
+                        <div id="secGarage" class="hidden px-4 pb-4 pt-1 space-y-3 border-t border-slate-800/80">
+                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Alamat Garasi</label><input type="text" id="garageAddressInput" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-blue-500 transition-all"></div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Telp / WA</label><input type="text" id="garagePhoneInput" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-blue-500"></div>
+                                <div><label class="block text-[10px] font-bold text-gray-500 mb-1">No. Rekening (BRI)</label><input type="text" id="garageBankInput" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-blue-500"></div>
+                                <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Latitude</label><input type="number" step="any" id="garageLatInput" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-blue-500"></div>
+                                <div><label class="block text-[10px] font-bold text-gray-500 mb-1">Longitude</label><input type="number" step="any" id="garageLonInput" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-blue-500"></div>
+                            </div>
+                            <button type="button" onclick="saveGarageSettings()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">Simpan Info</button>
                         </div>
-                        <button type="button" onclick="saveGarageSettings()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">Simpan Info</button>
                     </div>
 
-                    <div class="bg-[#050505] p-4 rounded-2xl border border-slate-600/80 space-y-3">
-                        <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">🚛 Daftar Unit Mobil</h4>
-                        <div id="fleetUnitsList" class="space-y-2"></div>
-                        <div class="grid grid-cols-2 gap-2 pt-1">
-                            <input type="text" id="newUnitNameInput" placeholder="Nama (mis: Pickup 2)" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-indigo-500">
-                            <input type="text" id="newUnitPlateInput" placeholder="Plat (opsional)" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-indigo-500">
+                    <!-- 2. Daftar Unit Mobil -->
+                    <div class="bg-[#050505] rounded-2xl border border-slate-600/80 overflow-hidden">
+                        <button type="button" onclick="toggleSettingsSection('secFleet')" class="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02] transition">
+                            <h4 class="text-xs font-bold text-indigo-400 uppercase tracking-wider">🚛 Daftar Unit Mobil</h4>
+                            <span id="chev-secFleet" class="text-gray-400 text-xs transition-transform duration-200">▼</span>
+                        </button>
+                        <div id="secFleet" class="hidden px-4 pb-4 pt-2 space-y-3 border-t border-slate-800/80">
+                            <div id="fleetUnitsList" class="space-y-2"></div>
+                            <div class="grid grid-cols-2 gap-2 pt-1">
+                                <input type="text" id="newUnitNameInput" placeholder="Nama (mis: Pickup 2)" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-indigo-500">
+                                <input type="text" id="newUnitPlateInput" placeholder="Plat (opsional)" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-indigo-500">
+                            </div>
+                            <button type="button" onclick="addFleetUnit()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">➕ Tambah Unit Mobil</button>
                         </div>
-                        <button type="button" onclick="addFleetUnit()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">➕ Tambah Unit Mobil</button>
                     </div>
 
-                    <div class="bg-[#050505] p-4 rounded-2xl border border-amber-500/40 flex items-center justify-between gap-3">
+                    <!-- 3. Buku Alamat (compact 1-row button) -->
+                    <div class="bg-[#050505] px-4 py-3 rounded-2xl border border-amber-500/40 flex items-center justify-between gap-3">
                         <div class="min-w-0 flex-1">
                             <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">⭐ Buku Alamat</h4>
-                            <p id="savedLocationsCountLabel" class="text-[11px] text-gray-400 mt-0.5">0 lokasi favorit tersimpan</p>
+                            <p id="savedLocationsCountLabel" class="text-[10px] text-gray-400 mt-0.5">0 lokasi favorit tersimpan</p>
                         </div>
-                        <button type="button" onclick="openManageFavLocationsModal()" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-lg">Kelola</button>
+                        <button type="button" onclick="openManageFavLocationsModal()" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2 rounded-xl text-xs transition shadow-lg">Kelola</button>
                     </div>
 
-                    <div class="bg-[#050505] p-4 rounded-2xl border border-slate-600/80 space-y-3">
-                        <h4 class="text-xs font-bold text-orange-400 uppercase tracking-wider">💰 Biaya Operasional (Profit)</h4>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">BBM (km/L)</label><input type="number" step="any" id="opBbmKmL" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-orange-500"></div>
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Bensin/L (Rp)</label><input type="number" step="any" id="opHargaBbm" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-orange-500"></div>
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Servis (Rp/km)</label><input type="number" step="any" id="opServisPerKm" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-orange-500"></div>
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Sopir (%)</label><input type="number" step="any" id="opSopirPercent" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-orange-500"></div>
-                            <div class="col-span-2"><label class="block text-[9px] font-bold text-gray-500 mb-1">Tol/Parkir/Retribusi (Rp)</label><input type="number" step="any" id="opTolParkir" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-orange-500"></div>
+                    <!-- 4. Biaya Operasional (Profit) -->
+                    <div class="bg-[#050505] rounded-2xl border border-slate-600/80 overflow-hidden">
+                        <button type="button" onclick="toggleSettingsSection('secOpParams')" class="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02] transition">
+                            <h4 class="text-xs font-bold text-orange-400 uppercase tracking-wider">💰 Biaya Operasional (Profit)</h4>
+                            <span id="chev-secOpParams" class="text-gray-400 text-xs transition-transform duration-200">▼</span>
+                        </button>
+                        <div id="secOpParams" class="hidden px-4 pb-4 pt-2 space-y-3 border-t border-slate-800/80">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">BBM (km/L)</label><input type="number" step="any" id="opBbmKmL" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-orange-500"></div>
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Bensin/L (Rp)</label><input type="number" step="any" id="opHargaBbm" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-orange-500"></div>
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Servis (Rp/km)</label><input type="number" step="any" id="opServisPerKm" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-orange-500"></div>
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Sopir (%)</label><input type="number" step="any" id="opSopirPercent" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-orange-500"></div>
+                                <div class="col-span-2"><label class="block text-[9px] font-bold text-gray-500 mb-1">Tol/Parkir/Retribusi (Rp)</label><input type="number" step="any" id="opTolParkir" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-orange-500"></div>
+                            </div>
+                            <button type="button" onclick="saveOpParams()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg mt-2">Simpan Biaya</button>
                         </div>
-                        <button type="button" onclick="saveOpParams()" class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg mt-2">Simpan Biaya</button>
                     </div>
 
-                    <div class="bg-[#050505] p-4 rounded-2xl border border-slate-600/80 space-y-3">
-                        <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">💵 Parameter Tarif Estimasi</h4>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Batas Km Flat</label><input type="number" step="any" id="estFlatThresholdKm" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Harga Flat (Rp)</label><input type="number" step="any" id="estFlatPrice" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Bak Kosong (Rp/km)</label><input type="number" step="any" id="estRatePerKmEmpty" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Isi Muatan (Rp/km)</label><input type="number" step="any" id="estRatePerKmLoaded" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">1 Tujuan (Rp/jam)</label><input type="number" step="any" id="estRatePerHourSingle" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Banyak Tujuan (Rp/jam)</label><input type="number" step="any" id="estRatePerHourMulti" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
-                            <div class="col-span-2"><label class="block text-[9px] font-bold text-gray-500 mb-1">Bongkar Muat (Jam)</label><input type="number" step="0.5" id="estLoadingHours" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
-                        </div>
-                        <div class="pt-2">
-                            <label class="block text-[10px] font-bold text-emerald-300 mb-1.5">🎁 Diskon Jarak Jauh (Tier)</label>
-                            <div class="space-y-1.5">
-                                <div class="grid grid-cols-2 gap-2"><input type="number" placeholder="Min km (Tier 1)" id="estTier1Km" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"><input type="number" placeholder="Diskon Rp" id="estTier1Disc" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
-                                <div class="grid grid-cols-2 gap-2"><input type="number" placeholder="Min km (Tier 2)" id="estTier2Km" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"><input type="number" placeholder="Diskon Rp" id="estTier2Disc" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
-                                <div class="grid grid-cols-2 gap-2"><input type="number" placeholder="Min km (Tier 3)" id="estTier3Km" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"><input type="number" placeholder="Diskon Rp" id="estTier3Disc" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
+                    <!-- 5. Parameter Tarif Estimasi -->
+                    <div class="bg-[#050505] rounded-2xl border border-slate-600/80 overflow-hidden">
+                        <button type="button" onclick="toggleSettingsSection('secEstParams')" class="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02] transition">
+                            <h4 class="text-xs font-bold text-emerald-400 uppercase tracking-wider">💵 Parameter Tarif Estimasi</h4>
+                            <span id="chev-secEstParams" class="text-gray-400 text-xs transition-transform duration-200">▼</span>
+                        </button>
+                        <div id="secEstParams" class="hidden px-4 pb-4 pt-2 space-y-3 border-t border-slate-800/80">
+                            <div class="grid grid-cols-2 gap-2">
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Batas Km Flat</label><input type="number" step="any" id="estFlatThresholdKm" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Harga Flat (Rp)</label><input type="number" step="any" id="estFlatPrice" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Bak Kosong (Rp/km)</label><input type="number" step="any" id="estRatePerKmEmpty" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Isi Muatan (Rp/km)</label><input type="number" step="any" id="estRatePerKmLoaded" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">1 Tujuan (Rp/jam)</label><input type="number" step="any" id="estRatePerHourSingle" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Banyak Tujuan (Rp/jam)</label><input type="number" step="any" id="estRatePerHourMulti" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
+                                <div class="col-span-2"><label class="block text-[9px] font-bold text-gray-500 mb-1">Bongkar Muat (Jam)</label><input type="number" step="0.5" id="estLoadingHours" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
+                            </div>
+                            <div class="pt-2">
+                                <label class="block text-[10px] font-bold text-emerald-300 mb-1.5">🎁 Diskon Jarak Jauh (Tier)</label>
+                                <div class="space-y-1.5">
+                                    <div class="grid grid-cols-2 gap-2"><input type="number" placeholder="Min km (Tier 1)" id="estTier1Km" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"><input type="number" placeholder="Diskon Rp" id="estTier1Disc" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
+                                    <div class="grid grid-cols-2 gap-2"><input type="number" placeholder="Min km (Tier 2)" id="estTier2Km" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"><input type="number" placeholder="Diskon Rp" id="estTier2Disc" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
+                                    <div class="grid grid-cols-2 gap-2"><input type="number" placeholder="Min km (Tier 3)" id="estTier3Km" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"><input type="number" placeholder="Diskon Rp" id="estTier3Disc" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-3 gap-1.5 pt-1">
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Macet (Rp)</label><input type="number" id="estTrafficCost" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Berat (Rp)</label><input type="number" id="estHeavyCost" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
+                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Terjal (Rp)</label><input type="number" id="estSteepCost" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                <button type="button" onclick="resetEstimationParams()" class="bg-[#1a1a1a] hover:bg-[#242424] border border-slate-500 text-gray-300 font-bold py-2.5 rounded-xl text-xs transition">🔄 Reset</button>
+                                <button type="button" onclick="saveEstimationParams()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">💾 Simpan Tarif</button>
                             </div>
                         </div>
-                        <div class="grid grid-cols-3 gap-1.5 pt-1">
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Macet (Rp)</label><input type="number" id="estTrafficCost" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Berat (Rp)</label><input type="number" id="estHeavyCost" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
-                            <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Terjal (Rp)</label><input type="number" id="estSteepCost" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2 mt-2">
-                            <button type="button" onclick="resetEstimationParams()" class="bg-[#1a1a1a] hover:bg-[#242424] border border-slate-500 text-gray-300 font-bold py-2.5 rounded-xl text-xs transition">🔄 Reset</button>
-                            <button type="button" onclick="saveEstimationParams()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">💾 Simpan Tarif</button>
+                    </div>
+
+                    <!-- 6. Akun & Sinkronisasi Cloud -->
+                    <div class="bg-[#050505] rounded-2xl border border-sky-500/50 overflow-hidden">
+                        <button type="button" onclick="toggleSettingsSection('secCloud')" class="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02] transition">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <h4 class="text-xs font-bold text-sky-400 uppercase tracking-wider truncate">☁️ Akun & Cloud</h4>
+                                <span id="cloudSyncBadge" class="shrink-0 text-[9px] font-bold px-2 py-0.5 rounded-full bg-gray-800 text-gray-300 border border-slate-600">Menunggu</span>
+                            </div>
+                            <span id="chev-secCloud" class="text-gray-400 text-xs transition-transform duration-200 shrink-0">▼</span>
+                        </button>
+                        <div id="secCloud" class="hidden px-4 pb-4 pt-2 space-y-3 border-t border-slate-800/80">
+                            <p id="cloudUserEmail" class="text-[11px] text-gray-300 truncate">-</p>
+                            <div class="grid grid-cols-1 gap-2">
+                                <button type="button" onclick="migrateLocalToCloud(true)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">☁️ Unggah Data HP ke Cloud</button>
+                                <button type="button" onclick="signOutFirebase()" class="w-full bg-red-900/25 hover:bg-red-900/45 border border-red-500/40 text-red-300 font-bold py-2 rounded-xl text-xs transition">🚪 Keluar Akun (Logout)</button>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="bg-[#050505] p-4 rounded-2xl border border-sky-500/50 space-y-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <h4 class="text-xs font-bold text-sky-400 uppercase tracking-wider">☁️ Akun & Sinkronisasi Cloud</h4>
-                            <span id="cloudSyncBadge" class="text-[9px] font-bold px-2 py-0.5 rounded-full bg-gray-800 text-gray-300 border border-slate-600">Menunggu</span>
-                        </div>
-                        <p id="cloudUserEmail" class="text-[11px] text-gray-300 truncate">-</p>
-                        <div class="grid grid-cols-1 gap-2">
-                            <button type="button" onclick="migrateLocalToCloud(true)" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">☁️ Unggah Data HP ke Cloud</button>
-                            <button type="button" onclick="signOutFirebase()" class="w-full bg-red-900/25 hover:bg-red-900/45 border border-red-500/40 text-red-300 font-bold py-2 rounded-xl text-xs transition">🚪 Keluar Akun (Logout)</button>
-                        </div>
-                    </div>
-
-                    <div class="bg-[#050505] p-4 rounded-2xl border border-slate-600/80 space-y-3">
-                        <h4 class="text-xs font-bold text-cyan-400 uppercase tracking-wider">💾 Backup & Pulihkan Data</h4>
-                        <p class="text-[10px] text-gray-400 leading-relaxed">Simpan seluruh pengaturan (garasi, unit mobil, biaya operasional, tarif) serta data riwayat & kas ke penyimpanan HP dalam bentuk file.</p>
-                        <div class="grid grid-cols-2 gap-2">
-                            <button type="button" onclick="exportData()" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">⬇️ Backup Data</button>
-                            <label class="bg-[#1a1a1a] hover:bg-[#242424] border border-slate-500 text-gray-200 font-bold py-2.5 rounded-xl text-xs transition text-center cursor-pointer flex items-center justify-center">
-                                ⬆️ Pulihkan
-                                <input type="file" id="importSettingsFile" accept=".json" class="hidden" onchange="importData(event)">
-                            </label>
+                    <!-- 7. Backup & Pulihkan Data -->
+                    <div class="bg-[#050505] rounded-2xl border border-slate-600/80 overflow-hidden">
+                        <button type="button" onclick="toggleSettingsSection('secBackup')" class="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02] transition">
+                            <h4 class="text-xs font-bold text-cyan-400 uppercase tracking-wider">💾 Backup & Pulihkan Data</h4>
+                            <span id="chev-secBackup" class="text-gray-400 text-xs transition-transform duration-200">▼</span>
+                        </button>
+                        <div id="secBackup" class="hidden px-4 pb-4 pt-2 space-y-3 border-t border-slate-800/80">
+                            <p class="text-[10px] text-gray-400 leading-relaxed">Simpan seluruh pengaturan (garasi, unit mobil, biaya operasional, tarif) serta data riwayat & kas ke penyimpanan HP dalam bentuk file.</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" onclick="exportData()" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">⬇️ Backup Data</button>
+                                <label class="bg-[#1a1a1a] hover:bg-[#242424] border border-slate-500 text-gray-200 font-bold py-2.5 rounded-xl text-xs transition text-center cursor-pointer flex items-center justify-center">
+                                    ⬆️ Pulihkan
+                                    <input type="file" id="importSettingsFile" accept=".json" class="hidden" onchange="importData(event)">
+                                </label>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="bg-[#050505] p-4 rounded-2xl border border-slate-600/80">
-                        <h4 class="text-xs font-bold text-yellow-500 uppercase tracking-wider mb-2">📋 Panduan Meta AI</h4>
-                        <textarea id="promptTemplate" rows="10" class="w-full bg-[#121212] border border-slate-500 text-gray-300 rounded-xl p-3 text-[10px] font-mono resize-none focus:outline-none focus:border-yellow-500/50" readonly></textarea>
-                        <button type="button" onclick="copyPromptText()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-xs mt-3 transition">📋 Salin Perintah</button>
+                    <!-- 8. Panduan Meta AI -->
+                    <div class="bg-[#050505] rounded-2xl border border-slate-600/80 overflow-hidden">
+                        <button type="button" onclick="toggleSettingsSection('secMetaGuide')" class="w-full px-4 py-3.5 flex items-center justify-between gap-2 text-left hover:bg-white/[0.02] transition">
+                            <h4 class="text-xs font-bold text-yellow-500 uppercase tracking-wider">📋 Panduan Meta AI</h4>
+                            <span id="chev-secMetaGuide" class="text-gray-400 text-xs transition-transform duration-200">▼</span>
+                        </button>
+                        <div id="secMetaGuide" class="hidden px-4 pb-4 pt-2 border-t border-slate-800/80">
+                            <textarea id="promptTemplate" rows="10" class="w-full bg-[#121212] border border-slate-500 text-gray-300 rounded-xl p-3 text-[10px] font-mono resize-none focus:outline-none focus:border-yellow-500/50" readonly></textarea>
+                            <button type="button" onclick="copyPromptText()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-xl text-xs mt-3 transition">📋 Salin Perintah</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -3867,6 +3910,14 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         }
 
         // ==================== MODALS ====================
+        function toggleSettingsSection(secId) {
+            var body = getEl(secId);
+            var chev = getEl('chev-' + secId);
+            if (!body) return;
+            var isHidden = body.classList.contains('hidden');
+            body.classList.toggle('hidden', !isHidden);
+            if (chev) chev.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
+        }
         function toggleSettings() {
             try {
                 var m = getEl('settingsModal'); if (!m) return;
