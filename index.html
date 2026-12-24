@@ -132,14 +132,12 @@
                         <button type="button" onclick="addFleetUnit()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">➕ Tambah Unit Mobil</button>
                     </div>
 
-                    <div class="bg-[#050505] p-4 rounded-2xl border border-amber-500/40 space-y-3">
-                        <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">⭐ Lokasi Favorit (Buku Alamat)</h4>
-                        <div id="savedLocationsSettingsList" class="space-y-2 max-h-48 overflow-y-auto"></div>
-                        <div class="space-y-2 pt-1">
-                            <input type="text" id="newFavLocName" placeholder="Nama lokasi (mis: Gudang Pak Yogi)" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-amber-400">
-                            <input type="text" id="newFavLocAddr" placeholder="Koordinat atau alamat (mis: -8.551198,115.471794)" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-amber-400">
+                    <div class="bg-[#050505] p-4 rounded-2xl border border-amber-500/40 flex items-center justify-between gap-3">
+                        <div class="min-w-0 flex-1">
+                            <h4 class="text-xs font-bold text-amber-400 uppercase tracking-wider">⭐ Buku Alamat</h4>
+                            <p id="savedLocationsCountLabel" class="text-[11px] text-gray-400 mt-0.5">0 lokasi favorit tersimpan</p>
                         </div>
-                        <button type="button" onclick="addSavedLocationFromSettings()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">➕ Tambah Lokasi Favorit</button>
+                        <button type="button" onclick="openManageFavLocationsModal()" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-lg">Kelola</button>
                     </div>
 
                     <div class="bg-[#050505] p-4 rounded-2xl border border-slate-600/80 space-y-3">
@@ -279,7 +277,7 @@
             <div class="bg-[#121212] border border-slate-600/80 rounded-3xl w-full max-w-sm md:max-w-lg shadow-2xl max-h-[85vh] flex flex-col">
                 <div class="p-4 border-b border-slate-600/80 flex justify-between items-center shrink-0">
                     <div>
-                        <h3 class="text-base font-bold text-white">⭐ Lokasi Favorit</h3>
+                        <h3 id="favModalTitle" class="text-base font-bold text-white">⭐ Lokasi Favorit</h3>
                         <p id="favModalSubtitle" class="text-[10px] text-gray-400">Pilih atau simpan koordinat dengan nama</p>
                     </div>
                     <button type="button" onclick="closeFavLocationModal()" class="text-gray-500 hover:text-white text-2xl leading-none">&times;</button>
@@ -293,8 +291,40 @@
                             <button type="button" onclick="quickSaveCurrentPointLocation()" class="shrink-0 bg-amber-600 hover:bg-amber-700 text-white font-bold px-3 py-2 rounded-xl text-xs transition">Simpan</button>
                         </div>
                     </div>
-                    <input type="text" id="favSearchInput" oninput="renderFavLocationModalList()" placeholder="🔍 Cari nama atau alamat..." class="w-full bg-[#050505] border border-slate-500 text-white rounded-xl px-3 py-2 text-xs focus:border-amber-400">
+                    <div id="favManageAddBox" class="hidden bg-[#050505] border border-amber-500/40 rounded-2xl p-3 space-y-2">
+                        <p class="text-[10px] font-bold text-amber-300 uppercase">➕ Tambah Lokasi Baru</p>
+                        <input type="text" id="newFavLocName" placeholder="Nama lokasi (mis: Gudang Pak Yogi)" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl px-3 py-2 text-xs focus:border-amber-400">
+                        <input type="text" id="newFavLocAddr" placeholder="Koordinat atau alamat (mis: -8.551198,115.471794)" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl px-3 py-2 text-xs focus:border-amber-400">
+                        <button type="button" onclick="addSavedLocationFromSettings()" class="w-full bg-amber-600 hover:bg-amber-700 text-white font-bold py-2 rounded-xl text-xs transition shadow-lg">Simpan ke Buku Alamat</button>
+                    </div>
+                    <div class="flex gap-2 items-center">
+                        <input type="text" id="favSearchInput" oninput="onFavSearchChange()" placeholder="🔍 Cari nama atau koordinat..." class="flex-1 min-w-0 bg-[#050505] border border-slate-500 text-white rounded-xl px-3 py-2 text-xs focus:border-amber-400">
+                        <button type="button" id="favSortToggleBtn" onclick="toggleFavSortMode()" class="shrink-0 bg-[#050505] hover:bg-slate-800 border border-slate-500 text-amber-300 font-bold px-2.5 py-2 rounded-xl text-[10px] whitespace-nowrap transition">Sering/Baru</button>
+                    </div>
+                    <p id="favListMeta" class="text-[10px] text-gray-500 px-1"></p>
                     <div id="favLocationModalList" class="space-y-2"></div>
+                    <button type="button" id="favLoadMoreBtn" onclick="loadMoreFavLocations()" class="hidden w-full bg-[#050505] hover:bg-slate-900 border border-slate-500 text-gray-300 font-bold py-2.5 rounded-xl text-xs transition">Muat Lebih Banyak</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ANNUAL RECAP MODAL -->
+        <div id="annualRecapModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-[94] hidden items-center justify-center p-3">
+            <div class="bg-[#121212] border border-slate-600/80 rounded-3xl w-full max-w-sm md:max-w-md shadow-2xl flex flex-col max-h-[85vh]">
+                <div class="p-4 border-b border-slate-600/80 flex justify-between items-center shrink-0">
+                    <div>
+                        <h3 class="text-base font-bold text-white">📊 Rekap Tahunan</h3>
+                        <p class="text-[10px] text-gray-400">Ringkasan kas & performa unit selama 1 tahun</p>
+                    </div>
+                    <button type="button" onclick="closeAnnualRecapModal()" class="text-gray-500 hover:text-white text-2xl leading-none">&times;</button>
+                </div>
+                <div class="p-4 space-y-3 overflow-y-auto">
+                    <div>
+                        <label class="block text-[10px] font-bold text-gray-400 uppercase mb-1">Pilih Tahun</label>
+                        <select id="annualYearSelect" onchange="renderAnnualRecapPreview()" class="w-full bg-[#050505] border border-slate-500 text-white rounded-xl p-2.5 text-sm font-bold focus:border-indigo-500"></select>
+                    </div>
+                    <div id="annualRecapPreview" class="bg-[#050505] border border-slate-600/80 rounded-2xl p-3.5 space-y-2 text-xs"></div>
+                    <button type="button" onclick="exportAnnualPDF()" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">📄 Unduh PDF Rekap Tahunan</button>
                 </div>
             </div>
         </div>
@@ -705,7 +735,7 @@
                     <div id="unitExpenseList" class="space-y-2.5"></div>
                 </div>
             </div>
-            <div class="p-3 border-t border-slate-600/80 bg-[#0a0a0a] shrink-0"><button type="button" onclick="exportMonthlyPDF()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">📄 Ekspor Kas PDF Bulanan</button></div>
+            <div class="p-3 border-t border-slate-600/80 bg-[#0a0a0a] shrink-0 grid grid-cols-2 gap-2"><button type="button" onclick="exportMonthlyPDF()" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-1.5 text-xs">📄 PDF Bulanan</button><button type="button" onclick="openAnnualRecapModal()" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold py-3 rounded-xl shadow-lg transition flex items-center justify-center gap-1.5 text-xs">📊 Rekap Tahunan</button></div>
         </div>
 
         <!-- BON PAGE -->
@@ -1497,30 +1527,32 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             });
             return (match && match.name) ? match.name : trimmed;
         }
+        var FAV_PAGE_SIZE = 20;
+        var favVisibleLimit = FAV_PAGE_SIZE;
+        var favSortMode = 'recent'; // 'recent' | 'alpha'
+        var favModalMode = 'select'; // 'select' | 'manage'
         function renderSavedLocationsSettings() {
-            var el = getEl('savedLocationsSettingsList'); if (!el) return;
-            if (!savedLocations || savedLocations.length === 0) {
-                el.innerHTML = '<p class="text-[10px] text-gray-500 text-center py-2">Belum ada lokasi favorit tersimpan.</p>';
-                return;
+            var lbl = getEl('savedLocationsCountLabel');
+            if (lbl) {
+                var cnt = (savedLocations && savedLocations.length) ? savedLocations.length : 0;
+                lbl.textContent = cnt > 0 ? (cnt + ' lokasi favorit tersimpan') : 'Belum ada lokasi tersimpan';
             }
-            var html = '';
-            savedLocations.forEach(function(loc) {
-                html += '<div class="flex items-center justify-between gap-2 bg-[#121212] border border-slate-600/80 rounded-xl p-2.5">';
-                html += '<div class="min-w-0 flex-1"><p class="text-xs font-bold text-amber-300 truncate">⭐ ' + escHtml(loc.name) + '</p><p class="text-[10px] text-gray-400 font-mono truncate">' + escHtml(loc.address) + '</p></div>';
-                html += '<button type="button" data-loc-id="' + escHtml(loc.id) + '" onclick="removeSavedLocation(this.dataset.locId)" class="w-7 h-7 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 transition">✕</button>';
-                html += '</div>';
-            });
-            el.innerHTML = html;
+            var m = getEl('favLocationModal');
+            if (m && !m.classList.contains('hidden')) {
+                renderFavLocationModalList();
+            }
         }
         function addSavedLocationFromSettings() {
             var name = (getVal('newFavLocName', '') || '').trim();
             var addr = (getVal('newFavLocAddr', '') || '').trim();
             if (!name || !addr) { showAlert('Isi nama lokasi dan koordinat/alamat terlebih dahulu.'); return; }
             var exists = savedLocations.find(function(l) { return String(l.address).trim().toLowerCase() === addr.toLowerCase(); });
-            if (exists) { exists.name = name; }
-            else { savedLocations.push({ id: 'loc_' + Date.now(), name: name, address: addr }); }
+            if (exists) { exists.name = name; exists.lastUsed = Date.now(); }
+            else { savedLocations.push({ id: 'loc_' + Date.now(), name: name, address: addr, useCount: 0, lastUsed: Date.now() }); }
             setVal('newFavLocName', ''); setVal('newFavLocAddr', '');
             saveSavedLocations();
+            favVisibleLimit = FAV_PAGE_SIZE;
+            renderFavLocationModalList();
             showAlert('✅ Lokasi favorit "' + name + '" tersimpan!');
         }
         function removeSavedLocation(locId) {
@@ -1528,11 +1560,42 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             saveSavedLocations();
             renderFavLocationModalList();
         }
+        function onFavSearchChange() {
+            favVisibleLimit = FAV_PAGE_SIZE;
+            renderFavLocationModalList();
+        }
+        function toggleFavSortMode() {
+            favSortMode = favSortMode === 'recent' ? 'alpha' : 'recent';
+            var btn = getEl('favSortToggleBtn');
+            if (btn) btn.textContent = favSortMode === 'recent' ? 'Sering/Baru' : 'A–Z';
+            favVisibleLimit = FAV_PAGE_SIZE;
+            renderFavLocationModalList();
+        }
+        function loadMoreFavLocations() {
+            favVisibleLimit += FAV_PAGE_SIZE;
+            renderFavLocationModalList();
+        }
+        function openManageFavLocationsModal() {
+            favModalMode = 'manage';
+            activeFavPointIdx = -1;
+            var m = getEl('favLocationModal'); if (!m) return;
+            var title = getEl('favModalTitle'); if (title) title.textContent = '⭐ Buku Alamat';
+            var sub = getEl('favModalSubtitle'); if (sub) sub.textContent = 'Cari, tambah, atau hapus lokasi favorit';
+            var qBox = getEl('favQuickSaveBox'); if (qBox) qBox.classList.add('hidden');
+            var mBox = getEl('favManageAddBox'); if (mBox) mBox.classList.remove('hidden');
+            setVal('favSearchInput', '');
+            favVisibleLimit = FAV_PAGE_SIZE;
+            renderFavLocationModalList();
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
         function openFavLocationModal(idx) {
+            favModalMode = 'select';
             activeFavPointIdx = idx;
             var m = getEl('favLocationModal'); if (!m) return;
+            var title = getEl('favModalTitle'); if (title) title.textContent = '⭐ Lokasi Favorit';
             var sub = getEl('favModalSubtitle');
             if (sub) sub.textContent = 'Untuk Titik ' + (idx + 1) + ' • Pilih atau simpan nama';
+            var mBox = getEl('favManageAddBox'); if (mBox) mBox.classList.add('hidden');
             var pt = routePoints[idx];
             var curAddr = (pt && pt.address ? String(pt.address).trim() : '');
             var qBox = getEl('favQuickSaveBox'), qAddr = getEl('favQuickSaveAddr'), qName = getEl('favQuickSaveName');
@@ -1545,6 +1608,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 }
             }
             setVal('favSearchInput', '');
+            favVisibleLimit = FAV_PAGE_SIZE;
             renderFavLocationModalList();
             m.classList.remove('hidden'); m.classList.add('flex');
         }
@@ -1558,38 +1622,76 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var addr = String(routePoints[activeFavPointIdx].address || '').trim();
             var name = (getVal('favQuickSaveName', '') || '').trim();
             if (!name || !addr) { showAlert('Masukkan nama lokasi terlebih dahulu.'); return; }
-            savedLocations.push({ id: 'loc_' + Date.now(), name: name, address: addr });
+            savedLocations.push({ id: 'loc_' + Date.now(), name: name, address: addr, useCount: 1, lastUsed: Date.now() });
             saveSavedLocations();
             var qBox = getEl('favQuickSaveBox'); if (qBox) qBox.classList.add('hidden');
+            favVisibleLimit = FAV_PAGE_SIZE;
             renderFavLocationModalList();
             showAlert('✅ Disimpan sebagai "' + name + '"!');
         }
-        function renderFavLocationModalList() {
-            var listEl = getEl('favLocationModalList'); if (!listEl) return;
+        function getSortedFilteredFavLocations() {
             var q = (getVal('favSearchInput', '') || '').trim().toLowerCase();
-            var filtered = savedLocations.filter(function(l) {
+            var filtered = (savedLocations || []).filter(function(l) {
                 if (!q) return true;
                 return (l.name || '').toLowerCase().indexOf(q) !== -1 || (l.address || '').toLowerCase().indexOf(q) !== -1;
             });
-            if (filtered.length === 0) {
+            filtered.sort(function(a, b) {
+                if (favSortMode === 'alpha') {
+                    return String(a.name || '').localeCompare(String(b.name || ''), 'id');
+                }
+                var uDiff = (b.useCount || 0) - (a.useCount || 0);
+                if (uDiff !== 0) return uDiff;
+                return (b.lastUsed || 0) - (a.lastUsed || 0);
+            });
+            return filtered;
+        }
+        function renderFavLocationModalList() {
+            var listEl = getEl('favLocationModalList'); if (!listEl) return;
+            var metaEl = getEl('favListMeta');
+            var moreBtn = getEl('favLoadMoreBtn');
+            var filtered = getSortedFilteredFavLocations();
+            var total = filtered.length;
+            if (total === 0) {
+                if (metaEl) metaEl.textContent = '';
+                if (moreBtn) moreBtn.classList.add('hidden');
                 listEl.innerHTML = '<p class="text-xs text-gray-500 text-center py-4">' + (savedLocations.length === 0 ? 'Belum ada lokasi tersimpan. Tempel koordinat di titik lalu klik tombol bintang untuk menyimpannya!' : 'Tidak ada lokasi yang cocok.') + '</p>';
                 return;
             }
+            var shown = filtered.slice(0, favVisibleLimit);
+            if (metaEl) {
+                metaEl.textContent = 'Menampilkan ' + shown.length + ' dari ' + total + ' lokasi';
+            }
             var html = '';
-            filtered.forEach(function(loc) {
+            shown.forEach(function(loc) {
                 html += '<div class="flex items-center gap-2 bg-[#050505] border border-slate-600/80 hover:border-amber-400/60 rounded-2xl p-3 transition">';
-                html += '<button type="button" data-loc-id="' + escHtml(loc.id) + '" onclick="selectFavLocation(this.dataset.locId)" class="min-w-0 flex-1 text-left">';
+                if (favModalMode === 'select') {
+                    html += '<button type="button" data-loc-id="' + escHtml(loc.id) + '" onclick="selectFavLocation(this.dataset.locId)" class="min-w-0 flex-1 text-left">';
+                } else {
+                    html += '<div class="min-w-0 flex-1 text-left">';
+                }
                 html += '<p class="text-xs font-bold text-amber-300 truncate">⭐ ' + escHtml(loc.name) + '</p>';
                 html += '<p class="text-[10px] text-gray-400 font-mono truncate mt-0.5">' + escHtml(loc.address) + '</p>';
-                html += '</button>';
+                html += (favModalMode === 'select') ? '</button>' : '</div>';
                 html += '<button type="button" data-loc-id="' + escHtml(loc.id) + '" onclick="removeSavedLocation(this.dataset.locId)" class="w-7 h-7 bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 rounded-lg text-xs font-bold flex items-center justify-center shrink-0 transition">✕</button>';
                 html += '</div>';
             });
             listEl.innerHTML = html;
+            if (moreBtn) {
+                var remaining = total - shown.length;
+                if (remaining > 0) {
+                    moreBtn.textContent = 'Muat Lebih Banyak (+' + Math.min(remaining, FAV_PAGE_SIZE) + ' dari ' + remaining + ' sisa)';
+                    moreBtn.classList.remove('hidden');
+                } else {
+                    moreBtn.classList.add('hidden');
+                }
+            }
         }
         function selectFavLocation(locId) {
             var loc = savedLocations.find(function(l) { return String(l.id) === String(locId); });
             if (!loc || activeFavPointIdx < 0 || !routePoints[activeFavPointIdx]) return;
+            loc.useCount = (loc.useCount || 0) + 1;
+            loc.lastUsed = Date.now();
+            saveSavedLocations();
             routePoints[activeFavPointIdx].address = loc.address;
             renderRoutePoints();
             updateMapLinks();
@@ -1971,7 +2073,14 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             } catch(err) { console.error('renderUnitExpenseList:', err); }
         }
 
-        // ==================== HELPER UPAH SOPIR ====================
+        // ==================== HELPER PENDAPATAN & UPAH SOPIR ====================
+        function getOrderRevenue(item, pd) {
+            if (pd && pd.revenueManual && pd.revenue > 0) return pd.revenue;
+            if (item && typeof item.finalCost === 'number') {
+                if (item.finalCost > 0 || (item.discount || 0) > 0) return item.finalCost;
+            }
+            return (pd && pd.revenue > 0) ? pd.revenue : 0;
+        }
         function getDriverWageBase(item, revenue, helperCost, customCost) {
             var pd = profitData[item.id];
             if (pd && pd.revenueManual && pd.revenue > 0) {
@@ -2002,7 +2111,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var html = '';
                 items.forEach(function(item) {
                     var pd = profitData[item.id] || { isDeal: false, revenue: 0, isPaid: false, revenueManual: false };
-                    var revenue = pd.revenue > 0 ? pd.revenue : (item.finalCost || 0);
+                    var revenue = getOrderRevenue(item, pd);
                     var totalKm = item.totalDistPP || 0;
                     var fuelCost = (totalKm / (params.bbmKmL || 10)) * (params.hargaBbm || 10000);
                     var maintCost = totalKm * (params.servisPerKm || 600);
@@ -2065,7 +2174,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             profitData[id].isDeal = !profitData[id].isDeal;
             if (profitData[id].isDeal) {
                 var item = chatHistoryData.find(function(h) { return String(h.id) === String(id); });
-                if (item && (!profitData[id].revenue || profitData[id].revenue === 0)) {
+                if (item && !profitData[id].revenueManual) {
                     profitData[id].revenue = item.finalCost || 0;
                     profitData[id].revenueManual = false;
                 }
@@ -2254,7 +2363,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     var itemUnitId = (pd && pd.unitId) || (item.formData && item.formData.unitId) || getDefaultUnitId();
                     if (filterUnit && filterUnit !== 'all' && itemUnitId !== filterUnit) return;
                     if (getItemMonthKey(item) === targetMonth) {
-                        var revenue = pd.revenue > 0 ? pd.revenue : (item.finalCost || 0);
+                        var revenue = getOrderRevenue(item, pd);
                         var totalKm = item.totalDistPP || 0;
                         var fuelCost = (totalKm / (params.bbmKmL || 10)) * (params.hargaBbm || 10000);
                         var maintCost = totalKm * (params.servisPerKm || 600);
@@ -2690,6 +2799,281 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             } catch(e) { console.error('switchTab:', e); }
         }
 
+        // ==================== REKAP TAHUNAN ====================
+        var MONTH_NAMES_ID = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        function getAvailableYears() {
+            var ySet = new Set();
+            ySet.add(String(new Date().getFullYear()));
+            chatHistoryData.forEach(function(h) {
+                if (h.notaHtml === '') return;
+                var mk = getItemMonthKey(h);
+                if (mk && mk.length >= 4) ySet.add(mk.slice(0, 4));
+            });
+            unitExpenses.forEach(function(e) {
+                var mk = getExpenseMonthKey(e);
+                if (mk && mk.length >= 4) ySet.add(mk.slice(0, 4));
+            });
+            return Array.from(ySet).sort().reverse();
+        }
+        function computeAnnualRecap(yearStr) {
+            var params = getOpParams();
+            var months = [];
+            for (var m = 0; m < 12; m++) {
+                months.push({ idx: m, key: yearStr + '-' + String(m + 1).padStart(2, '0'), name: MONTH_NAMES_ID[m], deals: 0, rev: 0, orderProfit: 0, driver: 0, unitCost: 0 });
+            }
+            var unitMap = {};
+            fleetUnits.forEach(function(u) {
+                unitMap[u.id] = { id: u.id, label: u.plate ? (u.name + ' (' + u.plate + ')') : u.name, deals: 0, rev: 0, orderProfit: 0, driver: 0, unitCost: 0 };
+            });
+            var catSums = { service: 0, bensin: 0, pajak: 0, cicilan: 0, cuci: 0, lainnya: 0 };
+            var totals = { deals: 0, rev: 0, fuel: 0, maint: 0, driver: 0, helperLain: 0, tol: 0, orderCost: 0, orderProfit: 0, unitCost: 0 };
+
+            chatHistoryData.forEach(function(item) {
+                if (item.notaHtml === '') return;
+                var pd = profitData[item.id];
+                if (!pd || !pd.isDeal) return;
+                var mk = getItemMonthKey(item);
+                if (!mk || mk.slice(0, 4) !== yearStr) return;
+                var mIdx = parseInt(mk.slice(5, 7), 10) - 1;
+                if (mIdx < 0 || mIdx > 11) return;
+
+                var rev = getOrderRevenue(item, pd);
+                var totalKm = item.totalDistPP || 0;
+                var fuelCost = (totalKm / (params.bbmKmL || 10)) * (params.hargaBbm || 10000);
+                var maintCost = totalKm * (params.servisPerKm || 600);
+                var helperCost = item.helperCost || 0;
+                var customCost = item.customCostTotal || 0;
+                var driverBase = getDriverWageBase(item, rev, helperCost, customCost);
+                var driverWage = driverBase * ((params.sopirPercent || 25) / 100);
+                var tolParkir = params.tolParkir || 0;
+                var oCost = fuelCost + maintCost + driverWage + helperCost + customCost + tolParkir;
+                var oProfit = rev - oCost;
+
+                months[mIdx].deals++;
+                months[mIdx].rev += rev;
+                months[mIdx].orderProfit += oProfit;
+                months[mIdx].driver += driverWage;
+
+                var uId = (pd && pd.unitId) || (item.formData && item.formData.unitId) || getDefaultUnitId();
+                if (!unitMap[uId]) unitMap[uId] = { id: uId, label: getUnitLabel(uId), deals: 0, rev: 0, orderProfit: 0, driver: 0, unitCost: 0 };
+                unitMap[uId].deals++;
+                unitMap[uId].rev += rev;
+                unitMap[uId].orderProfit += oProfit;
+                unitMap[uId].driver += driverWage;
+
+                totals.deals++;
+                totals.rev += rev;
+                totals.fuel += fuelCost;
+                totals.maint += maintCost;
+                totals.driver += driverWage;
+                totals.helperLain += (helperCost + customCost);
+                totals.tol += tolParkir;
+                totals.orderCost += oCost;
+                totals.orderProfit += oProfit;
+            });
+
+            unitExpenses.forEach(function(e) {
+                var mk = getExpenseMonthKey(e);
+                if (!mk || mk.slice(0, 4) !== yearStr) return;
+                var mIdx = parseInt(mk.slice(5, 7), 10) - 1;
+                if (mIdx < 0 || mIdx > 11) return;
+                var amt = e.amount || 0;
+                months[mIdx].unitCost += amt;
+                totals.unitCost += amt;
+
+                var uId = e.unitId || getDefaultUnitId();
+                if (!unitMap[uId]) unitMap[uId] = { id: uId, label: getUnitLabel(uId), deals: 0, rev: 0, orderProfit: 0, driver: 0, unitCost: 0 };
+                unitMap[uId].unitCost += amt;
+
+                var cat = e.category || 'Lainnya';
+                if (cat === 'Service/Sparepart' || cat === 'Servis / Oli' || cat === 'Ban / Sparepart') catSums.service += amt;
+                else if (cat === 'Bensin') catSums.bensin += amt;
+                else if (cat === 'Pajak / KIR') catSums.pajak += amt;
+                else if (cat === 'Cicilan / Leasing') catSums.cicilan += amt;
+                else if (cat === 'Cuci / Kebersihan') catSums.cuci += amt;
+                else catSums.lainnya += amt;
+            });
+
+            return {
+                year: yearStr,
+                months: months,
+                units: Object.keys(unitMap).map(function(k) { return unitMap[k]; }),
+                catSums: catSums,
+                totals: totals,
+                netFinal: totals.orderProfit - totals.unitCost
+            };
+        }
+        function openAnnualRecapModal() {
+            var m = getEl('annualRecapModal'); if (!m) return;
+            var sel = getEl('annualYearSelect');
+            if (sel) {
+                var years = getAvailableYears();
+                sel.innerHTML = years.map(function(y) { return '<option value="' + escHtml(y) + '">' + escHtml(y) + '</option>'; }).join('');
+            }
+            renderAnnualRecapPreview();
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeAnnualRecapModal() {
+            var m = getEl('annualRecapModal'); if (!m) return;
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function renderAnnualRecapPreview() {
+            var box = getEl('annualRecapPreview'); if (!box) return;
+            var yr = getVal('annualYearSelect', String(new Date().getFullYear()));
+            var data = computeAnnualRecap(yr);
+            var netCls = data.netFinal >= 0 ? 'text-emerald-400' : 'text-red-400';
+            box.innerHTML =
+                '<div class="flex justify-between"><span class="text-gray-400">Total Nota Deal</span><span class="font-bold text-blue-400">' + data.totals.deals + ' Nota</span></div>' +
+                '<div class="flex justify-between"><span class="text-gray-400">Omset Kotor</span><span class="font-bold text-emerald-400">' + formatRupiah(data.totals.rev) + '</span></div>' +
+                '<div class="flex justify-between"><span class="text-gray-400">Gaji Sopir</span><span class="font-bold text-cyan-400">' + formatRupiah(data.totals.driver) + '</span></div>' +
+                '<div class="flex justify-between"><span class="text-gray-400">Profit Order</span><span class="font-bold text-white">' + formatRupiah(data.totals.orderProfit) + '</span></div>' +
+                '<div class="flex justify-between"><span class="text-gray-400">Total Biaya Unit</span><span class="font-bold text-orange-400">-' + formatRupiah(data.totals.unitCost) + '</span></div>' +
+                '<div class="border-t border-slate-600/80 pt-2 flex justify-between text-sm"><span class="font-bold text-white">Net Akhir ' + escHtml(yr) + '</span><span class="font-black ' + netCls + '">' + formatRupiah(data.netFinal) + '</span></div>';
+        }
+        function exportAnnualPDF() {
+            try {
+                if (!window.jspdf || !window.jspdf.jsPDF) { showAlert('Library PDF masih dimuat. Coba lagi beberapa detik.'); return; }
+                var yr = getVal('annualYearSelect', String(new Date().getFullYear()));
+                var data = computeAnnualRecap(yr);
+                if (data.totals.deals === 0 && data.totals.unitCost === 0) {
+                    showAlert('Belum ada data deal maupun biaya unit pada tahun ' + yr + '.');
+                    return;
+                }
+                var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                var pageW = doc.internal.pageSize.getWidth();
+                var marginL = 12, marginR = pageW - 12;
+
+                // Header Banner
+                doc.setFillColor(15, 15, 15); doc.rect(0, 0, pageW, 25, 'F');
+                doc.setTextColor(255, 255, 255); doc.setFont(undefined, 'bold'); doc.setFontSize(15);
+                doc.text('TEDUNG SARI PICKUP', pageW / 2, 10, { align: 'center' });
+                doc.setFontSize(9.5); doc.setFont(undefined, 'normal');
+                doc.text('Rekap Kas & Performa Tahunan - Tahun ' + yr + ' (Dicetak: ' + new Date().toLocaleDateString('id-ID') + ')', pageW / 2, 18, { align: 'center' });
+
+                // KPI Summary Cards
+                var y = 31;
+                var cardGap = 4;
+                var cardW = (pageW - 24 - (cardGap * 4)) / 5;
+                var kpis = [
+                    { label: 'OMSET KOTOR', val: formatRupiah(data.totals.rev), color: [16, 185, 129] },
+                    { label: 'PROFIT ORDER', val: formatRupiah(data.totals.orderProfit), color: [59, 130, 246] },
+                    { label: 'GAJI SOPIR', val: formatRupiah(data.totals.driver), color: [6, 182, 212] },
+                    { label: 'TOTAL BIAYA UNIT', val: '-' + formatRupiah(data.totals.unitCost), color: [249, 115, 22] },
+                    { label: 'NET AKHIR ' + yr, val: formatRupiah(data.netFinal), color: data.netFinal >= 0 ? [16, 185, 129] : [239, 68, 68] }
+                ];
+                kpis.forEach(function(k, i) {
+                    var x = marginL + i * (cardW + cardGap);
+                    doc.setFillColor(245, 247, 250);
+                    doc.setDrawColor(210, 215, 222);
+                    doc.roundedRect(x, y, cardW, 14, 2, 2, 'FD');
+                    doc.setFontSize(6.5); doc.setFont(undefined, 'bold'); doc.setTextColor(100, 100, 100);
+                    doc.text(k.label, x + cardW / 2, y + 5, { align: 'center' });
+                    doc.setFontSize(9); doc.setTextColor(k.color[0], k.color[1], k.color[2]);
+                    doc.text(k.val, x + cardW / 2, y + 11, { align: 'center' });
+                });
+
+                // Tabel Bulanan Jan-Des
+                y = 52;
+                doc.setTextColor(0, 0, 0); doc.setFont(undefined, 'bold'); doc.setFontSize(9);
+                doc.text('REKAP BULANAN (JANUARI - DESEMBER ' + yr + ')', marginL, y);
+                y += 5;
+                var mCol = { bulan: 12, deal: 58, omset: 98, profit: 140, sopir: 180, unit: 222, net: 285 };
+                doc.setFontSize(7.5);
+                doc.text('Bulan', mCol.bulan, y);
+                doc.text('Nota Deal', mCol.deal, y, { align: 'right' });
+                doc.text('Omset Kotor', mCol.omset, y, { align: 'right' });
+                doc.text('Profit Order', mCol.profit, y, { align: 'right' });
+                doc.text('Gaji Sopir', mCol.sopir, y, { align: 'right' });
+                doc.text('Biaya Unit', mCol.unit, y, { align: 'right' });
+                doc.text('Net Akhir (Order - Unit)', mCol.net, y, { align: 'right' });
+                doc.setLineWidth(0.4); doc.line(marginL, y + 1.5, marginR, y + 1.5); y += 6;
+
+                doc.setFont(undefined, 'normal'); doc.setFontSize(7.5);
+                data.months.forEach(function(mo) {
+                    var mNet = mo.orderProfit - mo.unitCost;
+                    doc.text(mo.name, mCol.bulan, y);
+                    doc.text(String(mo.deals), mCol.deal, y, { align: 'right' });
+                    doc.text(formatRupiah(mo.rev), mCol.omset, y, { align: 'right' });
+                    doc.text(formatRupiah(mo.orderProfit), mCol.profit, y, { align: 'right' });
+                    doc.text(formatRupiah(mo.driver), mCol.sopir, y, { align: 'right' });
+                    doc.text(mo.unitCost > 0 ? ('-' + formatRupiah(mo.unitCost)) : 'Rp 0', mCol.unit, y, { align: 'right' });
+                    doc.text(formatRupiah(mNet), mCol.net, y, { align: 'right' });
+                    y += 5.4;
+                });
+
+                doc.setLineWidth(0.5); doc.line(marginL, y - 1, marginR, y - 1); y += 4.5;
+                doc.setFont(undefined, 'bold');
+                doc.text('TOTAL TAHUN ' + yr, mCol.bulan, y);
+                doc.text(String(data.totals.deals), mCol.deal, y, { align: 'right' });
+                doc.text(formatRupiah(data.totals.rev), mCol.omset, y, { align: 'right' });
+                doc.text(formatRupiah(data.totals.orderProfit), mCol.profit, y, { align: 'right' });
+                doc.text(formatRupiah(data.totals.driver), mCol.sopir, y, { align: 'right' });
+                doc.text('-' + formatRupiah(data.totals.unitCost), mCol.unit, y, { align: 'right' });
+                doc.text(formatRupiah(data.netFinal), mCol.net, y, { align: 'right' });
+
+                // Bottom Section: Perbandingan Per Unit (Left) & Rincian Biaya Unit per Kategori (Right)
+                y += 12;
+                var halfW = (pageW - 24 - 10) / 2;
+                var leftX = marginL, rightX = marginL + halfW + 10;
+
+                doc.setFontSize(8.5); doc.setFont(undefined, 'bold');
+                doc.text('PERFORMA PER UNIT ARMADA', leftX, y);
+                doc.text('BIAYA UNIT PER KATEGORI', rightX, y);
+                y += 5;
+
+                // Left table header
+                doc.setFontSize(7);
+                doc.text('Unit', leftX, y);
+                doc.text('Deal', leftX + 54, y, { align: 'right' });
+                doc.text('Profit Order', leftX + 82, y, { align: 'right' });
+                doc.text('Biaya Unit', leftX + 107, y, { align: 'right' });
+                doc.text('Net Unit', leftX + halfW, y, { align: 'right' });
+                doc.line(leftX, y + 1.2, leftX + halfW, y + 1.2);
+
+                // Right table header
+                doc.text('Kategori', rightX, y);
+                doc.text('Total Setahun', rightX + halfW, y, { align: 'right' });
+                doc.line(rightX, y + 1.2, rightX + halfW, y + 1.2);
+
+                var yL = y + 5.5, yR = y + 5.5;
+                doc.setFont(undefined, 'normal');
+                data.units.forEach(function(u) {
+                    var uNet = u.orderProfit - u.unitCost;
+                    var uLabel = doc.splitTextToSize(u.label, 46)[0];
+                    doc.text(uLabel, leftX, yL);
+                    doc.text(String(u.deals), leftX + 54, yL, { align: 'right' });
+                    doc.text(formatRupiah(u.orderProfit).replace('Rp ', ''), leftX + 82, yL, { align: 'right' });
+                    doc.text(formatRupiah(u.unitCost).replace('Rp ', ''), leftX + 107, yL, { align: 'right' });
+                    doc.text(formatRupiah(uNet).replace('Rp ', ''), leftX + halfW, yL, { align: 'right' });
+                    yL += 5.2;
+                });
+
+                var cats = [
+                    ['Service / Sparepart', data.catSums.service],
+                    ['Bensin Unit', data.catSums.bensin],
+                    ['Pajak / KIR', data.catSums.pajak],
+                    ['Cicilan / Leasing', data.catSums.cicilan],
+                    ['Cuci / Kebersihan', data.catSums.cuci],
+                    ['Lainnya', data.catSums.lainnya]
+                ];
+                cats.forEach(function(c) {
+                    doc.text(c[0], rightX, yR);
+                    doc.text(formatRupiah(c[1]), rightX + halfW, yR, { align: 'right' });
+                    yR += 5.2;
+                });
+                doc.line(rightX, yR - 1.5, rightX + halfW, yR - 1.5);
+                doc.setFont(undefined, 'bold');
+                doc.text('Total Biaya Unit', rightX, yR + 3);
+                doc.text(formatRupiah(data.totals.unitCost), rightX + halfW, yR + 3, { align: 'right' });
+
+                doc.save('Rekap-Tahunan-Tedung-Sari-' + yr + '.pdf');
+                closeAnnualRecapModal();
+            } catch(e) {
+                console.error('exportAnnualPDF:', e);
+                showAlert('Gagal ekspor Rekap Tahunan: ' + e.message);
+            }
+        }
+
         // ==================== PDF BULANAN ====================
         function exportMonthlyPDF() {
             try {
@@ -2760,7 +3144,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 doc.setFont(undefined, 'normal'); doc.setFontSize(7);
                 items.forEach(function(item, idx) {
                     var pd = profitData[item.id];
-                    var rev = pd.revenue > 0 ? pd.revenue : (item.finalCost || 0);
+                    var rev = getOrderRevenue(item, pd);
                     var totalKm = item.totalDistPP || 0;
                     var fuelCost = (totalKm / (params.bbmKmL || 10)) * (params.hargaBbm || 10000);
                     var maintCost = totalKm * (params.servisPerKm || 600);
@@ -3636,7 +4020,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         h.formData = captureFormData();
                         if (profitData[h.id] && !profitData[h.id].revenueManual) {
                             profitData[h.id].revenue = finalCost;
-                            try { localStorage.setItem('tedungProfit_v1', JSON.stringify(profitData)); } catch(e) {}
+                            saveProfitData();
                         }
                         saveHistory();
                         populateMonthFilter();
