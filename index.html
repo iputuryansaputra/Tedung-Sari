@@ -2604,25 +2604,38 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         clonedEl.style.borderRadius = '0px';
                         clonedEl.style.paddingTop = '20px';
                         clonedEl.style.paddingBottom = '26px';
-                        // Compensate html2canvas baseline drop inside Space Mono receipt badges
-                        var badges = clonedEl.querySelectorAll('.nota-badge');
-                        badges.forEach(function(b) {
-                            b.style.display = 'inline-block';
-                            b.style.textAlign = 'center';
-                            b.style.lineHeight = '1';
-                            b.style.paddingTop = '2px';
-                            b.style.paddingBottom = '6px';
-                            b.style.height = 'auto';
+                        // Compensate html2canvas baseline drop by shifting inner text node up inside fixed-height badge box
+                        function shiftBadgeInnerUp(badgeEl, offsetPx) {
+                            var inner = badgeEl.querySelector('.nota-badge-txt');
+                            if (!inner) {
+                                inner = clonedDoc.createElement('span');
+                                inner.textContent = badgeEl.textContent;
+                                badgeEl.textContent = '';
+                                badgeEl.appendChild(inner);
+                            }
+                            badgeEl.style.display = 'inline-flex';
+                            badgeEl.style.alignItems = 'center';
+                            badgeEl.style.justifyContent = 'center';
+                            badgeEl.style.paddingTop = '0px';
+                            badgeEl.style.paddingBottom = '0px';
+                            badgeEl.style.lineHeight = '1';
+                            inner.style.display = 'inline-block';
+                            inner.style.position = 'relative';
+                            inner.style.top = offsetPx + 'px';
+                            inner.style.lineHeight = '1';
+                        }
+                        clonedEl.querySelectorAll('.nota-badge').forEach(function(b) {
+                            b.style.height = b.style.height || '16px';
+                            shiftBadgeInnerUp(b, -4);
                         });
-                        // Also cover any older saved notaHtml that didn't have .nota-badge yet
+                        // Also cover older saved notaHtml items without .nota-badge
                         clonedEl.querySelectorAll('span').forEach(function(sp) {
-                            if (sp.classList && sp.classList.contains('nota-badge')) return;
+                            if (sp.classList && (sp.classList.contains('nota-badge') || sp.classList.contains('nota-badge-txt'))) return;
+                            if (sp.children && sp.children.length > 0) return;
                             var txt = (sp.textContent || '').trim();
                             if ((txt === 'AMBIL' || txt === 'TUJUAN') && sp.className && sp.className.indexOf('rounded') !== -1) {
-                                sp.style.display = 'inline-block';
-                                sp.style.lineHeight = '1';
-                                sp.style.paddingTop = '2px';
-                                sp.style.paddingBottom = '6px';
+                                sp.style.height = '16px';
+                                shiftBadgeInnerUp(sp, -4);
                             }
                         });
                         // Compensate slight baseline drop inside gray Pembayaran Transfer box
@@ -2699,7 +2712,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     var borderCls = i < items.length - 1 ? 'border-b border-dashed border-gray-300 pb-2.5 mb-2.5' : '';
                     ordersHtml += '<div class="' + borderCls + '">' +
                         '<div class="flex items-center justify-between gap-2 mb-1">' +
-                            '<span class="nota-badge bg-gray-200 text-gray-800 text-[9px] font-bold px-2 h-[17px] rounded tracking-tight tabular-nums shrink-0">' + escHtml(dateBadge) + '</span>' +
+                            '<span class="nota-badge bg-gray-200 text-gray-800 text-[9px] font-bold px-2 h-[17px] rounded tracking-tight tabular-nums shrink-0"><span class="nota-badge-txt">' + escHtml(dateBadge) + '</span></span>' +
                             '<span class="text-[11px] font-bold text-black tabular-nums shrink-0">' + formatRupiah(item.finalCost || 0) + '</span>' +
                         '</div>' +
                         '<p class="pl-3.5 text-[9.5px] leading-snug text-gray-700 break-words">' + stopsHtml + '</p>' +
@@ -4059,7 +4072,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                             : 'bg-emerald-100 text-emerald-800';
                         routeNotaHtml += '<div class="flex items-start gap-1.5 text-[10.5px] leading-snug">' +
                             '<span class="w-4 shrink-0 font-bold tabular-nums">' + (i + 1) + '.</span>' +
-                            '<span class="nota-badge w-[44px] h-[16px] shrink-0 text-center text-[8px] font-bold uppercase tracking-wide rounded ' + badgeCls + ' mt-[1px]">' + tagText + '</span>' +
+                            '<span class="nota-badge w-[44px] h-[16px] shrink-0 text-center text-[8px] font-bold uppercase tracking-wide rounded ' + badgeCls + ' mt-[1px]"><span class="nota-badge-txt">' + tagText + '</span></span>' +
                             '<span class="flex-1 min-w-0 break-words">' + escHtml(getDisplayLocationForNota(pt.address)) + '</span>' +
                             '</div>';
                     });
