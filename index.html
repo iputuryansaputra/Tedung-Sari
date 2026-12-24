@@ -2589,66 +2589,37 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             return fallback.length > 0 ? fallback : ['-'];
         }
         function captureReceiptToCanvas(el) {
-            var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-            return fontsReady.then(function() {
+            return new Promise(function(resolve) { setTimeout(resolve, 60); }).then(function() {
                 return html2canvas(el, {
-                    scale: 2,
+                    scale: 3,
                     backgroundColor: '#ffffff',
                     useCORS: true,
                     logging: false,
                     onclone: function(clonedDoc) {
                         var clonedEl = clonedDoc.getElementById(el.id);
                         if (!clonedEl) return;
+                        // Override Space Mono with system monospace font to avoid html2canvas baseline drop on iOS Safari
+                        var fixStyle = clonedDoc.createElement('style');
+                        fixStyle.textContent = '#' + el.id + ', #' + el.id + ' * { font-family: ui-monospace, Menlo, "SF Mono", "Courier New", monospace !important; } #' + el.id + ' img { display: inline-block; }';
+                        clonedDoc.head.appendChild(fixStyle);
                         clonedEl.style.boxShadow = 'none';
                         clonedEl.style.border = 'none';
                         clonedEl.style.borderRadius = '0px';
                         clonedEl.style.paddingTop = '20px';
-                        clonedEl.style.paddingBottom = '26px';
-                        // Compensate html2canvas baseline drop by shifting inner text node up inside fixed-height badge box
-                        function shiftBadgeInnerUp(badgeEl, offsetPx) {
-                            var inner = badgeEl.querySelector('.nota-badge-txt');
-                            if (!inner) {
-                                inner = clonedDoc.createElement('span');
-                                inner.textContent = badgeEl.textContent;
-                                badgeEl.textContent = '';
-                                badgeEl.appendChild(inner);
-                            }
-                            badgeEl.style.display = 'inline-flex';
-                            badgeEl.style.alignItems = 'center';
-                            badgeEl.style.justifyContent = 'center';
-                            badgeEl.style.paddingTop = '0px';
-                            badgeEl.style.paddingBottom = '0px';
-                            badgeEl.style.lineHeight = '1';
-                            inner.style.display = 'inline-block';
-                            inner.style.position = 'relative';
-                            inner.style.top = offsetPx + 'px';
-                            inner.style.lineHeight = '1';
-                        }
+                        clonedEl.style.paddingBottom = '22px';
                         clonedEl.querySelectorAll('.nota-badge').forEach(function(b) {
-                            b.style.height = b.style.height || '16px';
-                            shiftBadgeInnerUp(b, -4);
+                            b.style.display = 'inline-flex';
+                            b.style.alignItems = 'center';
+                            b.style.justifyContent = 'center';
+                            b.style.lineHeight = '1';
+                            b.style.paddingTop = '0px';
+                            b.style.paddingBottom = '0px';
                         });
-                        // Also cover older saved notaHtml items without .nota-badge
-                        clonedEl.querySelectorAll('span').forEach(function(sp) {
-                            if (sp.classList && (sp.classList.contains('nota-badge') || sp.classList.contains('nota-badge-txt'))) return;
-                            if (sp.children && sp.children.length > 0) return;
-                            var txt = (sp.textContent || '').trim();
-                            if ((txt === 'AMBIL' || txt === 'TUJUAN') && sp.className && sp.className.indexOf('rounded') !== -1) {
-                                sp.style.height = '16px';
-                                shiftBadgeInnerUp(sp, -4);
-                            }
+                        clonedEl.querySelectorAll('.nota-badge-txt').forEach(function(t) {
+                            t.style.position = 'static';
+                            t.style.top = '0px';
+                            t.style.lineHeight = '1';
                         });
-                        // Compensate slight baseline drop inside gray Pembayaran Transfer box
-                        clonedEl.querySelectorAll('.nota-transfer-box, .bg-gray-100').forEach(function(box) {
-                            box.style.paddingTop = '6px';
-                            box.style.paddingBottom = '14px';
-                        });
-                        // Give footer italic line extra breathing room
-                        var lastDiv = clonedEl.lastElementChild;
-                        if (lastDiv) {
-                            lastDiv.style.paddingBottom = '6px';
-                            lastDiv.style.marginBottom = '0px';
-                        }
                     }
                 });
             });
@@ -2755,14 +2726,14 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             if (typeof html2canvas === 'undefined') { showAlert("Fitur unduh memuat..."); return; }
             var el = getEl('bonNotaContent'); if (!el) return;
             captureReceiptToCanvas(el).then(function(canvas) {
-                var fileName = 'NotaBON_' + (currentBonCustomer || 'Customer').replace(/\s+/g, '_') + '.jpg';
+                var fileName = 'NotaBON_' + (currentBonCustomer || 'Customer').replace(/\s+/g, '_') + '.png';
                 canvas.toBlob(function(blob) {
-                    var file = new File([blob], fileName, { type: 'image/jpeg' });
+                    var file = new File([blob], fileName, { type: 'image/png' });
                     if (navigator.canShare && navigator.canShare({ files: [file] })) {
                         navigator.share({ files: [file], title: 'Nota BON', text: 'Berikut Nota BON Anda.' })
                         .catch(function(error) { if (error.name !== 'AbortError') fallbackDownload(blob, fileName); });
                     } else fallbackDownload(blob, fileName);
-                }, 'image/jpeg', 0.95);
+                }, 'image/png');
             }).catch(function(err) { showAlert('Gagal proses gambar: ' + err.message); });
         }
 
@@ -4203,12 +4174,12 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     el.style.boxShadow = oS; el.style.border = oB; el.style.borderRadius = oR;
                     if (btn) btn.innerHTML = origTxt;
                     canvas.toBlob(function(blob) {
-                        var fN = 'Nota_' + ((getVal('custName','') || 'Pelanggan').trim()).replace(/\s+/g, '_') + '.jpg';
-                        var file = new File([blob], fN, { type: 'image/jpeg' });
+                        var fN = 'Nota_' + ((getVal('custName','') || 'Pelanggan').trim()).replace(/\s+/g, '_') + '.png';
+                        var file = new File([blob], fN, { type: 'image/png' });
                         if (navigator.canShare && navigator.canShare({ files: [file] })) {
                             navigator.share({ files: [file], title: 'Nota', text: 'Berikut Nota Anda.' }).catch(function(e) { if (e.name !== 'AbortError') fallbackDownload(blob, fN); });
                         } else fallbackDownload(blob, fN);
-                    }, 'image/jpeg', 0.95);
+                    }, 'image/png');
                 }).catch(function(err) {
                     el.style.boxShadow = oS; el.style.border = oB; el.style.borderRadius = oR;
                     if (btn) btn.innerHTML = origTxt;
@@ -4294,18 +4265,18 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var el = getEl('historyNotaContent'); if (!el) return;
             var item = getViewedHistory();
             var safeName = ((item && item.name) || 'Pelanggan').replace(/\s+/g, '_');
-            var fileName = 'Nota_' + safeName + '.jpg';
+            var fileName = 'Nota_' + safeName + '.png';
             var oS = el.style.boxShadow, oB = el.style.border;
             el.style.boxShadow = 'none'; el.style.border = 'none';
             setTimeout(function() {
                 captureReceiptToCanvas(el).then(function(canvas) {
                     el.style.boxShadow = oS; el.style.border = oB;
                     canvas.toBlob(function(blob) {
-                        var file = new File([blob], fileName, { type: 'image/jpeg' });
+                        var file = new File([blob], fileName, { type: 'image/png' });
                         if (navigator.canShare && navigator.canShare({ files: [file] })) {
                             navigator.share({ files: [file], title: 'Nota', text: 'Berikut Nota Anda.' }).catch(function(e) { if (e.name !== 'AbortError') fallbackDownload(blob, fileName); });
                         } else fallbackDownload(blob, fileName);
-                    }, 'image/jpeg', 0.95);
+                    }, 'image/png');
                 }).catch(function(err) {
                     el.style.boxShadow = oS; el.style.border = oB;
                     showAlert('Gagal proses: ' + err.message);
