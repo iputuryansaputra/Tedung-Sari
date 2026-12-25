@@ -241,6 +241,7 @@
                                     <input type="file" id="importSettingsFile" accept=".json" class="hidden" onchange="importData(event)">
                                 </label>
                             </div>
+                            <button type="button" onclick="cleanEmptyDraftOrders()" class="w-full bg-amber-900/25 hover:bg-amber-900/45 border border-amber-500/40 text-amber-300 font-bold py-2 rounded-xl text-xs transition">🧹 Bersihkan Draf Kosong</button>
                         </div>
                     </div>
 
@@ -1346,6 +1347,31 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             if (typeof deleteOrdersFromCloud === 'function') deleteOrdersFromCloud(oldIds);
             refreshDatalists(); renderHistory(); populateMonthFilter(); renderProfitList(); renderBonList(); renderBookingList(); updateBonBadge(); updateBookingBadge();
             showAlert("🗑️ Semua riwayat berhasil dihapus.");
+        }
+        function cleanEmptyDraftOrders() {
+            var removedIds = [];
+            chatHistoryData = chatHistoryData.filter(function(h) {
+                if (!h) return false;
+                var hasNota = !!(h.notaHtml && String(h.notaHtml).trim() !== '');
+                var isDeal = !!(profitData[h.id] && profitData[h.id].isDeal);
+                var nameStr = String(h.name || '').trim().toLowerCase();
+                var isEmptyName = (!nameStr || nameStr === 'tanpa nama');
+                var isZeroCost = (!h.finalCost || h.finalCost === 0);
+                var isEmptyRoute = (!h.pickup || String(h.pickup).trim() === '' || String(h.pickup).trim() === '-') && (!h.dropoff || String(h.dropoff).trim() === '' || String(h.dropoff).trim() === '-');
+                if (!hasNota && !isDeal && isZeroCost && (isEmptyName || isEmptyRoute)) {
+                    removedIds.push(h.id);
+                    return false;
+                }
+                return true;
+            });
+            if (removedIds.length === 0) {
+                showAlert('✨ Tidak ada draf kosong yang perlu dibersihkan.');
+                return;
+            }
+            try { localStorage.setItem('tedungHistory_v1', JSON.stringify(chatHistoryData)); } catch (e) {}
+            if (typeof deleteOrdersFromCloud === 'function') deleteOrdersFromCloud(removedIds);
+            refreshDatalists(); renderHistory(); populateMonthFilter(); renderProfitList(); renderBonList(); renderBookingList(); updateBonBadge(); updateBookingBadge();
+            showAlert('🧹 Berhasil membersihkan ' + removedIds.length + ' draf kosong dari HP & Cloud!');
         }
         function loadProfitData() {
             try { var raw = localStorage.getItem('tedungProfit_v1'); if (raw) { var parsed = JSON.parse(raw); if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) profitData = parsed; else profitData = {}; } else profitData = {}; }
@@ -3228,6 +3254,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var items = [];
                 var noDateItems = [];
                 chatHistoryData.forEach(function(h) {
+                    // Hanya tampilkan order yang sudah punya nota final (sama seperti Profit Tracker)
+                    if (!h || !h.notaHtml || h.notaHtml === '') return;
                     if (!hasExplicitCustDate(h)) {
                         noDateItems.push(h);
                         return;
@@ -3340,6 +3368,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var tomorrow = new Date(today); tomorrow.setDate(tomorrow.getDate() + 1);
                 var count = 0;
                 chatHistoryData.forEach(function(h) {
+                    if (!h || !h.notaHtml || h.notaHtml === '') return;
                     var orderDate = parseNoteDate(h.formData && h.formData.custDate, h.id);
                     if (orderDate) {
                         var d = new Date(orderDate.getFullYear(), orderDate.getMonth(), orderDate.getDate());
@@ -4270,9 +4299,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             resetApp();
             var dateStr = new Date().toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
             currentHistoryId = Date.now();
-            chatHistoryData.unshift({ id: currentHistoryId, date: dateStr, name: '', pickup: '', dropoff: '', routePoints: [], notaHtml: '', suratTxt: '' });
-            if (chatHistoryData.length > 50) chatHistoryData.pop();
-            saveHistory(); calculatePrices(); goToStep(2);
+            calculatePrices(); goToStep(2);
         }
 
         function processInput() {
@@ -4599,6 +4626,12 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
 
                 if (currentHistoryId) {
                     var h = chatHistoryData.find(function(x) { return x.id === currentHistoryId; });
+                    if (!h) {
+                        var nowDateStr = new Date().toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+                        h = { id: currentHistoryId, date: nowDateStr, name: d.name || '', pickup: d.pickup || '', dropoff: d.dropoff || '', routePoints: d.routePoints || [], notaHtml: '', suratTxt: '' };
+                        chatHistoryData.unshift(h);
+                        if (chatHistoryData.length > 50) chatHistoryData.pop();
+                    }
                     if (h) {
                         h.notaHtml = notaHtml; h.suratTxt = suratTxt; h.name = d.name; h.pickup = d.pickup; h.dropoff = d.dropoff;
                         h.routePoints = d.routePoints;
