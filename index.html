@@ -2640,7 +2640,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var dd = String(dt.getDate()).padStart(2, '0');
             var mon = monthsShort[dt.getMonth()] || 'Jan';
             var yyyy = dt.getFullYear();
-            return dd + mon + yyyy;
+            return dd + ' ' + mon + ' ' + yyyy;
         }
         function getOrderedBonStops(item) {
             var pts = (item && item.formData && Array.isArray(item.formData.routePoints))
@@ -2929,10 +2929,10 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var badge = getShortBonDateBadge(item);
                 var stopsStr = getOrderedBonStops(item).join(' → ');
                 mCtx.font = '400 10px ' + MONO;
-                var stopLines = _cWrapText(mCtx, stopsStr, innerW - 14);
+                var stopLines = _cWrapText(mCtx, stopsStr, innerW - 18);
                 var hasDivider = idx < items.length - 1;
                 y += 18 + stopLines.length * 14.5 + (hasDivider ? 16 : 6);
-                return { badge: badge, price: formatRupiah(item.finalCost || 0), stopLines: stopLines, hasDivider: hasDivider };
+                return { num: (idx + 1) + '.', badge: badge, price: formatRupiah(item.finalCost || 0), stopLines: stopLines, hasDivider: hasDivider };
             });
 
             var boxH = 58;
@@ -2998,14 +2998,19 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
 
             // Order blocks
             orderLayouts.forEach(function(ol) {
-                var bw = 66, bh = 18, by = y - bh / 2;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#000000';
+                ctx.font = '700 10.5px ' + MONO;
+                ctx.fillText(ol.num, PAD, y);
+
+                var bx = PAD + 18, bw = 80, bh = 18, by = y - bh / 2;
                 ctx.fillStyle = '#e5e7eb';
-                _cRoundRect(ctx, PAD, by, bw, bh, 4);
+                _cRoundRect(ctx, bx, by, bw, bh, 4);
                 ctx.fill();
                 ctx.fillStyle = '#1f2937';
-                ctx.font = '700 9px ' + MONO;
+                ctx.font = '700 8.5px ' + MONO;
                 ctx.textAlign = 'center';
-                ctx.fillText(ol.badge, PAD + bw / 2, y + 0.3);
+                ctx.fillText(ol.badge, bx + bw / 2, y + 0.3);
 
                 ctx.textAlign = 'right';
                 ctx.fillStyle = '#000000';
@@ -3017,7 +3022,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 ctx.fillStyle = '#374151';
                 ctx.font = '400 10px ' + MONO;
                 ol.stopLines.forEach(function(line, li) {
-                    ctx.fillText(line, PAD + 14, y + li * 14.5);
+                    ctx.fillText(line, PAD + 18, y + li * 14.5);
                 });
                 y += ol.stopLines.length * 14.5;
 
@@ -3117,10 +3122,10 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     return da.getTime() - db.getTime() || (a.id - b.id);
                 });
                 var txt = "*PENAGIHAN - TEDUNG SARI PICKUP*\n\nHalo Bpk/Ibu *" + customerName + "*,\nBerikut rincian tagihan pengiriman yang belum diselesaikan:\n\n";
-                items.forEach(function(item) {
+                items.forEach(function(item, i) {
                     var dateBadge = getShortBonDateBadge(item);
                     var stopsText = getOrderedBonStops(item).join(' → ');
-                    txt += "[" + dateBadge + "]  *" + formatRupiah(item.finalCost || 0) + "*\n" + stopsText + "\n\n";
+                    txt += (i + 1) + ". [" + dateBadge + "]  *" + formatRupiah(item.finalCost || 0) + "*\n   " + stopsText + "\n\n";
                 });
                 txt += "----------------------------\n*TOTAL TAGIHAN : " + formatRupiah(total) + "*\n----------------------------\n\n";
                 var bank = getGarageSettings().bank || '-';
@@ -3156,10 +3161,13 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     var borderCls = i < items.length - 1 ? 'border-b border-dashed border-gray-300 pb-2.5 mb-2.5' : '';
                     ordersHtml += '<div class="' + borderCls + '">' +
                         '<div class="flex items-center justify-between gap-2 mb-1">' +
-                            '<span class="nota-badge bg-gray-200 text-gray-800 text-[9px] font-bold px-2 h-[17px] rounded tracking-tight tabular-nums shrink-0"><span class="nota-badge-txt">' + escHtml(dateBadge) + '</span></span>' +
+                            '<div class="flex items-center gap-1.5 min-w-0">' +
+                                '<span class="text-[10.5px] font-bold text-black tabular-nums shrink-0 w-4">' + (i + 1) + '.</span>' +
+                                '<span class="nota-badge bg-gray-200 text-gray-800 text-[8.5px] font-bold px-2 h-[17px] rounded tracking-tight tabular-nums shrink-0"><span class="nota-badge-txt">' + escHtml(dateBadge) + '</span></span>' +
+                            '</div>' +
                             '<span class="text-[11px] font-bold text-black tabular-nums shrink-0">' + formatRupiah(item.finalCost || 0) + '</span>' +
                         '</div>' +
-                        '<p class="pl-3.5 text-[9.5px] leading-snug text-gray-700 break-words">' + stopsHtml + '</p>' +
+                        '<p class="pl-5 text-[9.5px] leading-snug text-gray-700 break-words">' + stopsHtml + '</p>' +
                     '</div>';
                 });
                 var html = '<div class="text-center mb-3"><h1 class="text-[14px] font-bold tracking-wider uppercase leading-tight">TEDUNG SARI PICKUP</h1><h2 class="text-[10px] font-bold tracking-wide border-b border-black pb-2 mt-0.5 uppercase">NOTA BON</h2></div>' +
