@@ -42,35 +42,45 @@
         input[type="date"]::-webkit-calendar-picker-indicator { display: none; -webkit-appearance: none; }
         input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
 
+        .nota-lunas-stamp-wrap {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+            z-index: 10;
+            overflow: hidden;
+        }
         .lunas-stamp {
             display: inline-block;
-            border: 2.5px double #059669;
-            outline: 1px solid rgba(5, 150, 105, 0.35);
-            outline-offset: 2px;
-            color: #059669;
-            background: rgba(5, 150, 105, 0.04);
-            padding: 4px 12px 3px 12px;
-            border-radius: 6px;
+            border: 3px double rgba(5, 150, 105, 0.58);
+            outline: 1.5px solid rgba(5, 150, 105, 0.32);
+            outline-offset: 3px;
+            color: rgba(5, 150, 105, 0.58);
+            background: transparent;
+            padding: 8px 20px 6px 20px;
+            border-radius: 8px;
             text-align: center;
-            transform: rotate(-7deg);
+            transform: rotate(-16deg);
             font-family: ui-monospace, Menlo, "SF Mono", "Courier New", monospace;
-            letter-spacing: 0.14em;
+            letter-spacing: 0.16em;
             line-height: 1.15;
             user-select: none;
         }
         .lunas-stamp-title {
-            font-size: 16px;
+            font-size: 26px;
             font-weight: 900;
-            letter-spacing: 0.18em;
+            letter-spacing: 0.2em;
             display: block;
-            border-bottom: 1.5px solid rgba(5, 150, 105, 0.55);
-            padding-bottom: 2px;
-            margin-bottom: 2px;
+            border-bottom: 2px solid rgba(5, 150, 105, 0.48);
+            padding-bottom: 3px;
+            margin-bottom: 3px;
         }
         .lunas-stamp-date {
-            font-size: 9px;
+            font-size: 11px;
             font-weight: 700;
-            letter-spacing: 0.08em;
+            letter-spacing: 0.1em;
             display: block;
         }
     </style>
@@ -437,7 +447,7 @@
                 <div class="p-5 space-y-5 flex-grow">
                     <div>
                         <h4 class="text-gray-400 text-[10px] font-bold mb-2 uppercase tracking-wider">🧾 Nota Digital</h4>
-                        <div class="p-5 bg-white text-black nota-font text-xs border border-gray-300 rounded-xl shadow-lg w-full" id="historyNotaContent"></div>
+                        <div class="relative p-5 bg-white text-black nota-font text-xs border border-gray-300 rounded-xl shadow-lg w-full" id="historyNotaContent"></div>
                         <div class="grid grid-cols-2 gap-2 mt-3">
                             <button type="button" onclick="openHistoryMapsRoute()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2 py-2.5 text-[11px] font-bold rounded-xl transition shadow-lg">🗺️ Rute Maps</button>
                             <button type="button" onclick="downloadHistoryNota()" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-2.5 text-[11px] font-bold rounded-xl transition shadow-lg">💾 Simpan</button>
@@ -567,9 +577,9 @@
                             <div class="bg-[#121212] p-2.5 rounded-xl border border-slate-500 text-center"><label class="block text-[9px] font-bold text-gray-400 uppercase mb-1">🏁 ➡️ 🏠</label><div class="flex items-center justify-center bg-[#050505] rounded-lg p-1 border border-slate-600/80"><input type="number" id="distEmpty2" value="0" class="w-full bg-transparent border-0 p-0.5 text-center text-sm font-bold text-white focus:ring-0 calculation-trigger"><span class="text-[10px] text-gray-500 font-bold pr-1">km</span></div></div>
                         </div>
 
-                        <div class="grid grid-cols-2 gap-3">
-                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">⏱️ Estimasi Waktu</label><div class="relative flex items-center"><input type="number" step="0.5" id="estHours" value="1" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger"><span class="absolute right-3 text-gray-500 text-[10px] font-bold">Jam</span></div></div>
-                            <div><label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">🔄 Tipe Rute</label><select id="destCount" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger appearance-none"><option value="1">1 Tujuan</option><option value="2">Banyak Tujuan</option></select></div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-gray-500 mb-1.5 uppercase tracking-wide">🔄 Tipe Rute</label>
+                            <select id="destCount" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-3 text-sm focus:border-indigo-500 transition-all calculation-trigger appearance-none"><option value="1">1 Tujuan</option><option value="2">Banyak Tujuan</option></select>
                         </div>
                         <div class="bg-amber-900/10 p-4 rounded-2xl border border-amber-900/30 space-y-3">
                             <label class="block text-[10px] font-bold text-amber-500/80 uppercase tracking-wider">⚠️ Biaya & Kondisi Khusus</label>
@@ -579,7 +589,7 @@
                                 <label class="flex items-center gap-3 text-sm text-gray-300 cursor-pointer bg-[#121212] p-3 rounded-xl border border-slate-600/80 transition hover:bg-[#1a1a1a]"><input type="checkbox" id="chkHeavy" class="w-4 h-4 text-amber-500 bg-[#050505] border-slate-500 rounded focus:ring-amber-500 calculation-trigger"><span>🏋️ Muatan > 1 Ton <span class="text-gray-500 text-xs" id="lblHeavyCost">(+50k)</span></span></label>
                                 <label class="flex items-center gap-3 text-sm text-gray-300 cursor-pointer bg-[#121212] p-3 rounded-xl border border-slate-600/80 transition hover:bg-[#1a1a1a]"><input type="checkbox" id="chkSteep" class="w-4 h-4 text-amber-500 bg-[#050505] border-slate-500 rounded focus:ring-amber-500 calculation-trigger"><span>⛰️ Rute Terjal <span class="text-gray-500 text-xs" id="lblSteepCost">(+50k)</span></span></label>
                                 <div class="flex items-center justify-between gap-2 text-sm text-gray-300 bg-[#121212] p-3 rounded-xl border border-slate-600/80 transition hover:bg-[#1a1a1a]">
-                                    <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0"><input type="checkbox" id="chkDriverLabor" class="w-4 h-4 text-amber-500 bg-[#050505] border-slate-500 rounded focus:ring-amber-500 calculation-trigger shrink-0"><span class="truncate">💪 Tenaga Sopir</span></label>
+                                    <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0"><input type="checkbox" id="chkDriverLabor" class="w-4 h-4 text-amber-500 bg-[#050505] border-slate-500 rounded focus:ring-amber-500 calculation-trigger shrink-0"><span class="truncate">🛠️ Service Tambahan</span></label>
                                     <select id="driverLaborRate" class="bg-[#050505] border border-slate-500 text-white rounded-lg px-2 py-1.5 text-xs focus:ring-1 focus:ring-blue-500 calculation-trigger shrink-0 w-[86px]"><option value="25000">Rp 25k</option><option value="50000" selected>Rp 50k</option><option value="75000">Rp 75k</option><option value="100000">Rp 100k</option></select>
                                 </div>
                                 <div class="flex items-center justify-between gap-2 text-sm text-gray-300 bg-[#121212] p-3 rounded-xl border border-slate-600/80 mt-1 overflow-hidden">
@@ -617,6 +627,13 @@
                         <div id="cardWaktu" class="relative bg-[#050505] border border-slate-600/80 rounded-2xl p-5 hover:border-blue-500/50 transition-all cursor-pointer flex flex-col shadow-inner" onclick="selectMethod('waktu')">
                             <div class="flex justify-between items-start mb-3"><div><h3 class="font-bold text-lg text-white font-heading">Sewa Waktu</h3><p class="text-[11px] text-gray-400">Berdasarkan durasi</p></div><span id="badgeWaktu" class="hidden bg-blue-600 text-white text-[10px] px-3 py-1 rounded-full font-bold shadow-lg">✅ DIPILIH</span></div>
                             <ul class="text-xs space-y-2 text-gray-300 mb-4 font-medium" id="rincianWaktu"></ul>
+                            <div class="flex items-center justify-between gap-2 bg-[#121212] border border-slate-600/80 rounded-xl p-2.5 mb-3" onclick="event.stopPropagation()">
+                                <span class="text-xs font-bold text-gray-300 flex items-center gap-1.5">⏱️ Estimasi Waktu</span>
+                                <div class="relative flex items-center w-28">
+                                    <input type="number" step="0.5" min="0" id="estHours" value="1" class="w-full bg-[#050505] border border-slate-500 text-white rounded-lg py-1.5 pl-2.5 pr-9 text-sm font-bold text-right focus:border-indigo-500 transition-all calculation-trigger">
+                                    <span class="absolute right-2.5 text-gray-500 text-[10px] font-bold">Jam</span>
+                                </div>
+                            </div>
                             <div class="border-t border-slate-600/80 pt-4 flex flex-col gap-2 mt-auto"><div class="flex justify-between items-end"><span class="font-bold text-gray-500 uppercase text-[10px] tracking-widest">Total Bayar</span><span class="text-2xl font-extrabold text-blue-400 font-heading" id="totalWaktu">Rp 0</span></div></div>
                         </div>
                     </div>
@@ -2552,7 +2569,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
 
         function buildLunasStampHtml(paidAt) {
             var dateLabel = formatPaidDateShort(paidAt);
-            return '<div class="nota-lunas-stamp-wrap flex justify-center my-3">' +
+            return '<div class="nota-lunas-stamp-wrap">' +
                 '<div class="lunas-stamp">' +
                 '<span class="lunas-stamp-title">LUNAS</span>' +
                 '<span class="lunas-stamp-date">' + escHtml(dateLabel) + '</span>' +
@@ -2924,7 +2941,10 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var cRit = parseInt(data.ritCount, 10) || 1;
             var cPickupDisp = (cRit > 1 && typeof data.singleRitPickupSopir === 'number') ? data.singleRitPickupSopir : (data.pickupSopirCost || 0);
             var feeRows = [{ label: 'Pickup + Sopir', val: formatRupiah(cPickupDisp), color: '#111827', bold: false }];
-            if (cRit > 1) feeRows.push({ label: 'Jumlah Rit', val: cRit + 'x', color: '#111827', bold: true });
+            if (cRit > 1) {
+                feeRows.push({ label: 'Jumlah Rit', val: cRit + 'x', color: '#111827', bold: true });
+                feeRows.push({ label: 'Subtotal', val: formatRupiah(data.pickupSopirCost || 0), color: '#111827', bold: true, subtotal: true });
+            }
             if ((data.helperCost || 0) > 0) feeRows.push({ label: 'Helper', val: formatRupiah(data.helperCost), color: '#111827', bold: false });
             if (Array.isArray(data.customCostItems)) {
                 data.customCostItems.forEach(function(cc) {
@@ -2936,8 +2956,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             y += feeRows.length * 17 - 4 + 16 + 18;
 
             var boxH = 58;
-            var stampSpace = data.isPaid ? 64 : 0;
-            y += boxH + stampSpace + 22 + 24;
+            y += boxH + 22 + 24;
 
             var totalH = Math.ceil(y);
             var canvas = document.createElement('canvas');
@@ -3036,12 +3055,28 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             // Fee rows
             y += 14;
             feeRows.forEach(function(fr) {
+                if (fr.subtotal) {
+                    ctx.save();
+                    ctx.setLineDash([2, 2]);
+                    ctx.strokeStyle = '#d1d5db';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(PAD, y - 9); ctx.lineTo(W - PAD, y - 9); ctx.stroke();
+                    ctx.restore();
+                }
                 ctx.fillStyle = fr.color;
                 ctx.font = (fr.bold ? '700 ' : '400 ') + '11px ' + MONO;
                 ctx.textAlign = 'left';
                 ctx.fillText(fr.label, PAD, y);
                 ctx.textAlign = 'right';
                 ctx.fillText(fr.val, W - PAD, y);
+                if (fr.subtotal) {
+                    ctx.save();
+                    ctx.setLineDash([2, 2]);
+                    ctx.strokeStyle = '#d1d5db';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.moveTo(PAD, y + 9); ctx.lineTo(W - PAD, y + 9); ctx.stroke();
+                    ctx.restore();
+                }
                 y += 17;
             });
 
@@ -3077,49 +3112,44 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             ctx.fillText(':', PAD + 44, y + 47);
             ctx.fillText('I Putu Rian Saputra', PAD + 56, y + 47);
 
-            // Optional Lunas rubber stamp (single cohesive frame with paid date)
-            y += boxH;
-            if (data.isPaid) {
-                var stampDateStr = formatPaidDateShort(data.paidAt);
-                var sw = 128, sh = 46;
-                ctx.save();
-                ctx.translate(W / 2, y + 34);
-                ctx.rotate(-7 * Math.PI / 180);
-                // Soft ink tint fill
-                ctx.fillStyle = 'rgba(5, 150, 105, 0.05)';
-                _cRoundRect(ctx, -sw / 2, -sh / 2, sw, sh, 6);
-                ctx.fill();
-                // Outer frame
-                ctx.strokeStyle = 'rgba(5, 150, 105, 0.45)';
-                ctx.lineWidth = 1;
-                _cRoundRect(ctx, -sw / 2 - 2.5, -sh / 2 - 2.5, sw + 5, sh + 5, 7);
-                ctx.stroke();
-                // Main border
-                ctx.strokeStyle = '#059669';
-                ctx.lineWidth = 2;
-                _cRoundRect(ctx, -sw / 2, -sh / 2, sw, sh, 5);
-                ctx.stroke();
-                // Inner divider
-                ctx.strokeStyle = 'rgba(5, 150, 105, 0.55)';
-                ctx.lineWidth = 1.2;
-                ctx.beginPath(); ctx.moveTo(-sw / 2 + 10, 4); ctx.lineTo(sw / 2 - 10, 4); ctx.stroke();
-                // Text inside same stamp
-                ctx.fillStyle = '#059669';
-                ctx.textAlign = 'center';
-                ctx.font = '900 17px ' + MONO;
-                ctx.fillText('LUNAS', 0, -7);
-                ctx.font = '700 9.5px ' + MONO;
-                ctx.fillText(stampDateStr, 0, 14);
-                ctx.restore();
-                y += 64;
-            }
-
             // Footer
-            y += 22;
+            y += boxH + 22;
             ctx.textAlign = 'center';
             ctx.fillStyle = '#111827';
             ctx.font = 'italic 700 9.5px ' + SANS;
             ctx.fillText('Matur Suksma / Terima Kasih', W / 2, y);
+
+            // Optional Lunas rubber stamp (tilted semi-transparent overlay in center of receipt)
+            if (data.isPaid) {
+                var stampDateStr = formatPaidDateShort(data.paidAt);
+                var sw = 158, sh = 62;
+                ctx.save();
+                ctx.globalAlpha = 0.44;
+                ctx.translate(W / 2, totalH * 0.5);
+                ctx.rotate(-16 * Math.PI / 180);
+                // Outer frame
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 1.2;
+                _cRoundRect(ctx, -sw / 2 - 3.5, -sh / 2 - 3.5, sw + 7, sh + 7, 9);
+                ctx.stroke();
+                // Main border
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 2.6;
+                _cRoundRect(ctx, -sw / 2, -sh / 2, sw, sh, 7);
+                ctx.stroke();
+                // Inner divider
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 1.4;
+                ctx.beginPath(); ctx.moveTo(-sw / 2 + 12, 6); ctx.lineTo(sw / 2 - 12, 6); ctx.stroke();
+                // Text inside same stamp
+                ctx.fillStyle = '#059669';
+                ctx.textAlign = 'center';
+                ctx.font = '900 25px ' + MONO;
+                ctx.fillText('LUNAS', 0, -10);
+                ctx.font = '700 11.5px ' + MONO;
+                ctx.fillText(stampDateStr, 0, 19);
+                ctx.restore();
+            }
 
             return canvas;
         }
@@ -4699,7 +4729,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 if (isTraffic) { addCost += est.trafficCost; addHtml += '<li class="flex justify-between text-amber-400"><span>🚦 Macet:</span> <b>+' + formatRupiah(est.trafficCost) + '</b></li>'; }
                 if (isHeavy) { addCost += est.heavyCost; addHtml += '<li class="flex justify-between text-amber-400"><span>🏋️ Muatan Berat:</span> <b>+' + formatRupiah(est.heavyCost) + '</b></li>'; }
                 if (isSteep) { addCost += est.steepCost; addHtml += '<li class="flex justify-between text-amber-400"><span>⛰️ Terjal:</span> <b>+' + formatRupiah(est.steepCost) + '</b></li>'; }
-                if (isDriverLabor) { addCost += driverLaborCost; addHtml += '<li class="flex justify-between text-amber-400"><span>💪 Tenaga Sopir:</span> <b>+' + formatRupiah(driverLaborCost) + '</b></li>'; }
+                if (isDriverLabor) { addCost += driverLaborCost; addHtml += '<li class="flex justify-between text-amber-400"><span>🛠️ Service Tambahan:</span> <b>+' + formatRupiah(driverLaborCost) + '</b></li>'; }
                 var singleRitJarak = costJarak + addCost;
                 var helperCost = helpers * helperRate;
                 var extraHtml = '';
@@ -4843,7 +4873,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     '</div>' +
                     '<div class="mb-2.5 space-y-1 text-[10.5px]">' +
                         '<div class="flex justify-between"><span class="flex-1 pr-2">Pickup + Sopir</span><span class="shrink-0 tabular-nums">' + formatRupiah((selectedMethod === 'jarak' && (d.ritCount || 1) > 1 && typeof d.singleRitPickupSopir === 'number') ? d.singleRitPickupSopir : pickupSopirCost) + '</span></div>' +
-                        ((selectedMethod === 'jarak' && (d.ritCount || 1) > 1) ? '<div class="flex justify-between font-bold"><span class="flex-1 pr-2">Jumlah Rit</span><span class="shrink-0 tabular-nums">' + d.ritCount + 'x</span></div>' : '') +
+                        ((selectedMethod === 'jarak' && (d.ritCount || 1) > 1) ? '<div class="flex justify-between font-bold"><span class="flex-1 pr-2">Jumlah Rit</span><span class="shrink-0 tabular-nums">' + d.ritCount + 'x</span></div><div class="flex justify-between font-bold border-y border-dashed border-gray-300 py-1 my-1"><span class="flex-1 pr-2">Subtotal</span><span class="shrink-0 tabular-nums">' + formatRupiah(pickupSopirCost) + '</span></div>' : '') +
                         (helperCost > 0 ? '<div class="flex justify-between"><span class="flex-1 pr-2">Helper</span><span class="shrink-0 tabular-nums">' + formatRupiah(helperCost) + '</span></div>' : '') +
                         customCostHtml +
                         (discount > 0 ? '<div class="flex justify-between text-red-600 font-bold pt-0.5"><span class="flex-1 pr-2">Diskon</span><span class="shrink-0 tabular-nums">-' + formatRupiah(discount) + '</span></div>' : '') +
@@ -4936,7 +4966,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var routeLines = formatRouteTextLines(d.routePoints, d.pickup, d.dropoff);
                 var rCnt = (selectedMethod === 'jarak' ? (d.ritCount || 1) : 1);
                 var pDisp = (rCnt > 1 && typeof d.singleRitPickupSopir === 'number') ? d.singleRitPickupSopir : pickupSopirCost;
-                var ritLine = rCnt > 1 ? "• Jumlah Rit     : " + rCnt + "x\n" : "";
+                var ritLine = rCnt > 1 ? "• Jumlah Rit     : " + rCnt + "x\n• *Subtotal      : " + formatRupiah(pickupSopirCost) + "*\n" : "";
                 var txt = "*TEDUNG SARI PICKUP*\n*NOTA PENGIRIMAN*\n\nPelanggan : " + d.name + "\nTanggal   : " + d.date + "\nMuatan    : " + d.cargo + "\n----------------------------\n*DETAIL RUTE:*\n" + routeLines + "\n----------------------------\n*RINCIAN BIAYA:*\n• Pickup + Sopir : " + formatRupiah(pDisp) + "\n" + ritLine + (helperCost > 0 ? "• Helper         : " + formatRupiah(helperCost) + "\n" : "") + customCostText + (discount > 0 ? "• Diskon         : -" + formatRupiah(discount) + "\n" : "") + "----------------------------\n*TOTAL PEMBAYARAN : " + formatRupiah(finalCost) + "*\n\nTransfer : BRI " + (garage.bank||'-') + "\na/n I Putu Rian Saputra\n\n_Matur Suksma_";
                 copyToClipboard(txt, 'button[onclick="copyNotaText()"]', '✅ Tersalin');
             } catch(e) { showAlert('Error: ' + e.message); }
@@ -5013,7 +5043,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var rCnt = item.ritCount || ((item.formData && parseInt(item.formData.ritCount, 10)) || 1);
             if (item.method && item.method !== 'jarak') rCnt = 1;
             var pDisp = (rCnt > 1 && typeof item.singleRitPickupSopir === 'number') ? item.singleRitPickupSopir : (rCnt > 1 ? Math.round(pickupSopirCost / rCnt) : pickupSopirCost);
-            var ritLine = rCnt > 1 ? "• Jumlah Rit     : " + rCnt + "x\n" : "";
+            var ritLine = rCnt > 1 ? "• Jumlah Rit     : " + rCnt + "x\n• *Subtotal      : " + formatRupiah(pickupSopirCost) + "*\n" : "";
             var txt = "*TEDUNG SARI PICKUP*\n*NOTA PENGIRIMAN*\n\nPelanggan : " + (item.name || '-') + "\nTanggal   : " + (item.date || '-') + "\nMuatan    : " + cargo + "\n----------------------------\n*DETAIL RUTE:*\n" + routeLines + "\n----------------------------\n*RINCIAN BIAYA:*\n• Pickup + Sopir : " + formatRupiah(pDisp) + "\n" + ritLine + (helperCost > 0 ? "• Helper         : " + formatRupiah(helperCost) + "\n" : "") + customCostText + (discount > 0 ? "• Diskon         : -" + formatRupiah(discount) + "\n" : "") + "----------------------------\n*TOTAL PEMBAYARAN : " + formatRupiah(finalCost) + "*\n\nTransfer : BRI " + (garage.bank || '-') + "\na/n I Putu Rian Saputra\n\n_Matur Suksma_";
             return txt;
         }
@@ -5156,13 +5186,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var vPd = profitData[id];
                 var notaContent = item.notaHtml || '';
                 if (vPd && vPd.isPaid === true) {
-                    var stampBlock = buildLunasStampHtml(vPd.paidAt || item.id);
-                    var marker = '<div class="text-center font-bold italic mt-3 text-[9.5px]">Matur Suksma / Terima Kasih</div>';
-                    if (notaContent.indexOf(marker) !== -1) {
-                        notaContent = notaContent.replace(marker, stampBlock + marker);
-                    } else {
-                        notaContent += stampBlock;
-                    }
+                    notaContent += buildLunasStampHtml(vPd.paidAt || item.id);
                 }
                 hnc.innerHTML = notaContent;
             }
