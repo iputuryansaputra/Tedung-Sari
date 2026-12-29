@@ -41,6 +41,38 @@
         #zoomNotaContent { font-family: 'Space Mono', monospace; }
         input[type="date"]::-webkit-calendar-picker-indicator { display: none; -webkit-appearance: none; }
         input[type="date"] { -webkit-appearance: none; appearance: none; min-width: 0; max-width: 100%; }
+
+        .lunas-stamp {
+            display: inline-block;
+            border: 2.5px double #059669;
+            outline: 1px solid rgba(5, 150, 105, 0.35);
+            outline-offset: 2px;
+            color: #059669;
+            background: rgba(5, 150, 105, 0.04);
+            padding: 4px 12px 3px 12px;
+            border-radius: 6px;
+            text-align: center;
+            transform: rotate(-7deg);
+            font-family: ui-monospace, Menlo, "SF Mono", "Courier New", monospace;
+            letter-spacing: 0.14em;
+            line-height: 1.15;
+            user-select: none;
+        }
+        .lunas-stamp-title {
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.18em;
+            display: block;
+            border-bottom: 1.5px solid rgba(5, 150, 105, 0.55);
+            padding-bottom: 2px;
+            margin-bottom: 2px;
+        }
+        .lunas-stamp-date {
+            font-size: 9px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            display: block;
+        }
     </style>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -546,11 +578,15 @@
                                 <label class="flex items-center gap-3 text-sm text-gray-300 cursor-pointer bg-[#121212] p-3 rounded-xl border border-slate-600/80 transition hover:bg-[#1a1a1a]"><input type="checkbox" id="chkTraffic" class="w-4 h-4 text-amber-500 bg-[#050505] border-slate-500 rounded focus:ring-amber-500 calculation-trigger"><span>🚦 Macet Parah <span class="text-gray-500 text-xs" id="lblTrafficCost">(+50k)</span></span></label>
                                 <label class="flex items-center gap-3 text-sm text-gray-300 cursor-pointer bg-[#121212] p-3 rounded-xl border border-slate-600/80 transition hover:bg-[#1a1a1a]"><input type="checkbox" id="chkHeavy" class="w-4 h-4 text-amber-500 bg-[#050505] border-slate-500 rounded focus:ring-amber-500 calculation-trigger"><span>🏋️ Muatan > 1 Ton <span class="text-gray-500 text-xs" id="lblHeavyCost">(+50k)</span></span></label>
                                 <label class="flex items-center gap-3 text-sm text-gray-300 cursor-pointer bg-[#121212] p-3 rounded-xl border border-slate-600/80 transition hover:bg-[#1a1a1a]"><input type="checkbox" id="chkSteep" class="w-4 h-4 text-amber-500 bg-[#050505] border-slate-500 rounded focus:ring-amber-500 calculation-trigger"><span>⛰️ Rute Terjal <span class="text-gray-500 text-xs" id="lblSteepCost">(+50k)</span></span></label>
-                                <div class="flex items-center justify-between gap-3 text-sm text-gray-300 bg-[#121212] p-3 rounded-xl border border-slate-600/80 mt-2">
-                                    <span class="flex items-center gap-1.5">👷 Helper:</span>
-                                    <div class="flex items-center gap-2">
-                                        <div class="flex items-center bg-[#050505] rounded-lg p-1 gap-1 border border-slate-500"><button type="button" onclick="adjustHelper(-1)" class="w-7 h-7 bg-[#242424] hover:bg-red-900/50 text-white rounded-md font-bold flex items-center justify-center transition text-lg">&minus;</button><input type="number" id="helperCount" value="0" min="0" class="w-10 bg-transparent border-0 text-white text-center text-sm font-bold focus:ring-0 calculation-trigger p-0"><button type="button" onclick="adjustHelper(1)" class="w-7 h-7 bg-[#242424] hover:bg-green-900/50 text-white rounded-md font-bold flex items-center justify-center transition text-lg">+</button></div>
-                                        <select id="helperRate" class="bg-[#050505] border border-slate-500 text-white rounded-lg p-2 text-xs focus:ring-1 focus:ring-blue-500 calculation-trigger"><option value="50000">Rp 50k</option><option value="75000">Rp 75k</option><option value="100000">Rp 100k</option></select>
+                                <div class="flex items-center justify-between gap-2 text-sm text-gray-300 bg-[#121212] p-3 rounded-xl border border-slate-600/80 transition hover:bg-[#1a1a1a]">
+                                    <label class="flex items-center gap-3 cursor-pointer flex-1 min-w-0"><input type="checkbox" id="chkDriverLabor" class="w-4 h-4 text-amber-500 bg-[#050505] border-slate-500 rounded focus:ring-amber-500 calculation-trigger shrink-0"><span class="truncate">💪 Tenaga Sopir</span></label>
+                                    <select id="driverLaborRate" class="bg-[#050505] border border-slate-500 text-white rounded-lg px-2 py-1.5 text-xs focus:ring-1 focus:ring-blue-500 calculation-trigger shrink-0 w-[86px]"><option value="25000">Rp 25k</option><option value="50000" selected>Rp 50k</option><option value="75000">Rp 75k</option><option value="100000">Rp 100k</option></select>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 text-sm text-gray-300 bg-[#121212] p-3 rounded-xl border border-slate-600/80 mt-1 overflow-hidden">
+                                    <span class="flex items-center gap-1 whitespace-nowrap shrink-0 text-xs sm:text-sm">👷 Helper:</span>
+                                    <div class="flex items-center gap-1.5 min-w-0 shrink-0">
+                                        <div class="flex items-center bg-[#050505] rounded-lg p-0.5 gap-0.5 border border-slate-500 shrink-0"><button type="button" onclick="adjustHelper(-1)" class="w-6 h-7 bg-[#242424] hover:bg-red-900/50 text-white rounded-md font-bold flex items-center justify-center transition text-base">&minus;</button><input type="number" id="helperCount" value="0" min="0" class="w-7 bg-transparent border-0 text-white text-center text-xs font-bold focus:ring-0 calculation-trigger p-0"><button type="button" onclick="adjustHelper(1)" class="w-6 h-7 bg-[#242424] hover:bg-green-900/50 text-white rounded-md font-bold flex items-center justify-center transition text-base">+</button></div>
+                                        <select id="helperRate" class="bg-[#050505] border border-slate-500 text-white rounded-lg px-2 py-1.5 text-xs focus:ring-1 focus:ring-blue-500 calculation-trigger shrink-0 w-[82px]"><option value="50000">Rp 50k</option><option value="75000">Rp 75k</option><option value="100000">Rp 100k</option></select>
                                     </div>
                                 </div>
                             </div>
@@ -568,6 +604,14 @@
                         <div id="cardJarak" class="relative bg-[#050505] border border-slate-600/80 rounded-2xl p-5 hover:border-blue-500/50 transition-all cursor-pointer flex flex-col shadow-inner" onclick="selectMethod('jarak')">
                             <div class="flex justify-between items-start mb-3"><div><h3 class="font-bold text-lg text-white font-heading">Jarak Tempuh</h3><p class="text-[11px] text-gray-400">Berdasarkan total kilometer</p></div><span id="badgeJarak" class="hidden bg-blue-600 text-white text-[10px] px-3 py-1 rounded-full font-bold shadow-lg">✅ DIPILIH</span></div>
                             <ul class="text-xs space-y-2 text-gray-300 mb-4 font-medium" id="rincianJarak"></ul>
+                            <div class="flex items-center justify-between gap-2 bg-[#121212] border border-slate-600/80 rounded-xl p-2.5 mb-3" onclick="event.stopPropagation()">
+                                <span class="text-xs font-bold text-gray-300 flex items-center gap-1.5">🔁 Jumlah Rit</span>
+                                <div class="flex items-center bg-[#050505] rounded-lg p-0.5 gap-1 border border-slate-500">
+                                    <button type="button" onclick="event.stopPropagation(); adjustRit(-1)" class="w-7 h-7 bg-[#242424] hover:bg-red-900/50 text-white rounded-md font-bold flex items-center justify-center transition text-lg">&minus;</button>
+                                    <input type="number" id="ritCount" value="1" min="1" onchange="if((parseInt(this.value)||1)<1)this.value=1; calculatePrices();" class="w-10 bg-transparent border-0 text-white text-center text-sm font-bold focus:ring-0 calculation-trigger p-0">
+                                    <button type="button" onclick="event.stopPropagation(); adjustRit(1)" class="w-7 h-7 bg-[#242424] hover:bg-green-900/50 text-white rounded-md font-bold flex items-center justify-center transition text-lg">+</button>
+                                </div>
+                            </div>
                             <div class="border-t border-slate-600/80 pt-4 flex flex-col gap-2 mt-auto"><div class="flex justify-between items-end"><span class="font-bold text-gray-500 uppercase text-[10px] tracking-widest">Total Bayar</span><span class="text-2xl font-extrabold text-blue-400 font-heading" id="totalJarak">Rp 0</span></div></div>
                         </div>
                         <div id="cardWaktu" class="relative bg-[#050505] border border-slate-600/80 rounded-2xl p-5 hover:border-blue-500/50 transition-all cursor-pointer flex flex-col shadow-inner" onclick="selectMethod('waktu')">
@@ -796,9 +840,17 @@
                 </div>
             </div>
             <div class="flex-grow overflow-y-auto p-4 space-y-3">
-                <div class="flex gap-2 items-center bg-[#0f0f0f] border border-slate-600/80 rounded-xl p-2 shadow-lg">
+                <div class="grid grid-cols-2 gap-1.5 bg-[#0f0f0f] border border-slate-600/80 rounded-xl p-1 shadow-lg">
+                    <button type="button" id="bonTabUnpaid" onclick="switchBonTab('unpaid')" class="py-2 rounded-lg text-[11px] font-bold transition bg-red-600/20 text-red-400 border border-red-500/40">🔴 Belum Lunas</button>
+                    <button type="button" id="bonTabPaid" onclick="switchBonTab('paid')" class="py-2 rounded-lg text-[11px] font-bold transition text-gray-400 border border-transparent hover:text-gray-200">✅ Sudah Lunas</button>
+                </div>
+                <div id="bonUnpaidFilterWrap" class="flex gap-2 items-center bg-[#0f0f0f] border border-slate-600/80 rounded-xl p-2 shadow-lg">
                     <label class="text-[10px] font-bold text-gray-400 whitespace-nowrap">Filter:</label>
                     <select id="bonFilterSelect" onchange="renderBonList()" class="flex-1 bg-[#121212] border border-slate-500 text-white rounded-lg p-2 text-xs focus:border-red-500 appearance-none"><option value="all">Semua Nota Belum Lunas</option><option value="30">Lewat 30 Hari</option><option value="60">Lewat 60 Hari</option></select>
+                </div>
+                <div id="bonPaidSearchWrap" class="hidden flex gap-2 items-center bg-[#0f0f0f] border border-slate-600/80 rounded-xl p-2 shadow-lg">
+                    <span class="text-xs text-gray-400 pl-1">🔍</span>
+                    <input type="text" id="bonPaidSearch" oninput="renderBonList()" placeholder="Cari nama customer..." class="flex-1 bg-[#121212] border border-slate-500 text-white rounded-lg px-2.5 py-2 text-xs focus:border-emerald-500">
                 </div>
                 <div id="bonList" class="space-y-3"></div>
             </div>
@@ -2489,26 +2541,143 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         }
 
         // ==================== RENDER BON ====================
+        var bonActiveTab = 'unpaid';
+
+        function formatPaidDateShort(ts) {
+            var d = ts ? new Date(ts) : new Date();
+            if (isNaN(d.getTime())) d = new Date();
+            var monthsShort = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+            return d.getDate() + ' ' + monthsShort[d.getMonth()] + ' ' + d.getFullYear();
+        }
+
+        function buildLunasStampHtml(paidAt) {
+            var dateLabel = formatPaidDateShort(paidAt);
+            return '<div class="nota-lunas-stamp-wrap flex justify-center my-3">' +
+                '<div class="lunas-stamp">' +
+                '<span class="lunas-stamp-title">LUNAS</span>' +
+                '<span class="lunas-stamp-date">' + escHtml(dateLabel) + '</span>' +
+                '</div></div>';
+        }
+
+        function switchBonTab(tab) {
+            bonActiveTab = (tab === 'paid') ? 'paid' : 'unpaid';
+            var btnU = getEl('bonTabUnpaid'), btnP = getEl('bonTabPaid');
+            var fWrap = getEl('bonUnpaidFilterWrap'), sWrap = getEl('bonPaidSearchWrap');
+            if (bonActiveTab === 'unpaid') {
+                if (btnU) btnU.className = 'py-2 rounded-lg text-[11px] font-bold transition bg-red-600/20 text-red-400 border border-red-500/40';
+                if (btnP) btnP.className = 'py-2 rounded-lg text-[11px] font-bold transition text-gray-400 border border-transparent hover:text-gray-200';
+                if (fWrap) fWrap.classList.remove('hidden');
+                if (sWrap) sWrap.classList.add('hidden');
+            } else {
+                if (btnP) btnP.className = 'py-2 rounded-lg text-[11px] font-bold transition bg-emerald-600/20 text-emerald-400 border border-emerald-500/40';
+                if (btnU) btnU.className = 'py-2 rounded-lg text-[11px] font-bold transition text-gray-400 border border-transparent hover:text-gray-200';
+                if (fWrap) fWrap.classList.add('hidden');
+                if (sWrap) sWrap.classList.remove('hidden');
+            }
+            renderBonList();
+        }
+
         function renderBonList() {
             try {
                 var container = getEl('bonList'); if (!container) return;
-                var filter = getVal('bonFilterSelect', 'all');
                 var now = Date.now();
                 var unpaidItems = [];
+                var paidItems = [];
                 Object.keys(profitData).forEach(function(id) {
                     var pd = profitData[id];
-                    if (pd && pd.isDeal && pd.isPaid === false) {
+                    if (pd && pd.isDeal) {
                         var item = chatHistoryData.find(function(h) { return String(h.id) === String(id); });
-                        if (item) unpaidItems.push(item);
+                        if (item && item.notaHtml && item.notaHtml !== '') {
+                            if (pd.isPaid === false) unpaidItems.push(item);
+                            else if (pd.isPaid === true) paidItems.push(item);
+                        }
                     }
                 });
+
+                // Always keep top summary cards showing live unpaid piutang
+                var unpaidGroups = {};
+                unpaidItems.forEach(function(item) {
+                    var rawName = (item.name || 'Tanpa Nama').trim();
+                    var key = rawName.toLowerCase();
+                    if (!unpaidGroups[key]) unpaidGroups[key] = { displayName: rawName, items: [], total: 0 };
+                    unpaidGroups[key].items.push(item);
+                    unpaidGroups[key].total += (item.finalCost || 0);
+                });
+                var unpaidGroupArr = Object.values(unpaidGroups).sort(function(a,b) { return b.total - a.total; });
+                currentBonGroups = unpaidGroupArr;
+                var grandTotalUnpaid = 0;
+                unpaidGroupArr.forEach(function(g) { grandTotalUnpaid += g.total; });
+                var totalEl = getEl('bonTotalUnpaid'); if (totalEl) totalEl.textContent = formatRupiah(grandTotalUnpaid);
+                var countEl = getEl('bonCustomerCount'); if (countEl) countEl.textContent = unpaidGroupArr.length + ' Orang';
+
+                if (bonActiveTab === 'paid') {
+                    var q = (getVal('bonPaidSearch', '') || '').trim().toLowerCase();
+                    if (q) {
+                        paidItems = paidItems.filter(function(item) {
+                            return (item.name || '').toLowerCase().indexOf(q) !== -1;
+                        });
+                    }
+                    var paidGroups = {};
+                    paidItems.forEach(function(item) {
+                        var rawName = (item.name || 'Tanpa Nama').trim();
+                        var key = rawName.toLowerCase();
+                        if (!paidGroups[key]) paidGroups[key] = { displayName: rawName, items: [], total: 0, latestPaidAt: 0 };
+                        paidGroups[key].items.push(item);
+                        paidGroups[key].total += (item.finalCost || 0);
+                        var pAt = (profitData[item.id] && profitData[item.id].paidAt) ? profitData[item.id].paidAt : item.id;
+                        if (pAt > paidGroups[key].latestPaidAt) paidGroups[key].latestPaidAt = pAt;
+                    });
+                    var paidGroupArr = Object.values(paidGroups).sort(function(a,b) { return b.latestPaidAt - a.latestPaidAt; });
+                    if (paidGroupArr.length === 0) {
+                        container.innerHTML = '<div class="bg-[#0f0f0f] border border-slate-600/80 rounded-2xl p-8 text-center"><div class="text-4xl mb-2 opacity-50">🗂️</div><p class="text-gray-300 font-bold text-sm">Belum ada arsip lunas</p><p class="text-gray-500 text-xs mt-1">' + (q ? 'Nama customer tidak ditemukan.' : 'Nota yang ditandai lunas akan tersimpan di sini.') + '</p></div>';
+                        return;
+                    }
+                    var pHtml = '';
+                    paidGroupArr.forEach(function(g, index) {
+                        pHtml += '<div class="bg-[#0f0f0f] border border-emerald-800/40 rounded-2xl shadow-lg overflow-hidden mb-3">';
+                        pHtml += '<div class="bg-[#121212] p-3 flex justify-between items-center cursor-pointer border-b border-slate-600/80" onclick="toggleBonAccordion(\'bon-paid-' + index + '\')">';
+                        pHtml += '<div class="flex-1 min-w-0"><p class="text-sm font-bold text-white truncate">👤 ' + escHtml(g.displayName) + '</p><p class="text-[10px] text-emerald-400/80 mt-0.5">' + g.items.length + ' Nota lunas</p></div>';
+                        pHtml += '<div class="text-right shrink-0 ml-2 flex flex-col items-end"><p class="text-sm font-bold text-emerald-400">' + formatRupiah(g.total) + '</p><span class="text-[10px] text-blue-400 font-bold" id="ico-bon-paid-' + index + '">▼ Expand</span></div></div>';
+                        pHtml += '<div id="bon-paid-' + index + '" class="hidden p-3 space-y-2 bg-[#050505]">';
+                        g.items.sort(function(a,b) {
+                            var pa = (profitData[a.id] && profitData[a.id].paidAt) || a.id;
+                            var pb = (profitData[b.id] && profitData[b.id].paidAt) || b.id;
+                            return pb - pa;
+                        }).forEach(function(item) {
+                            var pd = profitData[item.id] || {};
+                            var paidDateStr = formatPaidDateShort(pd.paidAt || item.id);
+                            var cargo = (item.formData && item.formData.custCargo) ? item.formData.custCargo : '-';
+                            var orderDate = (item.formData && item.formData.custDate) ? item.formData.custDate : (item.date || '-');
+                            pHtml += '<div class="bg-[#121212] border border-slate-600/80 rounded-xl p-3 flex flex-col gap-1 shadow-md cursor-pointer hover:border-emerald-500/50 transition" onclick="viewHistory(' + item.id + ')">';
+                            pHtml += '<div class="flex justify-between items-center gap-2 mb-0.5">';
+                            pHtml += '<span class="text-[10px] text-gray-400 font-semibold">📅 ' + escHtml(orderDate) + '</span>';
+                            pHtml += '<span class="text-[9px] bg-emerald-900/30 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/60 font-bold">✅ LUNAS · ' + escHtml(paidDateStr) + '</span>';
+                            pHtml += '</div>';
+                            pHtml += '<div class="flex justify-between items-end mt-1">';
+                            pHtml += '<p class="text-[11px] text-gray-400 truncate flex items-center gap-1.5"><span class="text-yellow-600">📦</span> ' + escHtml(cargo) + '</p>';
+                            pHtml += '<p class="text-sm font-bold text-emerald-400">' + formatRupiah(item.finalCost || 0) + '</p>';
+                            pHtml += '</div>';
+                            pHtml += '<div class="mt-2 pt-2 border-t border-slate-600/80 flex justify-between items-center gap-2">';
+                            pHtml += '<span class="text-[10px] text-blue-400 font-semibold">Tap untuk lihat nota berstempel</span>';
+                            pHtml += '<button type="button" onclick="event.stopPropagation(); markNotaUnpaid(' + item.id + ')" class="bg-gray-800 border border-slate-500 text-gray-300 hover:bg-red-900/40 hover:text-red-300 hover:border-red-500/50 px-2.5 py-1 rounded-lg text-[10px] font-bold transition">↩ Batal Lunas</button>';
+                            pHtml += '</div></div>';
+                        });
+                        pHtml += '</div></div>';
+                    });
+                    container.innerHTML = pHtml;
+                    return;
+                }
+
+                // Unpaid tab rendering
+                var filter = getVal('bonFilterSelect', 'all');
+                var filteredUnpaid = unpaidItems.slice();
                 if (filter !== 'all') {
                     var days = parseInt(filter);
                     var msLimit = days * 24 * 60 * 60 * 1000;
-                    unpaidItems = unpaidItems.filter(function(item) { return (now - item.id) >= msLimit; });
+                    filteredUnpaid = filteredUnpaid.filter(function(item) { return (now - item.id) >= msLimit; });
                 }
                 var groups = {};
-                unpaidItems.forEach(function(item) {
+                filteredUnpaid.forEach(function(item) {
                     var rawName = (item.name || 'Tanpa Nama').trim();
                     var key = rawName.toLowerCase();
                     if (!groups[key]) groups[key] = { displayName: rawName, items: [], total: 0 };
@@ -2517,10 +2686,6 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 });
                 var groupArr = Object.values(groups).sort(function(a,b) { return b.total - a.total; });
                 currentBonGroups = groupArr;
-                var grandTotal = 0;
-                groupArr.forEach(function(g) { grandTotal += g.total; });
-                var totalEl = getEl('bonTotalUnpaid'); if (totalEl) totalEl.textContent = formatRupiah(grandTotal);
-                var countEl = getEl('bonCustomerCount'); if (countEl) countEl.textContent = groupArr.length + ' Orang';
                 
                 if (groupArr.length === 0) {
                     container.innerHTML = '<div class="bg-[#0f0f0f] border border-slate-600/80 rounded-2xl p-8 text-center"><div class="text-4xl mb-2 opacity-50">🎉</div><p class="text-emerald-400 font-bold text-sm">Semua Lunas!</p><p class="text-gray-500 text-xs mt-1">Tidak ada piutang di periode ini.</p></div>';
@@ -2595,6 +2760,15 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             profitData[id].isPaid = true;
             profitData[id].paidAt = Date.now();
             saveProfitData(); renderBonList(); renderProfitList(); updateBonBadge();
+        }
+
+        function markNotaUnpaid(id) {
+            if (!profitData[id]) return;
+            showConfirm('Kembalikan nota ini ke daftar Belum Lunas?', function() {
+                profitData[id].isPaid = false;
+                delete profitData[id].paidAt;
+                saveProfitData(); renderBonList(); renderProfitList(); updateBonBadge();
+            });
         }
 
         function markGroupPaid(customerName) {
@@ -2747,7 +2921,10 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
 
             y += 4 + 14;
 
-            var feeRows = [{ label: 'Pickup + Sopir', val: formatRupiah(data.pickupSopirCost || 0), color: '#111827', bold: false }];
+            var cRit = parseInt(data.ritCount, 10) || 1;
+            var cPickupDisp = (cRit > 1 && typeof data.singleRitPickupSopir === 'number') ? data.singleRitPickupSopir : (data.pickupSopirCost || 0);
+            var feeRows = [{ label: 'Pickup + Sopir', val: formatRupiah(cPickupDisp), color: '#111827', bold: false }];
+            if (cRit > 1) feeRows.push({ label: 'Jumlah Rit', val: cRit + 'x', color: '#111827', bold: true });
             if ((data.helperCost || 0) > 0) feeRows.push({ label: 'Helper', val: formatRupiah(data.helperCost), color: '#111827', bold: false });
             if (Array.isArray(data.customCostItems)) {
                 data.customCostItems.forEach(function(cc) {
@@ -2759,7 +2936,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             y += feeRows.length * 17 - 4 + 16 + 18;
 
             var boxH = 58;
-            y += boxH + 22 + 24;
+            var stampSpace = data.isPaid ? 64 : 0;
+            y += boxH + stampSpace + 22 + 24;
 
             var totalH = Math.ceil(y);
             var canvas = document.createElement('canvas');
@@ -2899,8 +3077,45 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             ctx.fillText(':', PAD + 44, y + 47);
             ctx.fillText('I Putu Rian Saputra', PAD + 56, y + 47);
 
+            // Optional Lunas rubber stamp (single cohesive frame with paid date)
+            y += boxH;
+            if (data.isPaid) {
+                var stampDateStr = formatPaidDateShort(data.paidAt);
+                var sw = 128, sh = 46;
+                ctx.save();
+                ctx.translate(W / 2, y + 34);
+                ctx.rotate(-7 * Math.PI / 180);
+                // Soft ink tint fill
+                ctx.fillStyle = 'rgba(5, 150, 105, 0.05)';
+                _cRoundRect(ctx, -sw / 2, -sh / 2, sw, sh, 6);
+                ctx.fill();
+                // Outer frame
+                ctx.strokeStyle = 'rgba(5, 150, 105, 0.45)';
+                ctx.lineWidth = 1;
+                _cRoundRect(ctx, -sw / 2 - 2.5, -sh / 2 - 2.5, sw + 5, sh + 5, 7);
+                ctx.stroke();
+                // Main border
+                ctx.strokeStyle = '#059669';
+                ctx.lineWidth = 2;
+                _cRoundRect(ctx, -sw / 2, -sh / 2, sw, sh, 5);
+                ctx.stroke();
+                // Inner divider
+                ctx.strokeStyle = 'rgba(5, 150, 105, 0.55)';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath(); ctx.moveTo(-sw / 2 + 10, 4); ctx.lineTo(sw / 2 - 10, 4); ctx.stroke();
+                // Text inside same stamp
+                ctx.fillStyle = '#059669';
+                ctx.textAlign = 'center';
+                ctx.font = '900 17px ' + MONO;
+                ctx.fillText('LUNAS', 0, -7);
+                ctx.font = '700 9.5px ' + MONO;
+                ctx.fillText(stampDateStr, 0, 14);
+                ctx.restore();
+                y += 64;
+            }
+
             // Footer
-            y += boxH + 22;
+            y += 22;
             ctx.textAlign = 'center';
             ctx.fillStyle = '#111827';
             ctx.font = 'italic 700 9.5px ' + SANS;
@@ -4294,8 +4509,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 name = name || ''; amount = amount || '';
                 var container = getEl('customCostsContainer'); if (!container) return;
                 var div = document.createElement('div');
-                div.className = 'flex gap-2 items-center';
-                div.innerHTML = '<input type="text" value="' + escHtml(name) + '" placeholder="Nama Biaya" class="flex-1 bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-indigo-500 calculation-trigger custom-cost-name"><div class="relative w-28"><span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-gray-500 text-[10px] font-bold">Rp</span><input type="number" value="' + amount + '" placeholder="0" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 pl-7 text-xs text-right focus:border-indigo-500 calculation-trigger custom-cost-amount"></div><button type="button" onclick="this.parentElement.remove(); calculatePrices(); generateDocs();" class="text-red-500 bg-red-500/10 w-8 h-8 flex items-center justify-center rounded-lg transition"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button>';
+                div.className = 'custom-cost-card bg-[#121212] border border-slate-600/80 rounded-xl p-2.5 space-y-2';
+                div.innerHTML = '<div class="flex gap-2 items-center"><input type="text" value="' + escHtml(name) + '" placeholder="Nama Biaya (mis. Karcis Masuk)" class="flex-1 min-w-0 bg-[#050505] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-indigo-500 calculation-trigger custom-cost-name"><button type="button" onclick="this.closest(\'.custom-cost-card\').remove(); calculatePrices(); generateDocs();" class="text-red-400 bg-red-500/10 hover:bg-red-500/20 w-9 h-9 shrink-0 flex items-center justify-center rounded-xl transition border border-red-500/20"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg></button></div><div class="relative w-full"><span class="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-bold">Rp</span><input type="number" value="' + amount + '" placeholder="0" class="w-full bg-[#050505] border border-slate-500 text-emerald-300 font-bold rounded-xl p-2.5 pl-9 text-sm text-right focus:border-indigo-500 calculation-trigger custom-cost-amount"></div>';
                 container.appendChild(div);
                 div.querySelectorAll('input').forEach(function(el) { el.addEventListener('input', function() { calculatePrices(); generateDocs(); }); });
                 calculatePrices();
@@ -4421,6 +4636,12 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             i.value = v; calculatePrices();
         }
 
+        function adjustRit(a) {
+            var i = getEl('ritCount'); if (!i) return;
+            var v = (parseInt(i.value) || 1) + a; if (v < 1) v = 1;
+            i.value = v; calculatePrices();
+        }
+
         // ==================== CALCULATE ====================
         function calculatePrices() {
             try {
@@ -4432,6 +4653,11 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 var isTraffic = ct ? ct.checked : false;
                 var isHeavy = ch ? ch.checked : false;
                 var isSteep = cs ? cs.checked : false;
+                var cdL = getEl('chkDriverLabor');
+                var isDriverLabor = cdL ? cdL.checked : false;
+                var driverLaborRate = parseInt(getVal('driverLaborRate', '50000'), 10) || 50000;
+                var driverLaborCost = isDriverLabor ? driverLaborRate : 0;
+                var ritCount = Math.max(1, parseInt(getVal('ritCount', '1'), 10) || 1);
                 var helpers = parseInt(getVal('helperCount', '0'), 10) || 0;
                 var helperRate = parseInt(getVal('helperRate', '50000'), 10) || 50000;
                 var discount = getNum('discountInput', 0), roundTo = parseInt(getVal('roundingSelect', '0'), 10) || 0;
@@ -4473,11 +4699,24 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 if (isTraffic) { addCost += est.trafficCost; addHtml += '<li class="flex justify-between text-amber-400"><span>🚦 Macet:</span> <b>+' + formatRupiah(est.trafficCost) + '</b></li>'; }
                 if (isHeavy) { addCost += est.heavyCost; addHtml += '<li class="flex justify-between text-amber-400"><span>🏋️ Muatan Berat:</span> <b>+' + formatRupiah(est.heavyCost) + '</b></li>'; }
                 if (isSteep) { addCost += est.steepCost; addHtml += '<li class="flex justify-between text-amber-400"><span>⛰️ Terjal:</span> <b>+' + formatRupiah(est.steepCost) + '</b></li>'; }
+                if (isDriverLabor) { addCost += driverLaborCost; addHtml += '<li class="flex justify-between text-amber-400"><span>💪 Tenaga Sopir:</span> <b>+' + formatRupiah(driverLaborCost) + '</b></li>'; }
+                var singleRitJarak = costJarak + addCost;
                 var helperCost = helpers * helperRate;
-                if (helpers > 0) { addCost += helperCost; addHtml += '<li class="flex justify-between text-amber-400"><span>👷 Helper (' + helpers + '×' + (helperRate/1000) + 'k):</span> <b>+' + formatRupiah(helperCost) + '</b></li>'; }
-                if (customCostTotal > 0) { addCost += customCostTotal; customCostItems.forEach(function(item) { addHtml += '<li class="flex justify-between text-blue-400"><span>➕ ' + escHtml(item.name) + ':</span> <b>+' + formatRupiah(item.amount) + '</b></li>'; }); }
-                costJarak += addCost; costWaktu += addCost;
-                if (addHtml) { rj += '<div class="border-t border-slate-600/80 my-2"></div>' + addHtml; rw += '<div class="border-t border-slate-600/80 my-2"></div>' + addHtml; }
+                var extraHtml = '';
+                if (helpers > 0) { extraHtml += '<li class="flex justify-between text-amber-400"><span>👷 Helper (' + helpers + '×' + (helperRate/1000) + 'k):</span> <b>+' + formatRupiah(helperCost) + '</b></li>'; }
+                if (customCostTotal > 0) { customCostItems.forEach(function(item) { extraHtml += '<li class="flex justify-between text-blue-400"><span>➕ ' + escHtml(item.name) + ':</span> <b>+' + formatRupiah(item.amount) + '</b></li>'; }); }
+                var totalExtras = helperCost + customCostTotal;
+                costJarak = (singleRitJarak * ritCount) + totalExtras;
+                costWaktu += addCost + totalExtras;
+                if (addHtml || extraHtml) {
+                    rj += '<div class="border-t border-slate-600/80 my-2"></div>' + addHtml + extraHtml;
+                    rw += '<div class="border-t border-slate-600/80 my-2"></div>' + addHtml + extraHtml;
+                }
+                if (ritCount > 1) {
+                    rj += '<div class="border-t border-slate-600/80 my-2"></div>';
+                    rj += '<li class="flex justify-between text-blue-300 font-semibold"><span>Subtotal 1 Rit:</span> <b>' + formatRupiah(singleRitJarak) + '</b></li>';
+                    rj += '<li class="flex justify-between text-blue-300 font-semibold"><span>🔁 Jumlah Rit:</span> <b>' + ritCount + '×</b></li>';
+                }
                 var elRJ = getEl('rincianJarak'); if (elRJ) elRJ.innerHTML = rj;
                 var elTJ = getEl('totalJarak'); if (elTJ) elTJ.innerText = formatRupiah(costJarak);
                 var elRW = getEl('rincianWaktu'); if (elRW) elRW.innerHTML = rw;
@@ -4489,6 +4728,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     if (elTJ) elTJ.innerText = formatRupiah(displayJarak) + " *";
                     if (elTW) elTW.innerText = formatRupiah(displayWaktu) + " *";
                 }
+                var effectiveDistPP = selectedMethod === 'jarak' ? (totalDistPP * ritCount) : totalDistPP;
                 var summary = getRoutePointsSummary();
                 calculatedData = {
                     name: (getVal('custName', '') || '').trim() || 'Pelanggan',
@@ -4498,8 +4738,10 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     dropoff: summary.dropoff || '-',
                     routePoints: summary.points,
                     rawJarak: costJarak, rawWaktu: costWaktu, dispJarak: displayJarak, dispWaktu: displayWaktu,
+                    ritCount: ritCount, singleRitPickupSopir: selectedMethod === 'jarak' ? singleRitJarak : (displayWaktu - totalExtras),
+                    driverLaborCost: driverLaborCost,
                     helperCost: helperCost, customCostTotal: customCostTotal, customCostItems: customCostItems,
-                    totalDistPP: totalDistPP, discount: discount, roundTo: roundTo
+                    totalDistPP: effectiveDistPP, discount: discount, roundTo: roundTo
                 };
                 var step4 = getEl('step4');
                 if (step4 && !step4.classList.contains('hidden')) generateDocs();
@@ -4539,6 +4781,9 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 chkTraffic: getEl('chkTraffic') ? getEl('chkTraffic').checked : false,
                 chkHeavy: getEl('chkHeavy') ? getEl('chkHeavy').checked : false,
                 chkSteep: getEl('chkSteep') ? getEl('chkSteep').checked : false,
+                chkDriverLabor: getEl('chkDriverLabor') ? getEl('chkDriverLabor').checked : false,
+                driverLaborRate: getVal('driverLaborRate','50000'),
+                ritCount: getVal('ritCount','1'),
                 chkBongkarMuat: getEl('chkBongkarMuat') ? getEl('chkBongkarMuat').checked : true,
                 helperCount: getVal('helperCount','0'), helperRate: getVal('helperRate','50000'),
                 discountInput: getVal('discountInput','0'), roundingSelect: getVal('roundingSelect','0'),
@@ -4597,7 +4842,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         routeNotaHtml +
                     '</div>' +
                     '<div class="mb-2.5 space-y-1 text-[10.5px]">' +
-                        '<div class="flex justify-between"><span class="flex-1 pr-2">Pickup + Sopir</span><span class="shrink-0 tabular-nums">' + formatRupiah(pickupSopirCost) + '</span></div>' +
+                        '<div class="flex justify-between"><span class="flex-1 pr-2">Pickup + Sopir</span><span class="shrink-0 tabular-nums">' + formatRupiah((selectedMethod === 'jarak' && (d.ritCount || 1) > 1 && typeof d.singleRitPickupSopir === 'number') ? d.singleRitPickupSopir : pickupSopirCost) + '</span></div>' +
+                        ((selectedMethod === 'jarak' && (d.ritCount || 1) > 1) ? '<div class="flex justify-between font-bold"><span class="flex-1 pr-2">Jumlah Rit</span><span class="shrink-0 tabular-nums">' + d.ritCount + 'x</span></div>' : '') +
                         (helperCost > 0 ? '<div class="flex justify-between"><span class="flex-1 pr-2">Helper</span><span class="shrink-0 tabular-nums">' + formatRupiah(helperCost) + '</span></div>' : '') +
                         customCostHtml +
                         (discount > 0 ? '<div class="flex justify-between text-red-600 font-bold pt-0.5"><span class="flex-1 pr-2">Diskon</span><span class="shrink-0 tabular-nums">-' + formatRupiah(discount) + '</span></div>' : '') +
@@ -4645,6 +4891,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                         h.routePoints = d.routePoints;
                         h.finalCost = finalCost; h.helperCost = helperCost; h.customCostTotal = customCostTotal; h.discount = discount;
                         h.baseCost = baseCost; h.method = selectedMethod; h.pickupSopirCost = pickupSopirCost; h.totalDistPP = d.totalDistPP;
+                        h.ritCount = selectedMethod === 'jarak' ? (d.ritCount || 1) : 1;
+                        h.singleRitPickupSopir = (selectedMethod === 'jarak' && typeof d.singleRitPickupSopir === 'number') ? d.singleRitPickupSopir : pickupSopirCost;
                         h.formData = captureFormData();
                         if (profitData[h.id] && !profitData[h.id].revenueManual) {
                             profitData[h.id].revenue = finalCost;
@@ -4686,7 +4934,10 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 if (d.customCostItems && d.customCostItems.length > 0) { d.customCostItems.forEach(function(item) { customCostText += "• " + item.name + " : " + formatRupiah(item.amount) + "\n"; }); }
                 var garage = getGarageSettings();
                 var routeLines = formatRouteTextLines(d.routePoints, d.pickup, d.dropoff);
-                var txt = "*TEDUNG SARI PICKUP*\n*NOTA PENGIRIMAN*\n\nPelanggan : " + d.name + "\nTanggal   : " + d.date + "\nMuatan    : " + d.cargo + "\n----------------------------\n*DETAIL RUTE:*\n" + routeLines + "\n----------------------------\n*RINCIAN BIAYA:*\n• Pickup + Sopir : " + formatRupiah(pickupSopirCost) + "\n" + (helperCost > 0 ? "• Helper         : " + formatRupiah(helperCost) + "\n" : "") + customCostText + (discount > 0 ? "• Diskon         : -" + formatRupiah(discount) + "\n" : "") + "----------------------------\n*TOTAL PEMBAYARAN : " + formatRupiah(finalCost) + "*\n\nTransfer : BRI " + (garage.bank||'-') + "\na/n I Putu Rian Saputra\n\n_Matur Suksma_";
+                var rCnt = (selectedMethod === 'jarak' ? (d.ritCount || 1) : 1);
+                var pDisp = (rCnt > 1 && typeof d.singleRitPickupSopir === 'number') ? d.singleRitPickupSopir : pickupSopirCost;
+                var ritLine = rCnt > 1 ? "• Jumlah Rit     : " + rCnt + "x\n" : "";
+                var txt = "*TEDUNG SARI PICKUP*\n*NOTA PENGIRIMAN*\n\nPelanggan : " + d.name + "\nTanggal   : " + d.date + "\nMuatan    : " + d.cargo + "\n----------------------------\n*DETAIL RUTE:*\n" + routeLines + "\n----------------------------\n*RINCIAN BIAYA:*\n• Pickup + Sopir : " + formatRupiah(pDisp) + "\n" + ritLine + (helperCost > 0 ? "• Helper         : " + formatRupiah(helperCost) + "\n" : "") + customCostText + (discount > 0 ? "• Diskon         : -" + formatRupiah(discount) + "\n" : "") + "----------------------------\n*TOTAL PEMBAYARAN : " + formatRupiah(finalCost) + "*\n\nTransfer : BRI " + (garage.bank||'-') + "\na/n I Putu Rian Saputra\n\n_Matur Suksma_";
                 copyToClipboard(txt, 'button[onclick="copyNotaText()"]', '✅ Tersalin');
             } catch(e) { showAlert('Error: ' + e.message); }
         }
@@ -4711,12 +4962,19 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 if (d.roundTo > 0) finalCost = Math.ceil(finalCost / d.roundTo) * d.roundTo;
                 var helperCost = d.helperCost || 0, customCostTotal = d.customCostTotal || 0;
                 var pickupSopirCost = Math.max(0, baseCost - helperCost - customCostTotal);
+                var curPd = (currentHistoryId && profitData[currentHistoryId]) ? profitData[currentHistoryId] : null;
+                var rCnt = selectedMethod === 'jarak' ? (d.ritCount || 1) : 1;
                 var canvas = renderNotaPengirimanCanvas({
                     name: d.name, date: d.date, cargo: d.cargo,
                     routePoints: d.routePoints || [],
-                    pickupSopirCost: pickupSopirCost, helperCost: helperCost,
+                    pickupSopirCost: pickupSopirCost,
+                    ritCount: rCnt,
+                    singleRitPickupSopir: d.singleRitPickupSopir,
+                    helperCost: helperCost,
                     customCostItems: d.customCostItems || [],
-                    discount: discount, finalCost: finalCost
+                    discount: discount, finalCost: finalCost,
+                    isPaid: !!(curPd && curPd.isPaid === true),
+                    paidAt: curPd ? curPd.paidAt : null
                 });
                 var fN = 'Nota_' + ((getVal('custName','') || 'Pelanggan').trim()).replace(/\s+/g, '_') + '.png';
                 _shareCanvasPng(canvas, fN, 'Nota', 'Berikut Nota Anda.');
@@ -4752,7 +5010,11 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var helperCost = item.helperCost || 0, discount = item.discount || 0, finalCost = item.finalCost || 0;
             var pts = (item.formData && Array.isArray(item.formData.routePoints)) ? item.formData.routePoints.filter(function(p) { return p && p.address && p.address.trim(); }) : (Array.isArray(item.routePoints) ? item.routePoints : []);
             var routeLines = formatRouteTextLines(pts, item.pickup, item.dropoff);
-            var txt = "*TEDUNG SARI PICKUP*\n*NOTA PENGIRIMAN*\n\nPelanggan : " + (item.name || '-') + "\nTanggal   : " + (item.date || '-') + "\nMuatan    : " + cargo + "\n----------------------------\n*DETAIL RUTE:*\n" + routeLines + "\n----------------------------\n*RINCIAN BIAYA:*\n• Pickup + Sopir : " + formatRupiah(pickupSopirCost) + "\n" + (helperCost > 0 ? "• Helper         : " + formatRupiah(helperCost) + "\n" : "") + customCostText + (discount > 0 ? "• Diskon         : -" + formatRupiah(discount) + "\n" : "") + "----------------------------\n*TOTAL PEMBAYARAN : " + formatRupiah(finalCost) + "*\n\nTransfer : BRI " + (garage.bank || '-') + "\na/n I Putu Rian Saputra\n\n_Matur Suksma_";
+            var rCnt = item.ritCount || ((item.formData && parseInt(item.formData.ritCount, 10)) || 1);
+            if (item.method && item.method !== 'jarak') rCnt = 1;
+            var pDisp = (rCnt > 1 && typeof item.singleRitPickupSopir === 'number') ? item.singleRitPickupSopir : (rCnt > 1 ? Math.round(pickupSopirCost / rCnt) : pickupSopirCost);
+            var ritLine = rCnt > 1 ? "• Jumlah Rit     : " + rCnt + "x\n" : "";
+            var txt = "*TEDUNG SARI PICKUP*\n*NOTA PENGIRIMAN*\n\nPelanggan : " + (item.name || '-') + "\nTanggal   : " + (item.date || '-') + "\nMuatan    : " + cargo + "\n----------------------------\n*DETAIL RUTE:*\n" + routeLines + "\n----------------------------\n*RINCIAN BIAYA:*\n• Pickup + Sopir : " + formatRupiah(pDisp) + "\n" + ritLine + (helperCost > 0 ? "• Helper         : " + formatRupiah(helperCost) + "\n" : "") + customCostText + (discount > 0 ? "• Diskon         : -" + formatRupiah(discount) + "\n" : "") + "----------------------------\n*TOTAL PEMBAYARAN : " + formatRupiah(finalCost) + "*\n\nTransfer : BRI " + (garage.bank || '-') + "\na/n I Putu Rian Saputra\n\n_Matur Suksma_";
             return txt;
         }
 
@@ -4809,12 +5071,21 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     : Math.max(0, finalCost + discount - helperCost - (item.customCostTotal || 0));
                 var dateStr = (item.formData && item.formData.custDate) ? item.formData.custDate : (item.date || '-');
                 var cargo = (item.formData && item.formData.custCargo) ? item.formData.custCargo : '-';
+                var hPd = profitData[item.id] || null;
+                var hRit = item.ritCount || ((item.formData && parseInt(item.formData.ritCount, 10)) || 1);
+                if (item.method && item.method !== 'jarak') hRit = 1;
+                var hSingle = (typeof item.singleRitPickupSopir === 'number') ? item.singleRitPickupSopir : (hRit > 1 ? Math.round(pickupSopirCost / hRit) : pickupSopirCost);
                 var canvas = renderNotaPengirimanCanvas({
                     name: item.name || '-', date: dateStr, cargo: cargo,
                     routePoints: pts,
-                    pickupSopirCost: pickupSopirCost, helperCost: helperCost,
+                    pickupSopirCost: pickupSopirCost,
+                    ritCount: hRit,
+                    singleRitPickupSopir: hSingle,
+                    helperCost: helperCost,
                     customCostItems: customItems,
-                    discount: discount, finalCost: finalCost
+                    discount: discount, finalCost: finalCost,
+                    isPaid: !!(hPd && hPd.isPaid === true),
+                    paidAt: hPd ? hPd.paidAt : null
                 });
                 var safeName = ((item.name) || 'Pelanggan').replace(/\s+/g, '_');
                 var fileName = 'Nota_' + safeName + '.png';
@@ -4848,7 +5119,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             renderRoutePoints();
             ['distEmpty1','distLoaded','distEmpty2'].forEach(function(id) { setVal(id, '0'); });
             setVal('estHours', '1'); setVal('destCount', '1');
-            ['chkTraffic','chkHeavy','chkSteep'].forEach(function(id) { var c = getEl(id); if (c) c.checked = false; });
+            ['chkTraffic','chkHeavy','chkSteep','chkDriverLabor'].forEach(function(id) { var c = getEl(id); if (c) c.checked = false; });
+            setVal('driverLaborRate', '50000'); setVal('ritCount', '1');
             var cb = getEl('chkBongkarMuat'); if (cb) cb.checked = true;
             setVal('helperCount', '0'); setVal('helperRate', '50000');
             setVal('discountInput', '0'); setVal('roundingSelect', '0');
@@ -4880,7 +5152,20 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var item = chatHistoryData.find(function(h) { return h.id === id; }); if (!item) return;
             currentViewedHistoryId = id;
             var hnc = getEl('historyNotaContent'), hsc = getEl('historySuratContent');
-            if (hnc) hnc.innerHTML = item.notaHtml;
+            if (hnc) {
+                var vPd = profitData[id];
+                var notaContent = item.notaHtml || '';
+                if (vPd && vPd.isPaid === true) {
+                    var stampBlock = buildLunasStampHtml(vPd.paidAt || item.id);
+                    var marker = '<div class="text-center font-bold italic mt-3 text-[9.5px]">Matur Suksma / Terima Kasih</div>';
+                    if (notaContent.indexOf(marker) !== -1) {
+                        notaContent = notaContent.replace(marker, stampBlock + marker);
+                    } else {
+                        notaContent += stampBlock;
+                    }
+                }
+                hnc.innerHTML = notaContent;
+            }
             if (hsc) hsc.innerText = item.suratTxt;
             var hm = getEl('historyModal'); if (hm) { hm.classList.add('hidden'); hm.classList.remove('flex'); }
             var hd = getEl('historyDetailModal'); if (hd) { hd.classList.remove('hidden'); hd.classList.add('flex'); }
@@ -4950,6 +5235,9 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             var c1 = getEl('chkTraffic'); if (c1) c1.checked = !!f.chkTraffic;
             var c2 = getEl('chkHeavy'); if (c2) c2.checked = !!f.chkHeavy;
             var c3 = getEl('chkSteep'); if (c3) c3.checked = !!f.chkSteep;
+            var cDL = getEl('chkDriverLabor'); if (cDL) cDL.checked = !!f.chkDriverLabor;
+            setVal('driverLaborRate', f.driverLaborRate !== undefined ? f.driverLaborRate : '50000');
+            setVal('ritCount', f.ritCount !== undefined ? f.ritCount : (item.ritCount || '1'));
             var c4 = getEl('chkBongkarMuat'); if (c4) c4.checked = f.chkBongkarMuat !== undefined ? !!f.chkBongkarMuat : true;
             setVal('helperCount', f.helperCount !== undefined ? f.helperCount : 0);
             setVal('helperRate', f.helperRate !== undefined ? f.helperRate : '50000');
