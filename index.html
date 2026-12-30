@@ -125,6 +125,19 @@
             </div>
         </div>
 
+        <!-- CONFIRM MODAL -->
+        <div id="confirmModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[110] hidden items-center justify-center p-4">
+            <div class="bg-[#121212] border border-slate-500 rounded-3xl p-6 max-w-xs w-full shadow-2xl text-center">
+                <div class="text-4xl mb-3">🗑️</div>
+                <h3 class="text-lg font-bold text-white mb-2">Konfirmasi</h3>
+                <p id="confirmMsg" class="text-gray-300 text-xs sm:text-sm mb-6 leading-relaxed whitespace-pre-wrap"></p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" onclick="closeConfirm(false)" class="w-full bg-[#1f1f1f] hover:bg-[#2a2a2a] border border-slate-500 text-gray-200 font-bold py-3 rounded-xl transition text-sm">Batal</button>
+                    <button type="button" onclick="closeConfirm(true)" class="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl transition text-sm shadow-lg">Ya, Lanjut</button>
+                </div>
+            </div>
+        </div>
+
         <!-- ZOOM NOTA MODAL -->
         <div id="zoomModal" class="fixed inset-0 bg-black/95 z-[98] hidden flex-col items-center p-4 overflow-y-auto">
             <div class="w-full max-w-[320px] sm:max-w-sm my-auto">
@@ -960,6 +973,25 @@
         function formatRupiah(n) { if (isNaN(n)) n = 0; return 'Rp ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
         function formatNum(n) { if (isNaN(n)) n = 0; return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "."); }
         function showAlert(msg) { var m = getEl('alertModal'); if (!m) return; var el = getEl('alertMsg'); if (el) el.innerText = msg; m.classList.remove('hidden'); m.classList.add('flex'); }
+        var _confirmCallback = null;
+        function showConfirm(msg, onConfirm) {
+            var m = getEl('confirmModal'), msgEl = getEl('confirmMsg');
+            if (!m || !msgEl) {
+                if (typeof onConfirm === 'function' && window.confirm(msg)) onConfirm();
+                return;
+            }
+            _confirmCallback = (typeof onConfirm === 'function') ? onConfirm : null;
+            msgEl.textContent = msg || 'Yakin ingin melanjutkan?';
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeConfirm(confirmed) {
+            var m = getEl('confirmModal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+            var cb = _confirmCallback;
+            _confirmCallback = null;
+            if (confirmed && typeof cb === 'function') cb();
+        }
         function closeAlert() { var m = getEl('alertModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
         function closeZoom() { var m = getEl('zoomModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
         function closeHistoryDetail() { var m = getEl('historyDetailModal'); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
@@ -5412,7 +5444,7 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         document.addEventListener('touchmove', function(e) { if (e.touches && e.touches.length > 1) { e.preventDefault(); } }, { passive: false });
     </script>
     <!-- FUEL BARCODE MODAL -->
-    <div id="fuelBarcodeModal" class="hidden fixed inset-0 bg-black/90 z-[80] items-center justify-center p-4 backdrop-blur-sm">
+    <div id="fuelBarcodeModal" class="hidden fixed inset-0 bg-black/90 z-[96] items-center justify-center p-4 backdrop-blur-sm">
         <div class="bg-[#0f0f0f] border border-slate-600/80 rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
             <div class="px-5 py-4 border-b border-slate-700/80 flex items-center justify-between bg-[#121212]">
                 <h3 class="text-base font-black text-white font-heading flex items-center gap-2">⛽ Barcode BBM</h3>
