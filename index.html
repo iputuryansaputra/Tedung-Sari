@@ -224,8 +224,11 @@
                             <div class="grid grid-cols-2 gap-2">
                                 <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Batas Km Flat</label><input type="number" step="any" id="estFlatThresholdKm" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
                                 <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Harga Flat (Rp)</label><input type="number" step="any" id="estFlatPrice" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
-                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Bak Kosong (Rp/km)</label><input type="number" step="any" id="estRatePerKmEmpty" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
-                                <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Isi Muatan (Rp/km)</label><input type="number" step="any" id="estRatePerKmLoaded" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
+                                <div class="col-span-2 grid grid-cols-3 gap-1.5">
+                                    <div><label class="block text-[9px] font-bold text-gray-400 mb-1">Tarif 1 (Rp/km)</label><input type="number" step="any" id="estRateCol1" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
+                                    <div><label class="block text-[9px] font-bold text-indigo-300 mb-1">Tarif 2 (Rp/km)</label><input type="number" step="any" id="estRateCol2" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
+                                    <div><label class="block text-[9px] font-bold text-amber-300 mb-1">Tarif 3 (Rp/km)</label><input type="number" step="any" id="estRateCol3" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2 text-xs focus:border-emerald-500"></div>
+                                </div>
                                 <div><label class="block text-[9px] font-bold text-gray-500 mb-1">1 Tujuan (Rp/jam)</label><input type="number" step="any" id="estRatePerHourSingle" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
                                 <div><label class="block text-[9px] font-bold text-gray-500 mb-1">Banyak Tujuan (Rp/jam)</label><input type="number" step="any" id="estRatePerHourMulti" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
                                 <div class="col-span-2"><label class="block text-[9px] font-bold text-gray-500 mb-1">Bongkar Muat (Jam)</label><input type="number" step="0.5" id="estLoadingHours" class="w-full bg-[#121212] border border-slate-500 text-white rounded-xl p-2.5 text-xs focus:border-emerald-500"></div>
@@ -506,9 +509,10 @@
                     <div class="mt-4 flex flex-col items-center gap-3 shrink-0 w-full">
                         <button type="button" onclick="processInput()" id="btnAnalyze" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-3.5 rounded-xl shadow-[0_4px_20px_rgba(37,99,235,0.3)] transition-all flex items-center justify-center gap-2 text-sm tracking-wide">⚡ Proses JSON & Lanjut</button>
                         <button type="button" onclick="manualEntry()" class="w-full bg-[#1a1a1a] hover:bg-[#242424] border border-slate-500 text-gray-300 py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">✏️ Isi Data Manual Kosong</button>
-                        <div class="grid grid-cols-2 gap-3 w-full">
-                            <button type="button" onclick="toggleSettings()" class="bg-[#1a1a1a] hover:bg-[#242424] border border-slate-500 text-gray-300 py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">⚙️ Pengaturan</button>
-                            <button type="button" onclick="toggleHistory()" class="bg-[#1a1a1a] hover:bg-[#242424] border border-slate-500 text-gray-300 py-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition shadow-sm">🕒 Riwayat</button>
+                        <div class="grid grid-cols-3 gap-2 w-full">
+                            <button type="button" onclick="toggleSettings()" class="bg-[#1a1a1a] hover:bg-[#242424] border border-slate-500 text-gray-300 py-3 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition shadow-sm">⚙️ Pengaturan</button>
+                            <button type="button" onclick="toggleHistory()" class="bg-[#1a1a1a] hover:bg-[#242424] border border-slate-500 text-gray-300 py-3 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1 transition shadow-sm">🕒 Riwayat</button>
+                            <button type="button" onclick="openFuelBarcodeModal()" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 py-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition shadow-sm">⛽ BBM</button>
                         </div>
                     </div>
                 </section>
@@ -563,18 +567,10 @@
                     </div>
 
                     <div class="bg-[#050505] p-4 rounded-2xl border border-slate-600/80 space-y-4 shadow-inner">
-                        <div class="bg-emerald-900/10 p-3 rounded-xl border border-emerald-800/30">
-                            <label class="block text-[10px] font-bold text-emerald-400 mb-1.5 uppercase tracking-wide">📸 Scan Gmaps (OCR)</label>
-                            <input type="file" id="ocrInput" accept="image/*" class="hidden" onchange="processOcrImage(event)">
-                            <button type="button" onclick="document.getElementById('ocrInput').click()" id="btnOcr" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-lg text-xs transition shadow-lg flex items-center justify-center gap-2"><span>📷</span> Upload Screenshot</button>
-                            <div id="ocrStatus" class="hidden text-[10px] text-emerald-400 bg-emerald-500/10 p-2 rounded-lg text-center mt-2 animate-pulse border border-emerald-500/20"><span class="loader" style="width:12px;height:12px;border-width:2px;display:inline-block;vertical-align:middle;margin-right:5px;"></span> Membaca gambar...</div>
-                            <div id="ocrResult" class="hidden text-[10px] text-white bg-black/50 p-2 rounded-lg mt-2 border border-slate-500"><div class="flex justify-between mb-1"><span class="text-gray-400">Jarak:</span> <b id="ocrDistText">0 km</b></div><div class="flex justify-between"><span class="text-gray-400">Waktu:</span> <b id="ocrTimeText">0 jam</b></div></div>
-                        </div>
-
                         <div class="grid grid-cols-3 gap-2">
-                            <div class="bg-[#121212] p-2.5 rounded-xl border border-slate-500 text-center"><label class="block text-[9px] font-bold text-gray-400 uppercase mb-1">🏠 ➡️ 📍</label><div class="flex items-center justify-center bg-[#050505] rounded-lg p-1 border border-slate-600/80"><input type="number" id="distEmpty1" value="0" class="w-full bg-transparent border-0 p-0.5 text-center text-sm font-bold text-white focus:ring-0 calculation-trigger"><span class="text-[10px] text-gray-500 font-bold pr-1">km</span></div></div>
-                            <div class="bg-indigo-900/20 p-2.5 rounded-xl border border-indigo-800/50 text-center"><label class="block text-[9px] font-bold text-indigo-400 uppercase mb-1">📍 ➡️ 🏁</label><div class="flex items-center justify-center bg-[#050505] rounded-lg p-1 border border-indigo-900/50"><input type="number" id="distLoaded" value="0" class="w-full bg-transparent border-0 p-0.5 text-center text-sm font-bold text-indigo-300 focus:ring-0 calculation-trigger"><span class="text-[10px] text-indigo-500 font-bold pr-1">km</span></div></div>
-                            <div class="bg-[#121212] p-2.5 rounded-xl border border-slate-500 text-center"><label class="block text-[9px] font-bold text-gray-400 uppercase mb-1">🏁 ➡️ 🏠</label><div class="flex items-center justify-center bg-[#050505] rounded-lg p-1 border border-slate-600/80"><input type="number" id="distEmpty2" value="0" class="w-full bg-transparent border-0 p-0.5 text-center text-sm font-bold text-white focus:ring-0 calculation-trigger"><span class="text-[10px] text-gray-500 font-bold pr-1">km</span></div></div>
+                            <div class="bg-[#121212] p-2.5 rounded-xl border border-slate-500 text-center"><label id="lblRateCol1" class="block text-[10px] font-bold text-gray-300 mb-1">Rp 3rb/km</label><div class="flex items-center justify-center bg-[#050505] rounded-lg p-1 border border-slate-600/80"><input type="number" id="distEmpty1" value="0" class="w-full bg-transparent border-0 p-0.5 text-center text-sm font-bold text-white focus:ring-0 calculation-trigger"><span class="text-[10px] text-gray-500 font-bold pr-1">km</span></div></div>
+                            <div class="bg-indigo-900/20 p-2.5 rounded-xl border border-indigo-800/50 text-center"><label id="lblRateCol2" class="block text-[10px] font-bold text-indigo-300 mb-1">Rp 5rb/km</label><div class="flex items-center justify-center bg-[#050505] rounded-lg p-1 border border-indigo-900/50"><input type="number" id="distLoaded" value="0" class="w-full bg-transparent border-0 p-0.5 text-center text-sm font-bold text-indigo-300 focus:ring-0 calculation-trigger"><span class="text-[10px] text-indigo-500 font-bold pr-1">km</span></div></div>
+                            <div class="bg-amber-900/15 p-2.5 rounded-xl border border-amber-700/50 text-center"><label id="lblRateCol3" class="block text-[10px] font-bold text-amber-300 mb-1">Rp 10rb/km</label><div class="flex items-center justify-center bg-[#050505] rounded-lg p-1 border border-amber-800/50"><input type="number" id="distEmpty2" value="0" class="w-full bg-transparent border-0 p-0.5 text-center text-sm font-bold text-amber-200 focus:ring-0 calculation-trigger"><span class="text-[10px] text-amber-500 font-bold pr-1">km</span></div></div>
                         </div>
 
                         <div>
@@ -949,7 +945,7 @@
         var DEFAULT_GARAGE = { address: "Jln. Narakusuma, Banjar Sebudi, Sumerta Kelod", phone: "08985269283", bank: "0972 0100 4532 501", lat: -8.4089, lon: 115.4835 };
         var DEFAULT_OP_PARAMS = { bbmKmL: 10, hargaBbm: 10000, servisPerKm: 600, sopirPercent: 25, tolParkir: 0 };
         var DEFAULT_ESTIMATION_PARAMS = {
-            flatThresholdKm: 30, flatPrice: 150000, ratePerKmEmpty: 3000, ratePerKmLoaded: 5000,
+            flatThresholdKm: 30, flatPrice: 150000, ratePerKmEmpty: 3000, ratePerKmLoaded: 5000, rateCol1: 3000, rateCol2: 5000, rateCol3: 10000,
             tiers: [{ minKm: 200, discount: 150000 }, { minKm: 160, discount: 100000 }, { minKm: 120, discount: 50000 }],
             ratePerHourSingle: 75000, ratePerHourMulti: 100000, loadingHours: 1,
             trafficCost: 50000, heavyCost: 50000, steepCost: 50000
@@ -1251,14 +1247,23 @@
 
         // ==================== ESTIMATION PARAMS ====================
         function getEstimationParams() {
-            try { var saved = JSON.parse(localStorage.getItem('tedungEstimationParams')); if (saved && typeof saved === 'object') return saved; } catch (e) {}
-            return JSON.parse(JSON.stringify(DEFAULT_ESTIMATION_PARAMS));
+            var base = JSON.parse(JSON.stringify(DEFAULT_ESTIMATION_PARAMS));
+            try {
+                var saved = JSON.parse(localStorage.getItem('tedungEstimationParams'));
+                if (saved && typeof saved === 'object') {
+                    Object.assign(base, saved);
+                    if (saved.rateCol1 === undefined) base.rateCol1 = saved.ratePerKmEmpty !== undefined ? saved.ratePerKmEmpty : 3000;
+                    if (saved.rateCol2 === undefined) base.rateCol2 = saved.ratePerKmLoaded !== undefined ? saved.ratePerKmLoaded : 5000;
+                    if (saved.rateCol3 === undefined) base.rateCol3 = 10000;
+                }
+            } catch (e) {}
+            return base;
         }
         function loadEstimationParamsUI() {
             try {
                 var p = getEstimationParams();
                 setVal('estFlatThresholdKm', p.flatThresholdKm || 30); setVal('estFlatPrice', p.flatPrice || 0);
-                setVal('estRatePerKmEmpty', p.ratePerKmEmpty || 0); setVal('estRatePerKmLoaded', p.ratePerKmLoaded || 0);
+                setVal('estRateCol1', p.rateCol1 != null ? p.rateCol1 : 3000); setVal('estRateCol2', p.rateCol2 != null ? p.rateCol2 : 5000); setVal('estRateCol3', p.rateCol3 != null ? p.rateCol3 : 10000);
                 var t = p.tiers || [];
                 setVal('estTier1Km', (t[0] && t[0].minKm) || ''); setVal('estTier1Disc', (t[0] && t[0].discount) || '');
                 setVal('estTier2Km', (t[1] && t[1].minKm) || ''); setVal('estTier2Disc', (t[1] && t[1].discount) || '');
@@ -1280,7 +1285,7 @@
                 tiers.sort(function(a, b) { return b.minKm - a.minKm; });
                 var p = {
                     flatThresholdKm: getNum('estFlatThresholdKm', 30), flatPrice: getNum('estFlatPrice', 0),
-                    ratePerKmEmpty: getNum('estRatePerKmEmpty', 0), ratePerKmLoaded: getNum('estRatePerKmLoaded', 0),
+                    ratePerKmEmpty: getNum('estRateCol1', 0), ratePerKmLoaded: getNum('estRateCol2', 0), rateCol1: getNum('estRateCol1', 0), rateCol2: getNum('estRateCol2', 0), rateCol3: getNum('estRateCol3', 0),
                     tiers: tiers, ratePerHourSingle: getNum('estRatePerHourSingle', 0), ratePerHourMulti: getNum('estRatePerHourMulti', 0),
                     loadingHours: getNum('estLoadingHours', 1), trafficCost: getNum('estTrafficCost', 0),
                     heavyCost: getNum('estHeavyCost', 0), steepCost: getNum('estSteepCost', 0)
@@ -1303,6 +1308,10 @@
                 var lblHeavy = getEl('lblHeavyCost'); if (lblHeavy) lblHeavy.textContent = '(+' + kFmt(p.heavyCost) + ')';
                 var lblSteep = getEl('lblSteepCost'); if (lblSteep) lblSteep.textContent = '(+' + kFmt(p.steepCost) + ')';
                 var lblBongkar = getEl('lblBongkarMuat'); if (lblBongkar) lblBongkar.textContent = '(+' + (p.loadingHours || 0) + ' Jam)';
+                function rateLabel(n) { return 'Rp ' + (n >= 1000 ? (n/1000) + 'rb' : n) + '/km'; }
+                var lc1 = getEl('lblRateCol1'); if (lc1) lc1.textContent = rateLabel(p.rateCol1 != null ? p.rateCol1 : 3000);
+                var lc2 = getEl('lblRateCol2'); if (lc2) lc2.textContent = rateLabel(p.rateCol2 != null ? p.rateCol2 : 5000);
+                var lc3 = getEl('lblRateCol3'); if (lc3) lc3.textContent = rateLabel(p.rateCol3 != null ? p.rateCol3 : 10000);
             } catch(e) { console.error('updateCostLabels:', e); }
         }
 
@@ -1593,6 +1602,8 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                 html += '<div class="flex items-center justify-between gap-2 bg-[#121212] border border-slate-600/80 rounded-xl p-2.5">';
                 var sb = getUnitServiceBook(u.id);
                 html += '<div class="min-w-0 flex-1"><p class="text-xs font-bold text-white truncate">🚛 ' + escHtml(u.name) + '</p><p class="text-[10px] text-gray-400">' + (u.plate ? escHtml(u.plate) + ' • ' : '') + formatNum(sb.odometer || 0) + ' km</p></div>';
+                var hasBc = !!(u.fuelBarcode);
+                html += '<button type="button" data-unit-id="' + escHtml(u.id) + '" onclick="openFuelBarcodeModal(this.dataset.unitId)" class="px-2 py-1.5 ' + (hasBc ? 'bg-emerald-500/15 hover:bg-emerald-500/25 border-emerald-500/40 text-emerald-300' : 'bg-blue-500/15 hover:bg-blue-500/25 border-blue-500/30 text-blue-300') + ' border rounded-lg text-[10px] font-bold transition shrink-0">⛽ BBM</button>';
                 html += '<button type="button" data-unit-id="' + escHtml(u.id) + '" onclick="openServiceBookModal(this.dataset.unitId)" class="px-2 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 rounded-lg text-[10px] font-bold transition shrink-0">📖 Servis</button>';
                 if (fleetUnits.length > 1) {
                     html += '<button type="button" data-unit-id="' + escHtml(u.id) + '" onclick="removeFleetUnit(this.dataset.unitId)" class="w-7 h-7 bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 rounded-lg text-xs font-bold flex items-center justify-center transition">✕</button>';
@@ -1614,6 +1625,89 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
             renderUnitExpenseList();
             updateProfitStats();
         }
+        // ==================== BARCODE BBM PER UNIT ====================
+        var activeFuelBarcodeUnitId = null;
+
+        function openFuelBarcodeModal(unitId) {
+            if (!Array.isArray(fleetUnits) || fleetUnits.length === 0) { showAlert('Belum ada unit mobil.'); return; }
+            activeFuelBarcodeUnitId = (unitId && fleetUnits.some(function(u) { return u.id === unitId; })) ? unitId : fleetUnits[0].id;
+            renderFuelBarcodeModal();
+            var m = getEl('fuelBarcodeModal');
+            if (m) { m.classList.remove('hidden'); m.classList.add('flex'); }
+        }
+        function closeFuelBarcodeModal() {
+            var m = getEl('fuelBarcodeModal');
+            if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+        }
+        function selectFuelBarcodeUnit(unitId) {
+            activeFuelBarcodeUnitId = unitId;
+            renderFuelBarcodeModal();
+        }
+        function renderFuelBarcodeModal() {
+            var tabsEl = getEl('fuelBarcodeUnitTabs');
+            var dispEl = getEl('fuelBarcodeDisplay');
+            var rmBtn = getEl('btnRemoveFuelBarcode');
+            if (!tabsEl || !dispEl) return;
+            var u = fleetUnits.find(function(x) { return x.id === activeFuelBarcodeUnitId; }) || fleetUnits[0];
+            if (!u) return;
+            activeFuelBarcodeUnitId = u.id;
+            var tHtml = '';
+            fleetUnits.forEach(function(item) {
+                var active = item.id === u.id;
+                var label = item.plate ? (item.name + ' • ' + item.plate) : item.name;
+                tHtml += '<button type="button" data-unit-id="' + escHtml(item.id) + '" onclick="selectFuelBarcodeUnit(this.dataset.unitId)" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-bold transition ' + (active ? 'bg-blue-600 text-white shadow' : 'bg-[#1a1a1a] text-gray-400 border border-slate-600/80') + '">' + escHtml(label) + '</button>';
+            });
+            tabsEl.innerHTML = tHtml;
+            if (u.fuelBarcode) {
+                dispEl.innerHTML = '<img src="' + u.fuelBarcode + '" alt="Barcode BBM" class="max-w-full max-h-[300px] w-auto h-auto object-contain rounded-lg mb-3">' +
+                    '<p class="text-base font-black text-gray-900 tracking-wide">' + escHtml(u.plate || u.name) + '</p>' +
+                    '<p class="text-[11px] text-gray-500 mt-0.5">' + escHtml(u.name) + '</p>';
+                if (rmBtn) rmBtn.classList.remove('opacity-40', 'pointer-events-none');
+            } else {
+                dispEl.innerHTML = '<div class="text-5xl mb-3 opacity-40">⛽</div>' +
+                    '<p class="text-sm font-bold text-gray-800">Belum ada barcode</p>' +
+                    '<p class="text-[11px] text-gray-500 mt-1">Tekan tombol <b>Upload / Ganti</b> di bawah untuk menyimpan QR BBM <b>' + escHtml(u.name) + '</b>.</p>';
+                if (rmBtn) rmBtn.classList.add('opacity-40', 'pointer-events-none');
+            }
+        }
+        function handleFuelBarcodeUpload(event) {
+            var file = event && event.target && event.target.files ? event.target.files[0] : null;
+            if (!file) return;
+            var u = fleetUnits.find(function(x) { return x.id === activeFuelBarcodeUnitId; });
+            if (!u) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var img = new Image();
+                img.onload = function() {
+                    var maxW = 700;
+                    var scale = img.width > maxW ? (maxW / img.width) : 1;
+                    var canvas = document.createElement('canvas');
+                    canvas.width = Math.round(img.width * scale);
+                    canvas.height = Math.round(img.height * scale);
+                    var ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, canvas.width, canvas.height);
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    var dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+                    u.fuelBarcode = dataUrl;
+                    saveFleetUnits();
+                    renderFuelBarcodeModal();
+                    event.target.value = '';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function removeCurrentFuelBarcode() {
+            var u = fleetUnits.find(function(x) { return x.id === activeFuelBarcodeUnitId; });
+            if (!u || !u.fuelBarcode) return;
+            showConfirm('Hapus barcode BBM untuk ' + u.name + '?', function() {
+                delete u.fuelBarcode;
+                saveFleetUnits();
+                renderFuelBarcodeModal();
+            });
+        }
+
         function removeFleetUnit(unitId) {
             if (fleetUnits.length <= 1) { showAlert('Minimal harus ada 1 unit mobil.'); return; }
             fleetUnits = fleetUnits.filter(function(u) { return u.id !== unitId; });
@@ -4704,10 +4798,14 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     costJarak = est.flatPrice;
                     rj += '<li class="flex justify-between"><span class="text-gray-400">Tarif Flat (≤ ' + est.flatThresholdKm + ' km):</span> <b class="text-white">' + formatRupiah(est.flatPrice) + '</b></li>';
                 } else {
-                    var costEmpty = (e1 + e2) * est.ratePerKmEmpty, costLoaded = ld * est.ratePerKmLoaded;
-                    costJarak = costEmpty + costLoaded;
-                    rj += '<li class="flex justify-between"><span class="text-gray-400">Bak Kosong (' + (e1 + e2) + 'km × ' + (est.ratePerKmEmpty/1000) + 'k):</span> <b class="text-white">' + formatRupiah(costEmpty) + '</b></li>';
-                    rj += '<li class="flex justify-between"><span class="text-gray-400">Isi Muatan (' + ld + 'km × ' + (est.ratePerKmLoaded/1000) + 'k):</span> <b class="text-white">' + formatRupiah(costLoaded) + '</b></li>';
+                    var r1 = est.rateCol1 != null ? est.rateCol1 : (est.ratePerKmEmpty || 3000);
+                    var r2 = est.rateCol2 != null ? est.rateCol2 : (est.ratePerKmLoaded || 5000);
+                    var r3 = est.rateCol3 != null ? est.rateCol3 : 10000;
+                    var c1 = e1 * r1, c2 = ld * r2, c3 = e2 * r3;
+                    costJarak = c1 + c2 + c3;
+                    if (e1 > 0) rj += '<li class="flex justify-between"><span class="text-gray-400">Tarif ' + (r1/1000) + 'k (' + e1 + 'km × ' + (r1/1000) + 'k):</span> <b class="text-white">' + formatRupiah(c1) + '</b></li>';
+                    if (ld > 0) rj += '<li class="flex justify-between"><span class="text-gray-400">Tarif ' + (r2/1000) + 'k (' + ld + 'km × ' + (r2/1000) + 'k):</span> <b class="text-white">' + formatRupiah(c2) + '</b></li>';
+                    if (e2 > 0) rj += '<li class="flex justify-between"><span class="text-gray-400">Tarif ' + (r3/1000) + 'k (' + e2 + 'km × ' + (r3/1000) + 'k):</span> <b class="text-white">' + formatRupiah(c3) + '</b></li>';
                     if (est.tiers && est.tiers.length > 0) {
                         for (var i = 0; i < est.tiers.length; i++) {
                             if (totalDistPP >= est.tiers[i].minKm) {
@@ -5172,10 +5270,31 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
                     var div = document.createElement('div');
                     div.className = 'bg-[#0a0a0a] p-3.5 rounded-2xl border border-slate-600/80 cursor-pointer hover:border-blue-500/50 transition shadow-md group';
                     div.onclick = function() { viewHistory(item.id); };
-                    div.innerHTML = '<div class="flex justify-between items-start mb-2"><span class="text-[9px] font-bold text-gray-500 uppercase tracking-wider">' + escHtml(item.date) + '</span><span class="text-[9px] bg-green-900/30 text-green-400 px-2 py-0.5 rounded border border-green-800/50 font-semibold">Final</span></div><p class="text-sm font-bold text-white mb-1 group-hover:text-blue-400 transition-colors">👤 ' + escHtml(item.name || 'Tanpa Nama') + '</p><p class="text-[11px] text-gray-400 truncate">📍 ' + escHtml(item.pickup || '-') + ' ➡️ 🏁 ' + escHtml(item.dropoff || '-') + '</p>';
+                    div.innerHTML = '<div class="flex justify-between items-center gap-2 mb-2"><span class="text-[9px] font-bold text-gray-500 uppercase tracking-wider">' + escHtml(item.date) + '</span><div class="flex items-center gap-1.5 shrink-0"><span class="text-[9px] bg-green-900/30 text-green-400 px-2 py-0.5 rounded border border-green-800/50 font-semibold">Final</span><button type="button" onclick="event.stopPropagation(); deleteHistoryItem(' + item.id + ')" class="w-6 h-6 rounded-lg bg-red-500/10 hover:bg-red-500/25 border border-red-500/25 text-red-400 text-[11px] font-bold flex items-center justify-center transition" title="Hapus order">✕</button></div></div><p class="text-sm font-bold text-white mb-1 group-hover:text-blue-400 transition-colors">👤 ' + escHtml(item.name || 'Tanpa Nama') + '</p><p class="text-[11px] text-gray-400 truncate">📍 ' + escHtml(item.pickup || '-') + ' ➡️ 🏁 ' + escHtml(item.dropoff || '-') + '</p>';
                     c.appendChild(div);
                 });
             } catch(e) { console.error('renderHistory:', e); }
+        }
+
+        function deleteHistoryItem(id) {
+            var item = chatHistoryData.find(function(h) { return String(h.id) === String(id); });
+            var label = item && item.name ? ('order "' + item.name + '"') : 'order ini';
+            showConfirm('Hapus ' + label + ' dari Riwayat, Profit, BON & Cloud?', function() {
+                chatHistoryData = chatHistoryData.filter(function(h) { return String(h.id) !== String(id); });
+                if (profitData && profitData[id]) {
+                    delete profitData[id];
+                    saveProfitData();
+                }
+                if (typeof deleteOrdersFromCloud === 'function') deleteOrdersFromCloud([String(id)]);
+                saveHistory();
+                renderHistory();
+                renderProfitList();
+                renderBonList();
+                renderBookingList();
+                updateBonBadge();
+                updateBookingBadge();
+                updateProfitStats();
+            });
         }
 
         function viewHistory(id) {
@@ -5292,5 +5411,26 @@ Chat Order: [Paste chat WA pelanggan di sini]`;
         document.addEventListener('gestureend', function(e) { e.preventDefault(); }, { passive: false });
         document.addEventListener('touchmove', function(e) { if (e.touches && e.touches.length > 1) { e.preventDefault(); } }, { passive: false });
     </script>
+    <!-- FUEL BARCODE MODAL -->
+    <div id="fuelBarcodeModal" class="hidden fixed inset-0 bg-black/90 z-[80] items-center justify-center p-4 backdrop-blur-sm">
+        <div class="bg-[#0f0f0f] border border-slate-600/80 rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="px-5 py-4 border-b border-slate-700/80 flex items-center justify-between bg-[#121212]">
+                <h3 class="text-base font-black text-white font-heading flex items-center gap-2">⛽ Barcode BBM</h3>
+                <button type="button" onclick="closeFuelBarcodeModal()" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 flex items-center justify-center text-sm font-bold transition">✕</button>
+            </div>
+            <div class="p-4 space-y-3 overflow-y-auto">
+                <div id="fuelBarcodeUnitTabs" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+                <div id="fuelBarcodeDisplay" class="bg-white rounded-2xl p-5 flex flex-col items-center justify-center text-center shadow-inner min-h-[260px]"></div>
+                <input type="file" id="fuelBarcodeFileInput" accept="image/*" class="hidden" onchange="handleFuelBarcodeUpload(event)">
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="document.getElementById('fuelBarcodeFileInput').click()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 rounded-xl text-xs transition shadow-lg">📷 Upload / Ganti</button>
+                    <button type="button" id="btnRemoveFuelBarcode" onclick="removeCurrentFuelBarcode()" class="bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 font-bold py-2.5 rounded-xl text-xs transition">🗑️ Hapus</button>
+                </div>
+                <button type="button" onclick="closeFuelBarcodeModal()" class="w-full bg-[#1a1a1a] hover:bg-[#242424] border border-slate-500 text-gray-200 font-bold py-3 rounded-xl text-xs transition">Tutup</button>
+                <p class="text-[10px] text-gray-500 text-center">Scan langsung di mesin / petugas SPBU</p>
+            </div>
+        </div>
+    </div>
+
 </body>
 </html>
